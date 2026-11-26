@@ -1,0 +1,26 @@
+/*
+ * App.module.css — o layout do editor (DEC-025): a Toolbar em cima e o canvas no meio. As colunas
+ * dos lados já são as do LayersList (esquerda) e do PropertiesPanel (direita): vazias, ocupam zero
+ * até as WOs deles.
+ */
+
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'layers canvas properties';
+  height: 100%;
+}
+
+.toolbar {
+  grid-area: toolbar;
+}
+
+.canvas {
+  grid-area: canvas;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}

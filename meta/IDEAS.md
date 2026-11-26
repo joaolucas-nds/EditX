@@ -145,6 +145,11 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **`SelectionManager.ts` acima das ~300 linhas** do CONTEXT (357 com a wo0023). Candidato a sair: o grupo
   (`withGroupReleased`, `styleGroup`, `movedBy`, `sameMembers`). **Volta quando** a seleção ganhar a próxima
   responsabilidade (encaixe e guias, ou girar).
+- **Zoom na Toolbar** (caber na janela, 100%, +/−) — fora da DEC-025: o canvas só enquadra, zoom ainda não é ação.
+  **Volta quando** o zoom virar ação do editor (com a roda do mouse e Ctrl+0/Ctrl+1) — aí ganha botão na barra.
+- **Barra flutuante sobre a seleção** (Canva, Balsamiq) — descartada como primeira barra na DEC-025: precisa seguir a
+  seleção no canvas (zoom, borda da página). **Volta quando** a barra fixa ficar longe demais do frame em uso (tela
+  grande, página pequena).
 
 ---
 

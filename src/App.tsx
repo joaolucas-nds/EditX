@@ -1,4 +1,5 @@
 import { useStore } from 'zustand';
+import styles from './App.module.css';
 import { UrlProjectFiles } from './project/ProjectFiles';
 import { createEditorStores } from './store/documentStore';
 import { catalogoSimplesExample } from './template/__examples__/catalogo-simples.example';
@@ -7,6 +8,7 @@ import { CanvasView } from './ui/CanvasView';
 import { createEditorActions } from './ui/EditorActions';
 import type { FrameBoxes } from './ui/EditorActions';
 import { useEditorShortcuts } from './ui/EditorShortcuts';
+import { Toolbar } from './ui/Toolbar';
 
 /**
  * Pasta de projeto do exemplo, servida pelo Vite a partir de `public/exemplo/` (DEC-019).
@@ -45,9 +47,9 @@ const changeFrames = (changes: Record<string, Transform>): void =>
   stores.document.getState().setFrameTransforms(changes);
 
 /**
- * Host de desenvolvimento: mostra a página ativa do documento no canvas, ocupando a janela,
- * com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de desfazer. Some
- * quando existir a UI do editor.
+ * O editor: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a página
+ * ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de
+ * desfazer. As colunas dos painéis (LayersList, PropertiesPanel) já estão no layout, vazias.
  */
 export default function App() {
   const template = useStore(stores.document, (state) => state.template);
@@ -55,14 +57,21 @@ export default function App() {
   const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
   useEditorShortcuts(stores, actions);
   return (
-    <CanvasView
-      template={template}
-      pageId={pageId}
-      files={exampleFiles}
-      selectedIds={selectedIds}
-      onSelect={selectFrames}
-      onFramesChange={changeFrames}
-      boxes={canvasBoxes}
-    />
+    <div className={styles.app}>
+      <div className={styles.toolbar}>
+        <Toolbar stores={stores} actions={actions} />
+      </div>
+      <div className={styles.canvas}>
+        <CanvasView
+          template={template}
+          pageId={pageId}
+          files={exampleFiles}
+          selectedIds={selectedIds}
+          onSelect={selectFrames}
+          onFramesChange={changeFrames}
+          boxes={canvasBoxes}
+        />
+      </div>
+    </div>
   );
 }

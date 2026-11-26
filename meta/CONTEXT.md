@@ -3,12 +3,11 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-11-21, wo0023 e wo0024):** a wo0024 acrescenta a armadilha das caixas do canvas um
-redesenho atrás do documento (medida na conferência de tela). Da wo0023: multi-seleção (DEC-024): a árvore ganha `canvas/SelectionLayout.ts` e
-`ui/EditorActions.ts` (+ testes) e a linha do `SelectionManager.ts` perde o «a fazer»; o «Objetivo atual» passa a
-apontar a UI mínima; a linha da seleção em «Arquitetura» fala do grupo; entram duas armadilhas (alça dentro do grupo
-tem posição relativa a ele; alinhar e empurrar usam a caixa desenhada). A nota anterior (wo0022: `FrameObjects.ts`)
-saiu — a linha dele está na árvore.
+**Mudanças nesta revisão (2026-11-23, wo0025):** Toolbar (DEC-025). A árvore ganha `ui/Toolbar.tsx`,
+`Toolbar.module.css`, `toolbarState.ts` (+ testes), `uiText.ts`, `App.module.css` e a linha do `index.css`; o `App.tsx`
+deixa de ser «host de desenvolvimento»; `lucide-react` entra nas dependências (fixo em 1.77.0); «Arquitetura» ganha a
+linha da interface; a armadilha das caixas atrasadas diz como a Toolbar a respeita, e entra a do foco preso num controle
+de formulário. A nota anterior (wo0023/wo0024) saiu — o que ela dizia está na árvore e nas armadilhas.
 
 ---
 
@@ -28,7 +27,8 @@ catálogos de produto, cartazes de oferta, cardápios, stories digitais, menus d
 serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-014/DEC-015) e o
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
-(DEC-024). O objetivo imediato é a UI mínima (Toolbar, PropertiesPanel, LayersList).
+(DEC-024), e uma Toolbar fixa no topo (DEC-025). O objetivo imediato é o resto da UI mínima (PropertiesPanel,
+LayersList).
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -155,7 +155,11 @@ EditX/
 │   │   ├── EditorShortcuts.test.ts # Testes Vitest dos atalhos
 │   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar → uma entrada de desfazer (DEC-024; sem atalho de alinhar até a Toolbar)
 │   │   ├── EditorActions.test.ts  # Testes Vitest das ações (stores em Node, relógio falso)
-│   │   ├── Toolbar.tsx            # Barra de ferramentas superior
+│   │   ├── Toolbar.tsx            # Barra fixa do topo: desfazer, refazer, página, alinhar, distribuir — só desenha (DEC-025)
+│   │   ├── Toolbar.module.css     # Estilo da barra (CSS Modules; cores pelas variáveis do index.css)
+│   │   ├── toolbarState.ts        # O que cada botão faz, quando está ligado e quem chama — puro, UMA ação por comando (DEC-025)
+│   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W6)
+│   │   ├── uiText.ts              # Os textos da interface em pt-BR, num lugar só
 │   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado
 │   │   ├── LayersList.tsx         # Painel esquerdo: árvore de camadas/frames
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
@@ -165,7 +169,9 @@ EditX/
 │   │   ├── template.types.ts      # Fachada de re-export (TemplateSchema.ts + frame.types.ts) — nunca redefine tipos
 │   │   └── frame.types.ts         # Tipos de frames, overflow, estilos, transformações (extraído de TemplateSchema.ts por tamanho)
 │   │
-│   ├── App.tsx                    # Host de desenvolvimento: CanvasView com a página de PRODUTO do exemplo (até existir a UI)
+│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima e CanvasView; página inicial por `?page=` (DEC-021, DEC-025)
+│   ├── App.module.css             # Layout em grade: barra em cima, canvas no meio, colunas dos painéis já previstas (vazias)
+│   ├── index.css                  # Reset mínimo e as variáveis `--ui-*` (cores e tamanhos da interface)
 │   └── main.tsx                   # Ponto de entrada React (StrictMode)
 │
 ├── src-tauri/                     # App desktop Tauri (Fase 2 — não inicializar ainda)
@@ -215,6 +221,8 @@ EditX/
 > Trecho real de `package.json` após `npm install` em 2026-07-24. `oxlint` foi removido
 > (era o default do scaffold) e substituído pelo bloco ESLint+Prettier já documentado.
 > ESLint fixado em `^9.0.0`, não `^10.0.0` — ver DEC-011.
+> `lucide-react` entrou em 2026-11-23 (wo0025) com versão EXATA, sem `^` (DEC-025): ícones mudam de desenho entre
+> versões e a barra não deve mudar sozinha num `npm install`.
 
 ```json
 {
@@ -228,7 +236,8 @@ EditX/
     "pdf-lib": "^1.17.1",
     "jszip": "^3.10.1",
     "papaparse": "^5.5.4",
-    "html2canvas": "^1.4.1"
+    "html2canvas": "^1.4.1",
+    "lucide-react": "1.77.0"
   },
   "devDependencies": {
     "typescript": "~6.0.2",
@@ -301,6 +310,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Projeto = pasta (o `.editx` e as imagens); todo arquivo do projeto é lido por um `ProjectFiles` («bytes por caminho»), e quem desenha não sabe de onde os bytes vêm — ver DEC-019.
 - O documento aberto vive nos stores criados por `createEditorStores` (`zustand/vanilla` + Immer); toda mudança do template gera patches e entra no histórico; página e seleção não — ver DEC-021.
 - Seleção = uma alça transparente por frame selecionável, dentro do `CanvasEngine`; o conteúdo nunca é interativo; o gesto (clique, Shift+clique, retângulo) decide a seleção, que mora no `selectionStore`; vários frames viram uma `ActiveSelection` que só move; cada gesto ou ação (alinhar, distribuir, empurrar) vira UM `setFrameTransforms` — ver DEC-023 e DEC-024.
+- Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
@@ -422,7 +432,12 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   React redesenha. Duas ações de alinhar/distribuir seguidas na mesma tarefa erram a segunda (medido na conferência da
   wo0023: centralizar o preço logo depois de alinhá-lo à direita deu x 145 em vez de 55; com 100 ms entre as duas, 55).
   As setas não sofrem (trabalham por diferença). Pendência no STATUS: corrigir antes de um botão da Toolbar chamar duas
-  ações no mesmo clique.
+  ações no mesmo clique. A Toolbar (wo0025) respeita isso: cada `ToolbarCommand` faz UMA chamada (`runCommand`,
+  teste W6) — botão novo que precise de duas ações espera a correção.
+- **Controle de formulário focado segura o teclado do editor** — `isTypingTarget` (`EditorShortcuts.ts`) ignora
+  `<input>`, `<textarea>`, `<select>` e `contenteditable`, de propósito (digitar não pode empurrar frame). Efeito: com o
+  `<select>` de página focado, as setas trocam de página e o Ctrl+Z não chega ao editor. O seletor faz `blur()` depois
+  de trocar (DEC-025). Controle novo (os campos do PropertiesPanel) segue a mesma regra: solta o foco ao confirmar.
 - **O retina do Fabric 6 trunca o buffer e ignora DPR abaixo de 1** — e por isso está DESLIGADO aqui (FIX-002).
   `setCanvasDimensions` grava `width × retina` como atributo (`toString()`), e o atributo de largura do `<canvas>`
   é inteiro: 1919,99995 vira 1919 numa tela de 1920 px; e `getDevicePixelRatio()` devolve `Math.max(dpr, 1)`, então

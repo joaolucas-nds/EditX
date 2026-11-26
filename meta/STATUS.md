@@ -22,6 +22,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
+- **Toolbar** *(wo0025, DEC-025; conferência de tela pelo chat a fazer)* — barra fixa no topo: desfazer e refazer (ligados pelo histórico), a página mostrada (`<select>` com as páginas do documento, que solta o foco depois de trocar; o `?page=` segue como página inicial), alinhar (6 botões; um frame alinha à página, dois ou mais à seleção) e distribuir (2, com três ou mais). Ícones do `lucide-react` (1.77.0, exata), textos pt-BR com o atalho em `title`/`aria-label` (`ui/uiText.ts`); o que cada botão faz e quando liga em `ui/toolbarState.ts`, puro — UMA ação por botão. O `App` é uma grade com as colunas dos painéis já previstas. Testado em Node (W1–W6)
 - **Multi-seleção, alinhar, distribuir e setas** *(wo0023, DEC-024; conferido pelo chat no navegador embutido em 2026-11-21)* — Shift+clique soma e tira da seleção, arrastar no vazio seleciona por retângulo (basta tocar), Ctrl+A seleciona os frames destravados da página; vários frames viram um grupo que só move (o conteúdo de todos acompanha), numa entrada de desfazer; setas empurram 1 mm (Shift: 10 mm), e os toques seguidos na mesma seleção viram uma entrada (janela de 1 s, `MERGE_WINDOW_MS`). Alinhar (à caixa da seleção, ou à área de corte com um frame só) e distribuir (três ou mais, espaços iguais) existem como ações (`ui/EditorActions.ts`, contas em `canvas/SelectionLayout.ts`), sem atalho até a Toolbar — no `npm run dev`, `__editx.actions.align('left')`. Testado em Node (B1–B7, E1–E11, H15–H18, K6–K8)
 - **Seleção, mover e redimensionar no canvas** *(wo0020, DEC-023; conferido pelo chat no navegador embutido em 2026-11-19, sem piscar ao soltar)* — clicar num frame não travado o seleciona (`selectionStore`); clicar fora ou Esc limpa; arrastar move o frame com o conteúdo acompanhando; as alças redimensionam só a caixa até soltar (canto mantém a proporção, Shift solta; texto que cresce só mostra as alças do eixo que não cresce); ao soltar, UMA entrada de desfazer com o `transform` novo arredondado a 0,01 da unidade (`fromPx`, mínimo 1 mm); Ctrl+Z desfaz, Ctrl+Shift+Z e Ctrl+Y refazem. Uma alça transparente por frame (`canvas/SelectionManager.ts`, dentro do `CanvasEngine`), a parte pura em `canvas/SelectionGeometry.ts`, atalhos em `ui/EditorShortcuts.ts`; imagens decodificadas em cache por caminho (`ImageCache`). Sem alça de girar. Testado em Node (A1–A14, G16–G18, M10–M12, H14, K1–K5)
 - **Documento nos stores, com desfazer e refazer** *(wo0016, DEC-021; conferido pelo chat no navegador embutido em 2026-11-18)* — `createEditorStores(template)` (`store/documentStore.ts`) guarda uma cópia do template e a página ativa; toda mudança passa por `edit` (`produceWithPatches` do Immer) e entra no `historyStore` (limite 100; mudança vazia não entra); `undo`/`redo` aplicam os patches; `selectionStore` guarda os ids selecionados. Página e seleção não entram no histórico. Primeira ação: `setFrameTransform`. O `App` lê o documento com `useStore`; no `npm run dev` os stores ficam em `window.__editx`. Testado em Node (H1–H13)
@@ -41,7 +42,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — o próximo item do backlog é a UI mínima (Toolbar, PropertiesPanel, LayersList).*
+*Nada em progresso — o próximo item do backlog é o resto da UI mínima (PropertiesPanel, LayersList).*
 
 ---
 
@@ -77,7 +78,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] `SelectionManager.ts` — seleção simples, mover (o conteúdo acompanha), redimensionar (só a caixa até soltar), Ctrl+Z/Ctrl+Shift+Z/Ctrl+Y, cache das imagens decodificadas (wo0020, DEC-021/DEC-023)
 - [x] Multi-seleção (Shift+clique, retângulo, Ctrl+A), alinhamento, distribuição e setas para empurrar (wo0023, DEC-024)
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
-- [ ] UI mínima: Toolbar + PropertiesPanel + LayersList (sem estilização avançada) ← **próximo**
+- [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
+- [ ] UI mínima: PropertiesPanel + LayersList (sem estilização avançada) ← **próximo**
 - [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
@@ -99,16 +101,12 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-11-19** — fecho do merge do KCM v1.151.0 (wo0019) e, numa conversa nova, a análise do `SelectionManager.ts`
-(`meta/analises/261119-ANALISE-selection-manager.md`, decidida pelo dono: DEC-023) e a wo0020. Detalhe em
-`logs/2026-11-19.md`. Antes, em 2026-11-18: `FrameShape.ts` (wo0014), stores (wo0016, DEC-021) e o merge do kit
-(wo0018) — `logs/2026-11-18.md`.
-**Onde parou:** wo0022 e wo0023 conferidas pelo chat no navegador embutido (wo0024): a extração não mudou o
-desenho; Shift+clique, retângulo, Ctrl+A, grupo que move, setas (com a fusão em 1 s), alinhar e distribuir pelo
-console funcionam; os três riscos da DEC-024 não apareceram. Achado: as ações leem a caixa do canvas um redesenho
-atrasada (pendência no backlog). Detalhe em `logs/2026-11-21.md`.
+**2026-11-23** — a análise da Toolbar decidida pelo dono (DEC-025) e a wo0025. Detalhe em `logs/2026-11-23.md`.
+Antes, em 2026-11-21: multi-seleção (wo0023, DEC-024) e a conferência de tela dela (wo0024) — `logs/2026-11-21.md`.
+**Onde parou:** wo0025 aplicada (Toolbar no topo, `App` em grade). Falta a conferência de tela pelo chat: página
+cortada embaixo no primeiro desenho, botão ligado sem efeito e foco preso no seletor de página (os riscos da análise).
 
 ---
 
-*Próximo passo: a UI mínima — análise da Toolbar primeiro (é onde alinhar e distribuir ganham botão, e onde a
-pendência das caixas atrasadas passa a importar).*
+*Próximo passo: conferência de tela da wo0025 pelo chat; depois, a análise do PropertiesPanel (ou do LayersList —
+qual primeiro é do dono).*

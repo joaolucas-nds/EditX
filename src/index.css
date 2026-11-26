@@ -1,4 +1,15 @@
-/* index.css — reset mínimo: a aplicação ocupa a janela inteira; o resto é do canvas. */
+/* index.css — reset mínimo e as variáveis da interface (DEC-025): os componentes usam as
+   variáveis, não cores soltas, para os painéis herdarem o mesmo visual. */
+:root {
+  --ui-surface: #ffffff;
+  --ui-border: #dadce0;
+  --ui-text: #202124;
+  --ui-disabled: #bdc1c6;
+  --ui-hover: #f1f3f4;
+  --ui-accent: #1a73e8;
+  --ui-toolbar-height: 44px;
+}
+
 html,
 body,
 #root {

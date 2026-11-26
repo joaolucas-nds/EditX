@@ -926,6 +926,44 @@ referência (Figma, Canva, Adobe Express).
 
 ---
 
+## DEC-025 — Toolbar: barra fixa no topo, desfazer/refazer/página/alinhar/distribuir, ícones do lucide-react
+
+**Data:** 2026-11-23
+**Status:** aceita
+**Autor:** dono (as três escolhas de comportamento) + chat (análise e desenho)
+
+### Contexto
+A UI mínima começa pela Toolbar (STATUS): alinhar e distribuir só existiam pelo console (DEC-024), desfazer só pelo
+teclado, trocar de página só pela URL. Análise: `meta/analises/261121-ANALISE-toolbar.md` — o repositório, o Canva e o
+Figma UI3 (e as críticas a ele), e o `lucide-react`.
+
+### Decisão
+- **Onde (dono):** barra fixa no topo, contextual, como o Canva: os comandos do documento sempre, os de seleção ligados
+  conforme a seleção.
+- **O que entra (dono):** desfazer, refazer, a página mostrada, alinhar (6) e distribuir (2). Fora: criar frame, zoom,
+  abrir/salvar, propriedades — cada um é outra frente.
+- **Ícones (dono):** `lucide-react` (ISC, sem dependências), com versão EXATA (1.77.0 em 2026-11-23).
+- **Como (chat):** `App` em grade CSS com as colunas do LayersList e do PropertiesPanel já previstas; CSS Modules, com
+  cores e tamanhos em variáveis `--ui-*` do `index.css`; o que cada botão faz, quando está ligado (alinhar com 1+ frame
+  selecionável, distribuir com 3+, desfazer/refazer pelo histórico) e quem ele chama é puro (`ui/toolbarState.ts`),
+  testado em Node; cada botão faz UMA chamada; textos em pt-BR em `ui/uiText.ts`, com o atalho no `title` e no
+  `aria-label`; seletor de página que solta o foco depois de trocar; `index.html` em pt-BR, título «EditX».
+
+### Alternativas consideradas
+- **Alinhamento no PropertiesPanel** (Figma UI3) — o painel não existe, e o Figma é criticado por esconder ali.
+- **Barra flutuante sobre a seleção** — precisa seguir a seleção no canvas; se mistura ao conteúdo (IDEAS).
+- **Com zoom e selecionar tudo** — zoom não é ação ainda (IDEAS); Ctrl+A já existe.
+- **SVG próprios** — oito ícones à mão agora e os dos painéis depois. **Só texto** — oito botões de texto não cabem.
+
+### Consequências
+- **Positivas:** o que só o console alcançava vira botão; a grade e as variáveis servem aos dois painéis.
+- **Negativas:** uma dependência nova por oito ícones (os painéis vão usar mais); uma faixa de altura a menos no canvas.
+- **Riscos:** página cortada embaixo no primeiro desenho (o canvas enquadrar antes da barra); botão ligado sem efeito;
+  foco preso no seletor de página — conferência de tela pelo chat depois da wo0025. A pendência das caixas atrasadas
+  segue aberta: botão que chame duas ações espera a correção.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

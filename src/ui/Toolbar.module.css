@@ -1,0 +1,71 @@
+/* Toolbar.module.css — a barra fixa do topo (DEC-025). Cores e tamanhos vêm das variáveis do index.css. */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--ui-toolbar-height);
+  padding: 0 12px;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  font-size: 13px;
+  user-select: none;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.separator {
+  width: 1px;
+  height: 24px;
+  margin: 0 8px;
+  background: var(--ui-border);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--ui-hover);
+}
+
+.button:focus-visible,
+.page select:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+.button:disabled {
+  color: var(--ui-disabled);
+  cursor: default;
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page select {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: inherit;
+}
