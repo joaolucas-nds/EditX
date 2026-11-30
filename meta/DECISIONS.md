@@ -959,8 +959,8 @@ Figma UI3 (e as críticas a ele), e o `lucide-react`.
 - **Positivas:** o que só o console alcançava vira botão; a grade e as variáveis servem aos dois painéis.
 - **Negativas:** uma dependência nova por oito ícones (os painéis vão usar mais); uma faixa de altura a menos no canvas.
 - **Riscos:** página cortada embaixo no primeiro desenho (o canvas enquadrar antes da barra); botão ligado sem efeito;
-  foco preso no seletor de página — conferência de tela pelo chat depois da wo0025. A pendência das caixas atrasadas
-  segue aberta: botão que chame duas ações espera a correção.
+  foco preso no seletor de página — **conferidos na tela em 2026-11-30 (wo0026): nenhum apareceu.** A pendência das
+  caixas atrasadas segue aberta: botão que chame duas ações espera a correção.
 
 ---
 
