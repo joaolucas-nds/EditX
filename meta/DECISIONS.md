@@ -964,6 +964,52 @@ Figma UI3 (e as críticas a ele), e o `lucide-react`.
 
 ---
 
+## DEC-026 — PropertiesPanel: um frame, posição e tamanho mais o de cada tipo, estilo escolhido, grava ao confirmar
+
+**Data:** 2026-11-30
+**Status:** aceita
+**Autor:** dono (as quatro escolhas de comportamento e a ordem) + chat (análise e desenho)
+
+### Contexto
+Depois da Toolbar (DEC-025), o PropertiesPanel é a primeira peça que edita o documento por campos. Um frame só mudava
+arrastando; não havia como escolher estilo, coluna do CSV, ajuste da imagem, cor da forma ou o texto fixo (que não se
+digita no canvas, DEC-018). Análise: `meta/analises/261130-ANALISE-properties-panel.md` — os tipos de frame, o store,
+o estilo compartilhado (DEC-014/015), o Canva, o Figma e o InDesign.
+
+### Decisão
+- **O que entra (dono):** posição e tamanho (X, Y, L, A) e o que é de cada tipo — texto: estilo, texto fixo ou coluna,
+  modo de ajuste; imagem: ajuste, alinhamento, raio, arquivo ou coluna; forma: preenchimento, traço, raio. Fora:
+  girar (não desenhado), travar, esconder e `zIndex` (LayersList).
+- **Estilo de texto (dono):** o painel ESCOLHE o estilo e mostra os valores dele só para ler. Editar estilos fica para
+  uma interface de estilos (IDEAS).
+- **Vários frames (dono):** o painel diz «N frames selecionados»; sem edição em lote (IDEAS).
+- **Quando grava (dono):** ao confirmar — Enter, Tab ou sair do campo —, uma entrada de desfazer; Esc cancela; listas e
+  cores gravam ao escolher.
+- **Ordem (dono):** duas WOs — a wo0027 (estrutura, posição e tamanho) e a seguinte (texto, imagem, forma).
+- **Como (chat):** campo de número em texto com leitor próprio (vírgula ou ponto, recusa o resto; nada de
+  `parseFloat`), até 2 casas; limites do canvas (mínimo 1 mm; eixo que o texto faz crescer desligado); o que mostrar e
+  como gravar é puro (`ui/propertiesState.ts`); o campo guarda o frame de quando ganhou o foco e grava também ao ser
+  desmontado (a seleção muda no `mousedown`, antes do `blur`); rascunho local enquanto focado; posição e tamanho pelo
+  `setFrameTransform`; a ação genérica `setFrameProps` entra na segunda WO, onde é usada.
+
+### Alternativas consideradas
+- **Só posição e tamanho** — o painel não resolveria o que dói (estilo, coluna, texto fixo, cor).
+- **Editar o estilo no painel, com aviso** — o painel do frame mudaria outros frames; num catálogo, a página inteira.
+- **Ajuste local por frame** (o `+` do InDesign) — campo novo no formato, no validador, no motor e no lote.
+- **Campos com «Misto»** (Figma) — três estados por campo; é onde o Figma é mais criticado.
+- **Gravar a cada tecla** — valores pela metade no documento («1» antes de «120»).
+
+### Consequências
+- **Positivas:** valor exato sem arrastar; o caminho campo → store → canvas → desfazer fica provado antes das seções
+  por tipo.
+- **Negativas:** «este preço maior» pede um estilo derivado, que ainda não tem interface; o canvas só mostra o valor
+  novo depois de confirmar.
+- **Riscos:** gravar no frame errado ao clicar noutro com um campo aberto; perder o digitado ao clicar no vazio;
+  número em pt-BR gravado errado; Ctrl+Z dentro do campo desfazendo o digitado, e não o documento — conferência de
+  tela pelo chat depois da wo0027.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

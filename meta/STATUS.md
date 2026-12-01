@@ -22,6 +22,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
+- **PropertiesPanel, parte 1 — posição e tamanho** *(wo0027, DEC-026; conferência de tela pelo chat a fazer)* — coluna da direita: com um frame selecionável, o tipo e o id, e X, Y, largura e altura na unidade do documento; com vários, só «N frames selecionados»; sem seleção, um aviso. Campo de número com vírgula ou ponto (`ui/decimalText.ts`; recusa o que não é número), até 2 casas; Enter, Tab ou sair do campo grava UMA entrada de desfazer, Esc cancela; o campo guarda o frame de quando ganhou o foco e grava também ao ser desmontado (`ui/NumberField.tsx`). Largura e altura não ficam abaixo de 1 mm; no texto que cresce, o campo do eixo que cresce fica desligado. O que mostrar e como gravar em `ui/propertiesState.ts`, puro. Testado em Node (N1–N3, Q1–Q6)
 - **Toolbar** *(wo0025, DEC-025; conferido pelo chat no navegador embutido em 2026-11-30)* — barra fixa no topo: desfazer e refazer (ligados pelo histórico), a página mostrada (`<select>` com as páginas do documento, que solta o foco depois de trocar; o `?page=` segue como página inicial), alinhar (6 botões; um frame alinha à página, dois ou mais à seleção) e distribuir (2, com três ou mais). Ícones do `lucide-react` (1.77.0, exata), textos pt-BR com o atalho em `title`/`aria-label` (`ui/uiText.ts`); o que cada botão faz e quando liga em `ui/toolbarState.ts`, puro — UMA ação por botão. O `App` é uma grade com as colunas dos painéis já previstas. Testado em Node (W1–W6)
 - **Multi-seleção, alinhar, distribuir e setas** *(wo0023, DEC-024; conferido pelo chat no navegador embutido em 2026-11-21)* — Shift+clique soma e tira da seleção, arrastar no vazio seleciona por retângulo (basta tocar), Ctrl+A seleciona os frames destravados da página; vários frames viram um grupo que só move (o conteúdo de todos acompanha), numa entrada de desfazer; setas empurram 1 mm (Shift: 10 mm), e os toques seguidos na mesma seleção viram uma entrada (janela de 1 s, `MERGE_WINDOW_MS`). Alinhar (à caixa da seleção, ou à área de corte com um frame só) e distribuir (três ou mais, espaços iguais) existem como ações (`ui/EditorActions.ts`, contas em `canvas/SelectionLayout.ts`), sem atalho até a Toolbar — no `npm run dev`, `__editx.actions.align('left')`. Testado em Node (B1–B7, E1–E11, H15–H18, K6–K8)
 - **Seleção, mover e redimensionar no canvas** *(wo0020, DEC-023; conferido pelo chat no navegador embutido em 2026-11-19, sem piscar ao soltar)* — clicar num frame não travado o seleciona (`selectionStore`); clicar fora ou Esc limpa; arrastar move o frame com o conteúdo acompanhando; as alças redimensionam só a caixa até soltar (canto mantém a proporção, Shift solta; texto que cresce só mostra as alças do eixo que não cresce); ao soltar, UMA entrada de desfazer com o `transform` novo arredondado a 0,01 da unidade (`fromPx`, mínimo 1 mm); Ctrl+Z desfaz, Ctrl+Shift+Z e Ctrl+Y refazem. Uma alça transparente por frame (`canvas/SelectionManager.ts`, dentro do `CanvasEngine`), a parte pura em `canvas/SelectionGeometry.ts`, atalhos em `ui/EditorShortcuts.ts`; imagens decodificadas em cache por caminho (`ImageCache`). Sem alça de girar. Testado em Node (A1–A14, G16–G18, M10–M12, H14, K1–K5)
@@ -42,7 +43,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — o próximo item do backlog é o resto da UI mínima (PropertiesPanel, LayersList).*
+*Nada em progresso — o próximo item do backlog é a parte 2 do PropertiesPanel (texto, imagem, forma).*
 
 ---
 
@@ -79,7 +80,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Multi-seleção (Shift+clique, retângulo, Ctrl+A), alinhamento, distribuição e setas para empurrar (wo0023, DEC-024)
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
-- [ ] UI mínima: PropertiesPanel + LayersList (sem estilização avançada) ← **próximo**
+- [ ] PropertiesPanel — parte 1 feita (estrutura, posição e tamanho: wo0027, DEC-026); parte 2: texto, imagem e forma, com a ação `setFrameProps` ← **próximo**
+- [ ] LayersList — as camadas da página; travar, esconder e a ordem (`zIndex`) moram aqui, não no painel (DEC-026)
 - [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
@@ -101,13 +103,11 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-11-30** — conferência de tela da Toolbar (wo0025) pelo chat; registro: wo0026. Detalhe em
-`logs/2026-11-30.md`. Antes, em 2026-11-23: a análise da Toolbar decidida (DEC-025) e a wo0025 —
-`logs/2026-11-23.md`.
-**Onde parou:** Toolbar conferida no navegador embutido: página inteira abaixo da barra, alinhar, distribuir,
-desfazer e refazer pelos botões numa entrada cada, seletor de página que solta o foco. Os três riscos da DEC-025
-não apareceram.
+**2026-11-30** — conferência de tela da Toolbar (wo0026), a análise do PropertiesPanel decidida pelo dono (DEC-026)
+e a wo0027 (parte 1 do painel). Detalhe em `logs/2026-11-30.md`.
+**Onde parou:** wo0027 aplicada (painel à direita com posição e tamanho). Falta a conferência de tela pelo chat:
+digitar com vírgula, Enter e Esc, clicar noutro frame e no vazio com um campo aberto, Ctrl+Z dentro e fora do campo.
 
 ---
 
-*Próximo passo: a análise do PropertiesPanel ou do LayersList — qual primeiro é do dono.*
+*Próximo passo: conferência de tela da wo0027 pelo chat; depois, a WO da parte 2 do painel (texto, imagem, forma).*

@@ -5,9 +5,11 @@
   --ui-border: #dadce0;
   --ui-text: #202124;
   --ui-disabled: #bdc1c6;
+  --ui-muted: #5f6368;
   --ui-hover: #f1f3f4;
   --ui-accent: #1a73e8;
   --ui-toolbar-height: 44px;
+  --ui-panel-width: 240px;
 }
 
 html,

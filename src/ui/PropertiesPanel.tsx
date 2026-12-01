@@ -1,0 +1,67 @@
+import type { JSX } from 'react';
+import { useStore } from 'zustand';
+import type { EditorStores } from '../store/documentStore';
+import { NumberField } from './NumberField';
+import styles from './PropertiesPanel.module.css';
+import { commitGeometry, propertiesState } from './propertiesState';
+import { UI_TEXT } from './uiText';
+
+export interface PropertiesPanelProps {
+  stores: EditorStores;
+}
+
+const TEXT = UI_TEXT.properties;
+
+/**
+ * O painel da direita (DEC-026): as propriedades do frame selecionado. Lê os stores e desenha; o
+ * que mostrar e como gravar é do `propertiesState.ts`. Primeira parte: posição e tamanho.
+ */
+export function PropertiesPanel({ stores }: PropertiesPanelProps): JSX.Element {
+  const template = useStore(stores.document, (s) => s.template);
+  const pageId = useStore(stores.document, (s) => s.pageId);
+  const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
+  const state = propertiesState(template, pageId, selectedIds);
+
+  return (
+    <div className={styles.panel}>
+      <h2 className={styles.title}>{TEXT.panel}</h2>
+      {state.kind === 'none' && <p className={styles.note}>{TEXT.none}</p>}
+      {state.kind === 'many' && (
+        <>
+          <p className={styles.note}>{TEXT.many(state.count)}</p>
+          <p className={styles.note}>{TEXT.manyHint}</p>
+        </>
+      )}
+      {state.kind === 'one' && (
+        <>
+          <p className={styles.frame}>
+            {TEXT.types[state.frameType]} · <code>{state.frameId}</code>
+          </p>
+          <section className={styles.section} aria-label={TEXT.geometry}>
+            <h3 className={styles.sectionTitle}>{TEXT.geometry}</h3>
+            <div className={styles.grid}>
+              {/* Chave = o campo, não o frame: trocar de frame mantém o MESMO <input> (e o foco). */}
+              {state.geometry.map((field) => {
+                const names = TEXT.fields[field.key];
+                const frameId = state.frameId;
+                return (
+                  <NumberField
+                    key={field.key}
+                    label={names.short}
+                    title={field.enabled ? names.long : `${names.long} (${TEXT.grows})`}
+                    unit={state.unit}
+                    value={field.value}
+                    disabled={!field.enabled}
+                    onCommit={(text) => {
+                      commitGeometry(stores, frameId, field.key, text);
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

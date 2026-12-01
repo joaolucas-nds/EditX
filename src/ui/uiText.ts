@@ -6,6 +6,8 @@
  */
 
 import type { AlignEdge, DistributeAxis } from '../canvas/SelectionLayout';
+import type { Frame } from '../types/frame.types';
+import type { GeometryKey } from './propertiesState';
 
 export const UI_TEXT = {
   toolbar: 'Barra de ferramentas',
@@ -26,4 +28,25 @@ export const UI_TEXT = {
     horizontal: 'Distribuir na horizontal (3 ou mais)',
     vertical: 'Distribuir na vertical (3 ou mais)',
   } satisfies Record<DistributeAxis, string>,
+  properties: {
+    panel: 'Propriedades',
+    none: 'Selecione um frame para ver as propriedades.',
+    /** Com vários frames o painel não edita (DEC-026). */
+    many: (count: number): string => `${count} frames selecionados`,
+    manyHint: 'Alinhar e distribuir estão na barra de cima.',
+    types: { text: 'Texto', image: 'Imagem', shape: 'Forma' } satisfies Record<
+      Frame['type'],
+      string
+    >,
+    geometry: 'Posição e tamanho',
+    /** Rótulo curto (no campo) e nome inteiro (`title`/`aria-label`). */
+    fields: {
+      x: { short: 'X', long: 'Posição horizontal' },
+      y: { short: 'Y', long: 'Posição vertical' },
+      width: { short: 'L', long: 'Largura' },
+      height: { short: 'A', long: 'Altura' },
+    } satisfies Record<GeometryKey, { short: string; long: string }>,
+    /** Por que o campo está desligado no texto que cresce. */
+    grows: 'cresce com o texto',
+  },
 } as const;

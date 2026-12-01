@@ -3,11 +3,12 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-11-23, wo0025):** Toolbar (DEC-025). A árvore ganha `ui/Toolbar.tsx`,
-`Toolbar.module.css`, `toolbarState.ts` (+ testes), `uiText.ts`, `App.module.css` e a linha do `index.css`; o `App.tsx`
-deixa de ser «host de desenvolvimento»; `lucide-react` entra nas dependências (fixo em 1.77.0); «Arquitetura» ganha a
-linha da interface; a armadilha das caixas atrasadas diz como a Toolbar a respeita, e entra a do foco preso num controle
-de formulário. A nota anterior (wo0023/wo0024) saiu — o que ela dizia está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-11-30, wo0027):** PropertiesPanel, primeira parte (DEC-026). A árvore ganha
+`ui/PropertiesPanel.tsx`, `PropertiesPanel.module.css`, `NumberField.tsx`, `propertiesState.ts` e `decimalText.ts`
+(+ testes); as linhas do `App.tsx` e do `App.module.css` falam do painel; «Objetivo atual» aponta o resto do painel e
+o LayersList; «Arquitetura» ganha a linha do painel; entram três armadilhas (número em pt-BR, o campo que grava ao ser
+desmontado, o painel mostra o `transform` e não a caixa desenhada), e a do foco diz como o campo a cumpre. A nota
+anterior (wo0025) saiu — o que ela dizia está na árvore e nas armadilhas.
 
 ---
 
@@ -27,8 +28,8 @@ catálogos de produto, cartazes de oferta, cardápios, stories digitais, menus d
 serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-014/DEC-015) e o
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
-(DEC-024), e uma Toolbar fixa no topo (DEC-025). O objetivo imediato é o resto da UI mínima (PropertiesPanel,
-LayersList).
+(DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel com posição e tamanho (DEC-026). O objetivo
+imediato é o resto do painel (texto, imagem, forma) e o LayersList.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -160,7 +161,13 @@ EditX/
 │   │   ├── toolbarState.ts        # O que cada botão faz, quando está ligado e quem chama — puro, UMA ação por comando (DEC-025)
 │   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W6)
 │   │   ├── uiText.ts              # Os textos da interface em pt-BR, num lugar só
-│   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado
+│   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026; 1ª parte: posição e tamanho)
+│   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
+│   │   ├── NumberField.tsx        # Campo de número: rascunho com foco, Enter/Tab/sair confirmam, Esc cancela, grava ao desmontar
+│   │   ├── propertiesState.ts     # O que o painel mostra e como o digitado vira `transform` — puro (DEC-026)
+│   │   ├── propertiesState.test.ts # Testes Vitest do painel sem React (Q1–Q6)
+│   │   ├── decimalText.ts         # Número digitado ↔ texto mostrado em pt-BR (vírgula ou ponto; nada de parseFloat)
+│   │   ├── decimalText.test.ts    # Testes Vitest do leitor de número (N1–N3)
 │   │   ├── LayersList.tsx         # Painel esquerdo: árvore de camadas/frames
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
@@ -169,8 +176,8 @@ EditX/
 │   │   ├── template.types.ts      # Fachada de re-export (TemplateSchema.ts + frame.types.ts) — nunca redefine tipos
 │   │   └── frame.types.ts         # Tipos de frames, overflow, estilos, transformações (extraído de TemplateSchema.ts por tamanho)
 │   │
-│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima e CanvasView; página inicial por `?page=` (DEC-021, DEC-025)
-│   ├── App.module.css             # Layout em grade: barra em cima, canvas no meio, colunas dos painéis já previstas (vazias)
+│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima, CanvasView, PropertiesPanel à direita; página inicial por `?page=` (DEC-021, DEC-025, DEC-026)
+│   ├── App.module.css             # Layout em grade: barra em cima, canvas no meio, painel à direita; coluna do LayersList prevista (vazia)
 │   ├── index.css                  # Reset mínimo e as variáveis `--ui-*` (cores e tamanhos da interface)
 │   └── main.tsx                   # Ponto de entrada React (StrictMode)
 │
@@ -311,6 +318,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - O documento aberto vive nos stores criados por `createEditorStores` (`zustand/vanilla` + Immer); toda mudança do template gera patches e entra no histórico; página e seleção não — ver DEC-021.
 - Seleção = uma alça transparente por frame selecionável, dentro do `CanvasEngine`; o conteúdo nunca é interativo; o gesto (clique, Shift+clique, retângulo) decide a seleção, que mora no `selectionStore`; vários frames viram uma `ActiveSelection` que só move; cada gesto ou ação (alinhar, distribuir, empurrar) vira UM `setFrameTransforms` — ver DEC-023 e DEC-024.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
+- PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`) — ver DEC-026.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
@@ -437,7 +445,19 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **Controle de formulário focado segura o teclado do editor** — `isTypingTarget` (`EditorShortcuts.ts`) ignora
   `<input>`, `<textarea>`, `<select>` e `contenteditable`, de propósito (digitar não pode empurrar frame). Efeito: com o
   `<select>` de página focado, as setas trocam de página e o Ctrl+Z não chega ao editor. O seletor faz `blur()` depois
-  de trocar (DEC-025). Controle novo (os campos do PropertiesPanel) segue a mesma regra: solta o foco ao confirmar.
+  de trocar (DEC-025). Controle novo (os campos do PropertiesPanel) segue a mesma regra: solta o foco ao confirmar —
+  o `NumberField` faz isso (Enter confirma e solta, Esc cancela e solta; wo0027).
+- **Número digitado em pt-BR: nada de `Number` nem `parseFloat`** — `Number('12,5')` dá `NaN` e `parseFloat('12,5')`
+  dá 12 sem aviso (medido em 2026-11-30). Todo campo de número passa por `parseDecimal` (`ui/decimalText.ts`), que
+  aceita vírgula ou ponto e recusa o resto; o valor mostrado sai de `formatDecimal` (vírgula, até 2 casas).
+- **Campo do painel grava também ao ser DESMONTADO** — o Fabric não cancela o `mousedown` (fabric 6.9.1,
+  `_onMouseDown`), então clicar no canvas tira o foco do campo; mas a seleção muda NO `mousedown`, e o React pode
+  esvaziar o painel antes do `blur` (clicar no vazio). O `NumberField` guarda o rascunho e a função de gravar em refs,
+  presas ao frame de QUANDO ganhou o foco, e grava no `blur` ou na desmontagem, o que vier primeiro. Campo novo: o
+  mesmo, e a chave do campo é o nome dele, não o frame (trocar de frame mantém o mesmo `<input>`).
+- **O painel mostra o `transform`, não a caixa desenhada** — no texto que cresce com âncora que não é `top-left`, o
+  desenho fica deslocado do `transform` (armadilha acima); X e Y no painel são os do documento. Alinhar usa a caixa
+  desenhada; o painel, não. Se um dia o painel mostrar a caixa desenhada, a conversão é a de `transformFromHandle`.
 - **O retina do Fabric 6 trunca o buffer e ignora DPR abaixo de 1** — e por isso está DESLIGADO aqui (FIX-002).
   `setCanvasDimensions` grava `width × retina` como atributo (`toString()`), e o atributo de largura do `<canvas>`
   é inteiro: 1919,99995 vira 1919 numa tela de 1920 px; e `getDevicePixelRatio()` devolve `Math.max(dpr, 1)`, então

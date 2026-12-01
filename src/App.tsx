@@ -8,7 +8,9 @@ import { CanvasView } from './ui/CanvasView';
 import { createEditorActions } from './ui/EditorActions';
 import type { FrameBoxes } from './ui/EditorActions';
 import { useEditorShortcuts } from './ui/EditorShortcuts';
+import { PropertiesPanel } from './ui/PropertiesPanel';
 import { Toolbar } from './ui/Toolbar';
+import { UI_TEXT } from './ui/uiText';
 
 /**
  * Pasta de projeto do exemplo, servida pelo Vite a partir de `public/exemplo/` (DEC-019).
@@ -49,7 +51,8 @@ const changeFrames = (changes: Record<string, Transform>): void =>
 /**
  * O editor: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a página
  * ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de
- * desfazer. As colunas dos painéis (LayersList, PropertiesPanel) já estão no layout, vazias.
+ * desfazer; à direita, o PropertiesPanel (posição e tamanho do frame selecionado — DEC-026). A
+ * coluna do LayersList já está no layout, vazia.
  */
 export default function App() {
   const template = useStore(stores.document, (state) => state.template);
@@ -72,6 +75,9 @@ export default function App() {
           boxes={canvasBoxes}
         />
       </div>
+      <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
+        <PropertiesPanel stores={stores} />
+      </aside>
     </div>
   );
 }
