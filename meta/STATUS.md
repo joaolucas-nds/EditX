@@ -22,7 +22,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferência de tela pelo chat a fazer)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
+- **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
 - **PropertiesPanel, parte 1 — posição e tamanho** *(wo0027, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — coluna da direita: com um frame selecionável, o tipo e o id, e X, Y, largura e altura na unidade do documento; com vários, só «N frames selecionados»; sem seleção, um aviso. Campo de número com vírgula ou ponto (`ui/decimalText.ts`; recusa o que não é número), até 2 casas; Enter, Tab ou sair do campo grava UMA entrada de desfazer, Esc cancela; o campo guarda o frame de quando ganhou o foco e grava também ao ser desmontado (`ui/NumberField.tsx`). Largura e altura não ficam abaixo de 1 mm; no texto que cresce, o campo do eixo que cresce fica desligado. O que mostrar e como gravar em `ui/propertiesState.ts`, puro. Testado em Node (N1–N3, Q1–Q6)
 - **Toolbar** *(wo0025, DEC-025; conferido pelo chat no navegador embutido em 2026-11-30)* — barra fixa no topo: desfazer e refazer (ligados pelo histórico), a página mostrada (`<select>` com as páginas do documento, que solta o foco depois de trocar; o `?page=` segue como página inicial), alinhar (6 botões; um frame alinha à página, dois ou mais à seleção) e distribuir (2, com três ou mais). Ícones do `lucide-react` (1.77.0, exata), textos pt-BR com o atalho em `title`/`aria-label` (`ui/uiText.ts`); o que cada botão faz e quando liga em `ui/toolbarState.ts`, puro — UMA ação por botão. O `App` é uma grade com as colunas dos painéis já previstas. Testado em Node (W1–W6)
 - **Multi-seleção, alinhar, distribuir e setas** *(wo0023, DEC-024; conferido pelo chat no navegador embutido em 2026-11-21)* — Shift+clique soma e tira da seleção, arrastar no vazio seleciona por retângulo (basta tocar), Ctrl+A seleciona os frames destravados da página; vários frames viram um grupo que só move (o conteúdo de todos acompanha), numa entrada de desfazer; setas empurram 1 mm (Shift: 10 mm), e os toques seguidos na mesma seleção viram uma entrada (janela de 1 s, `MERGE_WINDOW_MS`). Alinhar (à caixa da seleção, ou à área de corte com um frame só) e distribuir (três ou mais, espaços iguais) existem como ações (`ui/EditorActions.ts`, contas em `canvas/SelectionLayout.ts`), sem atalho até a Toolbar — no `npm run dev`, `__editx.actions.align('left')`. Testado em Node (B1–B7, E1–E11, H15–H18, K6–K8)
@@ -44,7 +44,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — o próximo item é a conferência de tela da wo0029 (painel parte 2) pelo chat; depois, o LayersList.*
+*Nada em progresso — o próximo item do backlog é o LayersList (análise com perguntas ao dono).*
 
 ---
 
@@ -81,8 +81,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Multi-seleção (Shift+clique, retângulo, Ctrl+A), alinhamento, distribuição e setas para empurrar (wo0023, DEC-024)
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
-- [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029. Falta a conferência de tela da parte 2 pelo chat ← **próximo**
-- [ ] LayersList — as camadas da página; travar, esconder e a ordem (`zIndex`) moram aqui, não no painel (DEC-026)
+- [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
+- [ ] LayersList — as camadas da página; travar, esconder e a ordem (`zIndex`) moram aqui, não no painel (DEC-026). Começa por uma análise com perguntas ao dono ← **próximo**
 - [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
@@ -104,15 +104,16 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-01** — conferência de tela do PropertiesPanel, parte 1 (wo0027), pelo chat (registro: wo0028); depois, numa
-segunda conversa, a wo0029 (parte 2 do painel). Detalhe em `logs/2026-12-01.md`. Antes, em 2026-11-30: a Toolbar
-conferida (wo0026), a análise do painel decidida (DEC-026) e a wo0027 — `logs/2026-11-30.md`.
-**Onde parou:** wo0029 aplicada (seções de texto, imagem e forma; `setFrameProps`; campo que só grava se o texto mudou).
-Falta a conferência de tela pelo chat: escolher estilo, coluna, modo e letra mínima; texto fixo com Enter e Ctrl+Enter;
-cor pelo seletor, pelo hexadecimal e pela amostra; uma entrada de desfazer por campo; focar e sair sem gravar. As formas
-do exemplo estão travadas — para conferir a seção de forma, destrave pelo console
-(`__editx.document.getState().setFrameProps('frame-fundo-capa', { lock: false })`).
+**2026-12-01** — conferência de tela do PropertiesPanel, parte 1 (wo0027), pelo chat (registro: wo0028); numa segunda
+conversa, a wo0029 (parte 2 do painel) e a conferência de tela dela (registro: wo0030). Detalhe em
+`logs/2026-12-01.md`. Antes, em 2026-11-30: a Toolbar conferida (wo0026), a análise do painel decidida (DEC-026) e a
+wo0027 — `logs/2026-11-30.md`.
+**Onde parou:** PropertiesPanel completo e conferido no navegador embutido: estilo, coluna, modo e letra mínima; texto
+fixo com Enter, Ctrl+Enter, Esc e clique no vazio; ajuste, alinhamento e raio da imagem; preenchimento, traço, raio,
+hexadecimal, amostra e seletor de cor (grava só ao fechar) — uma entrada de desfazer por campo, e focar e sair não grava.
+Sem defeito.
 
 ---
 
-*Próximo passo: conferência de tela da wo0029 pelo chat; depois, a análise do LayersList (perguntas ao dono).*
+*Próximo passo: a análise do LayersList — o que lista, se reordena por arraste, se mostra as outras páginas, como
+seleciona frame travado (perguntas ao dono).*

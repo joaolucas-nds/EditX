@@ -1024,6 +1024,9 @@ o estilo compartilhado (DEC-014/015), o Canva, o Figma e o InDesign.
 - **Cores:** o seletor grava no `change` nativo (ao fechar), não a cada passo; hexadecimal aceita com ou sem `#`, 3 ou 6
   dígitos, e grava `#RRGGBB` em maiúsculas; ligar o preenchimento usa a cor do traço.
 - **Fora:** trocar o papel do frame (fixo ↔ coluna) — muda a forma do frame; o `fallback` da imagem e o tipo da forma.
+- **Conferido na tela em 2026-12-01 (wo0030):** as escolhas acima se comportaram como decididas — uma entrada de
+  desfazer por campo, o seletor de cor grava só ao fechar, trocar o modo não mexe no `transform`, e focar e sair de um
+  campo não grava. Sem defeito.
 
 ---
 
