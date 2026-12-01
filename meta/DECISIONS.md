@@ -1010,6 +1010,21 @@ o estilo compartilhado (DEC-014/015), o Canva, o Figma e o InDesign.
   previsto). Medido na mesma conferência: focar um campo e sair sem digitar arredonda um valor de 3+ casas e grava
   uma entrada (pendência no STATUS, para a parte 2).
 
+### Parte 2 (wo0029) — escolhas técnicas do chat
+- **Uma WO, não duas por tipo:** a ação, o rascunho e os campos são comuns aos três tipos.
+- **`setFrameProps(frameId, props, { label })`:** valida o frame inteiro pelo validador do `.editx` (`validateFrame`, em
+  `FrameValidator.ts`) e LANÇA se ficaria inválido; compara por conteúdo (objeto novo igual não é mudança); não muda `id`,
+  `type`, `role` nem `transform`; `undefined` apaga campo opcional. A tela grava por `commitProp`, que valida antes e
+  recusa em silêncio.
+- **Campo só grava se o texto mudou desde o foco** (`ui/draftText.ts`) — fecha o achado da conferência da parte 1.
+- **Texto fixo:** Enter quebra a linha; Ctrl+Enter ou sair grava; Esc cancela.
+- **Modo de ajuste:** o `transform` não muda (a caixa guardada vira a do modo novo); `fixed-shrink` sem `minFontSize`
+  ganha 6 pt; a letra mínima só aparece nesse modo; a âncora não está no painel (IDEAS).
+- **Colunas:** só as do tipo do frame (texto ou imagem); a coluna atual fora do mapeamento aparece no topo, marcada.
+- **Cores:** o seletor grava no `change` nativo (ao fechar), não a cada passo; hexadecimal aceita com ou sem `#`, 3 ou 6
+  dígitos, e grava `#RRGGBB` em maiúsculas; ligar o preenchimento usa a cor do traço.
+- **Fora:** trocar o papel do frame (fixo ↔ coluna) — muda a forma do frame; o `fallback` da imagem e o tipo da forma.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

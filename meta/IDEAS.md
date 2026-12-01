@@ -157,6 +157,12 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   quando** o uso pedir mudar a mesma propriedade em vários frames de uma vez (mesma largura, mesma cor).
 - **Contas nos campos de número** (`+ - * /`, como o Figma) — o `parseDecimal` recusa. **Volta quando** alguém pedir
   «somar 5 ao X» no campo.
+- **Âncora do texto no painel** (`overflow.anchor`: de onde o texto que cresce cresce) — fora da wo0029: a DEC-026 lista
+  só o modo de ajuste, e o exemplo não pede. **Volta quando** um texto que cresce precisar crescer para cima ou dos
+  dois lados (ex.: título centrado na capa).
+- **Trocar o papel do frame no painel** (texto fixo ↔ coluna do CSV) — fora da wo0029: muda a forma do frame (`content`
+  some, `csvColumn` entra), e o `setFrameProps` não muda `role`. **Volta quando** alguém precisar transformar um texto
+  fixo do template num campo do CSV sem recriar o frame.
 
 ---
 

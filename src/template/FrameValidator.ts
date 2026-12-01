@@ -34,7 +34,8 @@ import {
   uniqueId,
   validated,
 } from './ValidationRules';
-import type { Check, Spec } from './ValidationRules';
+import type { ValidationError } from './TemplateValidator';
+import type { Check, Ctx, Spec } from './ValidationRules';
 
 // ------------------------------------------------------------------- frames
 
@@ -143,3 +144,27 @@ export const frame = union('type', {
   }),
   shape,
 });
+
+/**
+ * Valida UM frame fora de um documento — o que o `setFrameProps` faz antes de gravar (DEC-026),
+ * com as mesmas regras do `.editx`. O id não é conferido contra os outros frames (só a forma).
+ *
+ * @param value o frame candidato.
+ * @param styleNames os nomes de `textStyles` do documento: o estilo do frame tem de existir.
+ * @param path prefixo dos caminhos nas mensagens.
+ * @returns os erros achados; vazio = válido.
+ */
+export function validateFrame(
+  value: unknown,
+  styleNames: Iterable<string>,
+  path = '$.frame',
+): ValidationError[] {
+  const ctx: Ctx = {
+    errors: [],
+    pageIds: new Set(),
+    frameIds: new Set(),
+    styleNames: new Set(styleNames),
+  };
+  frame(value, path, ctx);
+  return ctx.errors;
+}

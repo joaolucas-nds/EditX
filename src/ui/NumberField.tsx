@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { formatDecimal } from './decimalText';
 import styles from './PropertiesPanel.module.css';
+import { useDraft } from './useDraft';
 
 export interface NumberFieldProps {
   /** Rótulo curto, ao lado do campo («X»). */
@@ -23,8 +23,8 @@ export interface NumberFieldProps {
 /**
  * Campo de número do painel (DEC-026). Enquanto tem o foco, mostra um rascunho local — o
  * documento mudando por fora não apaga o que se digita. Enter, Tab e sair do campo confirmam;
- * Esc volta ao valor. Confirma também se for desmontado com rascunho (clicar no vazio do canvas
- * esvazia o painel ANTES do `blur`: a seleção muda no `mousedown`, e o foco só sai depois).
+ * Esc volta ao valor. Confirma também se for desmontado com rascunho (`useDraft`). Só grava se o
+ * texto MUDOU desde o foco: focar e sair não arredonda o valor (wo0029).
  */
 export function NumberField({
   label,
@@ -34,28 +34,7 @@ export function NumberField({
   disabled = false,
   onCommit,
 }: NumberFieldProps): JSX.Element {
-  const [draft, setDraft] = useState<string | null>(null);
-  // Refs, não estado: o `blur` e a desmontagem precisam do valor de AGORA, sem esperar render.
-  const draftRef = useRef<string | null>(null);
-  const commitRef = useRef<((text: string) => void) | null>(null);
-
-  /** Fecha a edição: grava o rascunho (se `save`) e volta a mostrar o documento. */
-  const finish = (save: boolean): void => {
-    const commit = commitRef.current;
-    const text = draftRef.current;
-    commitRef.current = null;
-    draftRef.current = null;
-    if (save && commit !== null && text !== null) commit(text);
-  };
-
-  useEffect(
-    () => () => {
-      // Desmontado com rascunho: grava. Sem rascunho, `finish` não faz nada.
-      finish(true);
-    },
-    // Só na desmontagem: `finish` lê refs, então não depende de nada que mude.
-    [],
-  );
+  const draft = useDraft();
 
   return (
     <label className={styles.field} title={title}>
@@ -66,27 +45,19 @@ export function NumberField({
         inputMode="decimal"
         aria-label={title}
         disabled={disabled}
-        value={draft ?? formatDecimal(value)}
+        value={draft.text ?? formatDecimal(value)}
         onFocus={(event) => {
-          commitRef.current = onCommit;
-          draftRef.current = formatDecimal(value);
-          setDraft(draftRef.current);
+          draft.begin(formatDecimal(value), onCommit);
           event.currentTarget.select();
         }}
-        onChange={(event) => {
-          draftRef.current = event.target.value;
-          setDraft(event.target.value);
-        }}
-        onBlur={() => {
-          finish(true);
-          setDraft(null);
-        }}
+        onChange={(event) => draft.change(event.target.value)}
+        onBlur={() => draft.end(true)}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             // O `blur` confirma; o foco volta ao corpo e as setas voltam ao editor.
             event.currentTarget.blur();
           } else if (event.key === 'Escape') {
-            finish(false);
+            draft.end(false);
             event.currentTarget.blur();
           }
         }}

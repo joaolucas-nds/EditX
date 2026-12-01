@@ -89,3 +89,14 @@ describe('commitGeometry', () => {
     expect(transformOf(stores, PRECO)?.y).toBe(40);
   });
 });
+
+describe('propertiesState — seções (wo0029)', () => {
+  it('Q7: um frame traz a seção do tipo dele e as cores da marca', () => {
+    const one = state([FOTO]);
+    expect(one.kind === 'one' && one.section.type).toBe('image');
+    expect(one.kind === 'one' && one.brand).toEqual([
+      { name: 'primária', hex: '#E63946' },
+      { name: 'secundária', hex: '#1D3557' },
+    ]);
+  });
+});

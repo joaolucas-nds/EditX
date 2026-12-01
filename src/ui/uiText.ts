@@ -6,7 +6,14 @@
  */
 
 import type { AlignEdge, DistributeAxis } from '../canvas/SelectionLayout';
-import type { Frame } from '../types/frame.types';
+import type {
+  Frame,
+  ImageFit,
+  ImageHorizontalAlign,
+  OverflowMode,
+  ShapeFill,
+  StrokeStyle,
+} from '../types/frame.types';
 import type { GeometryKey } from './propertiesState';
 
 export const UI_TEXT = {
@@ -48,5 +55,55 @@ export const UI_TEXT = {
     } satisfies Record<GeometryKey, { short: string; long: string }>,
     /** Por que o campo está desligado no texto que cresce. */
     grows: 'cresce com o texto',
+    /** Seções por tipo (wo0029). */
+    sections: { text: 'Texto', image: 'Imagem', shape: 'Forma' } satisfies Record<
+      Frame['type'],
+      string
+    >,
+    style: 'Estilo',
+    /** O estilo do frame não resolve: nome que não existe ou herança quebrada. */
+    styleError: 'Estilo com erro — escolha outro.',
+    content: 'Texto fixo',
+    contentHint: 'Enter quebra a linha; Ctrl+Enter ou sair do campo grava; Esc cancela.',
+    column: 'Coluna do CSV',
+    /** Sufixo da coluna do frame que não está no mapeamento com o tipo dele. */
+    unmapped: 'fora do mapeamento',
+    overflow: 'Ajuste do texto',
+    overflowModes: {
+      'grow-vertical': 'Cresce para baixo',
+      'grow-horizontal': 'Cresce para o lado',
+      'fixed-shrink': 'Fixo, diminui a letra',
+      'fixed-clip': 'Fixo, corta o texto',
+    } satisfies Record<OverflowMode, string>,
+    minFontSize: { short: 'Mín.', long: 'Letra mínima' },
+    fit: 'Ajuste da imagem',
+    fits: {
+      contain: 'Caber inteira',
+      cover: 'Preencher (corta)',
+      fill: 'Esticar',
+      none: 'Tamanho original',
+    } satisfies Record<ImageFit, string>,
+    align: 'Alinhamento',
+    aligns: { left: 'Esquerda', center: 'Centro', right: 'Direita' } satisfies Record<
+      ImageHorizontalAlign,
+      string
+    >,
+    src: 'Arquivo',
+    srcHint: 'Caminho relativo ao arquivo .editx (ex.: imagens/foto.png).',
+    borderRadius: { short: 'R', long: 'Raio dos cantos' },
+    /** Por que o raio está desligado na forma que não é retângulo. */
+    rectOnly: 'só no retângulo',
+    fill: 'Preenchimento',
+    fillTypes: { none: 'Nenhum', solid: 'Cor' } satisfies Record<ShapeFill['type'], string>,
+    fillColor: 'Cor do preenchimento',
+    strokeColor: 'Cor do traço',
+    strokeWidth: { short: 'E', long: 'Espessura do traço' },
+    strokeStyle: 'Estilo do traço',
+    strokeStyles: { solid: 'Contínuo', dashed: 'Tracejado', dotted: 'Pontilhado' } satisfies Record<
+      StrokeStyle,
+      string
+    >,
+    picker: 'seletor',
+    hex: 'hexadecimal',
   },
 } as const;

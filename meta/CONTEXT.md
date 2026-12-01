@@ -3,12 +3,15 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-11-30, wo0027):** PropertiesPanel, primeira parte (DEC-026). A árvore ganha
-`ui/PropertiesPanel.tsx`, `PropertiesPanel.module.css`, `NumberField.tsx`, `propertiesState.ts` e `decimalText.ts`
-(+ testes); as linhas do `App.tsx` e do `App.module.css` falam do painel; «Objetivo atual» aponta o resto do painel e
-o LayersList; «Arquitetura» ganha a linha do painel; entram três armadilhas (número em pt-BR, o campo que grava ao ser
-desmontado, o painel mostra o `transform` e não a caixa desenhada), e a do foco diz como o campo a cumpre. A nota
-anterior (wo0025) saiu — o que ela dizia está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-01, wo0029):** PropertiesPanel, segunda parte (DEC-026). A árvore ganha
+`ui/frameProps.ts`, `PropertySections.tsx`, `TextField.tsx`, `ChoiceField.tsx`, `ColorField.tsx`, `useDraft.ts`,
+`draftText.ts`, `colorText.ts` (+ testes) e `store/setFrameProps.test.ts`; as linhas do `documentStore.ts`, do
+`FrameValidator.ts`, do `NumberField.tsx`, do `PropertiesPanel.tsx` e do `propertiesState` falam da parte 2; «Objetivo
+atual» aponta o LayersList; a linha do painel em «Arquitetura» ganha o `setFrameProps`; entram cinco armadilhas (o
+`setFrameProps` valida e compara por conteúdo, o campo só grava se o texto mudou, o seletor de cor, o modo de ajuste
+que não mexe no `transform`, raio e traço sempre em mm). Corrigido: a tabela «Arquivos Críticos» dizia que o
+`FrameText.ts` não existia (achado do Code na wo0028). A nota anterior (wo0027) saiu — o que ela dizia está na árvore
+e nas armadilhas.
 
 ---
 
@@ -28,8 +31,8 @@ catálogos de produto, cartazes de oferta, cardápios, stories digitais, menus d
 serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-014/DEC-015) e o
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
-(DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel com posição e tamanho (DEC-026). O objetivo
-imediato é o resto do painel (texto, imagem, forma) e o LayersList.
+(DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
+imagem ou forma (DEC-026). O objetivo imediato é o LayersList.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -112,7 +115,7 @@ EditX/
 │   │   ├── TemplateSerializer.ts  # serializeTemplate / parseTemplate — salvar e carregar .editx (DEC-013)
 │   │   ├── TemplateValidator.ts   # validateTemplate — contrato público, raiz e estilos de texto (raiz × derivado, DEC-014)
 │   │   ├── ValidationRules.ts     # motor do validador: primitivas, objeto estrito, união discriminada
-│   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma)
+│   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma); validateFrame: um frame só, para o setFrameProps
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
 │   │   ├── TemplateRenderer.ts    # Popula template com dados de uma linha CSV
 │   │   ├── StyleRegistry.ts       # resolveStyle / dependentsOf / setStyle / removeStyle — funções puras sobre textStyles (DEC-015)
@@ -144,8 +147,9 @@ EditX/
 │   │   └── ZipPacker.ts           # Empacota lote em ZIP nomeado
 │   │
 │   ├── store/
-│   │   ├── documentStore.ts       # createEditorStores: template aberto + página ativa; toda mudança passa por `edit` (patches do Immer) (DEC-021)
+│   │   ├── documentStore.ts       # createEditorStores: template aberto + página ativa; toda mudança passa por `edit` (patches do Immer) (DEC-021); setFrameProps valida o frame e compara por conteúdo (DEC-026)
 │   │   ├── documentStore.test.ts  # Testes Vitest dos três stores juntos (Node, sem React)
+│   │   ├── setFrameProps.test.ts  # Testes Vitest da ação setFrameProps (Y1–Y4)
 │   │   ├── historyStore.ts        # pilhas de desfazer/refazer com os patches de cada mudança, com limite (DEC-021)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
 │   │   └── csvStore.ts            # Dados importados, mapeamentos, preview
@@ -161,13 +165,24 @@ EditX/
 │   │   ├── toolbarState.ts        # O que cada botão faz, quando está ligado e quem chama — puro, UMA ação por comando (DEC-025)
 │   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W6)
 │   │   ├── uiText.ts              # Os textos da interface em pt-BR, num lugar só
-│   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026; 1ª parte: posição e tamanho)
+│   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026)
 │   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
-│   │   ├── NumberField.tsx        # Campo de número: rascunho com foco, Enter/Tab/sair confirmam, Esc cancela, grava ao desmontar
+│   │   ├── PropertySections.tsx   # As seções de texto, imagem e forma do painel — só desenha (wo0029)
+│   │   ├── NumberField.tsx        # Campo de número: rascunho com foco, Enter/Tab/sair confirmam, Esc cancela, grava ao desmontar, só se o texto mudou
+│   │   ├── TextField.tsx          # Campo de texto (uma linha ou várias: Ctrl+Enter confirma), mesmas regras do NumberField
+│   │   ├── ChoiceField.tsx        # Lista: grava ao escolher e solta o foco
+│   │   ├── ColorField.tsx         # Cor: seletor do navegador (grava ao fechar), hexadecimal em texto, amostras da marca
+│   │   ├── useDraft.ts            # O rascunho dos campos como gancho do React (texto mostrado, gravar ao desmontar)
+│   │   ├── draftText.ts           # Quando um campo grava: só se o texto mudou desde o foco — puro
+│   │   ├── draftText.test.ts      # Testes Vitest do rascunho (J1–J3)
 │   │   ├── propertiesState.ts     # O que o painel mostra e como o digitado vira `transform` — puro (DEC-026)
-│   │   ├── propertiesState.test.ts # Testes Vitest do painel sem React (Q1–Q6)
+│   │   ├── propertiesState.test.ts # Testes Vitest do painel sem React (Q1–Q7)
+│   │   ├── frameProps.ts          # As seções por tipo: o que mostram e como o escolhido vira setFrameProps — puro (wo0029)
+│   │   ├── frameProps.test.ts     # Testes Vitest das seções (X1–X9)
 │   │   ├── decimalText.ts         # Número digitado ↔ texto mostrado em pt-BR (vírgula ou ponto; nada de parseFloat)
 │   │   ├── decimalText.test.ts    # Testes Vitest do leitor de número (N1–N3)
+│   │   ├── colorText.ts           # Cor digitada → #RRGGBB em maiúsculas (com ou sem #, 3 ou 6 dígitos)
+│   │   ├── colorText.test.ts      # Testes Vitest da cor (V1–V2)
 │   │   ├── LayersList.tsx         # Painel esquerdo: árvore de camadas/frames
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
@@ -318,7 +333,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - O documento aberto vive nos stores criados por `createEditorStores` (`zustand/vanilla` + Immer); toda mudança do template gera patches e entra no histórico; página e seleção não — ver DEC-021.
 - Seleção = uma alça transparente por frame selecionável, dentro do `CanvasEngine`; o conteúdo nunca é interativo; o gesto (clique, Shift+clique, retângulo) decide a seleção, que mora no `selectionStore`; vários frames viram uma `ActiveSelection` que só move; cada gesto ou ação (alinhar, distribuir, empurrar) vira UM `setFrameTransforms` — ver DEC-023 e DEC-024.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
-- PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`) — ver DEC-026.
+- PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
@@ -455,6 +470,23 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   esvaziar o painel antes do `blur` (clicar no vazio). O `NumberField` guarda o rascunho e a função de gravar em refs,
   presas ao frame de QUANDO ganhou o foco, e grava no `blur` ou na desmontagem, o que vier primeiro. Campo novo: o
   mesmo, e a chave do campo é o nome dele, não o frame (trocar de frame mantém o mesmo `<input>`).
+- **`setFrameProps` valida o frame inteiro e compara por CONTEÚDO** (wo0029). Antes de gravar, o frame resultante passa
+  pelo `validateFrame` (as regras do `.editx`): valor que o validador recusa LANÇA e nada muda — por isso a tela grava
+  por `commitProp` (`ui/frameProps.ts`), que confere antes e recusa em silêncio. Campo igual ao atual (mesmo objeto
+  novo com os mesmos valores) não conta, e nada entra no histórico. Não muda `id`, `type`, `role` (trocar de papel muda a
+  forma do frame) nem `transform` (`setFrameTransform`); valor `undefined` APAGA o campo opcional.
+- **Campo do painel só grava se o texto MUDOU desde o foco** (`ui/draftText.ts`, wo0029). Antes, focar e sair arredondava
+  um valor de 3+ casas e criava uma entrada de desfazer (medido na conferência da wo0027). Campo novo usa o `useDraft`,
+  que traz as duas regras: só grava se mudou, e grava também ao ser desmontado.
+- **Seletor de cor: o `onChange` do React dispara a cada passo do arraste** (é o evento `input`). Gravar ali encheria o
+  histórico e o documento de cores pela metade; o `ColorField` acompanha no rascunho e grava no `change` NATIVO (ao
+  fechar o seletor), ligado por `addEventListener` — e na desmontagem, se o painel esvaziar com ele aberto.
+- **Trocar o modo de ajuste do texto não mexe no `transform`** (wo0029): a caixa guardada vira a do modo novo — ao sair
+  de um modo que cresce, a caixa pode ficar menor que o texto (o campo do eixo liga e mostra o valor guardado). Ir para
+  `fixed-shrink` sem `minFontSize` grava 6 pt (`DEFAULT_MIN_FONT_SIZE`), porque o validador o exige; sair do
+  `fixed-shrink` guarda o valor. A âncora (`overflow.anchor`) não está no painel.
+- **Raio e espessura do traço são em mm SEMPRE** (JSDoc de `borderRadius` e `ShapeStroke.width`), não na unidade do
+  documento — o painel mostra «mm» neles mesmo num documento em cm ou px.
 - **O painel mostra o `transform`, não a caixa desenhada** — no texto que cresce com âncora que não é `top-left`, o
   desenho fica deslocado do `transform` (armadilha acima); X e Y no painel são os do documento. Alinhar usa a caixa
   desenhada; o painel, não. Se um dia o painel mostrar a caixa desenhada, a conversão é a de `transformFromHandle`.
@@ -497,7 +529,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 | `src/types/template.types.ts` | Fachada de re-export — o contrato que todo o resto do app importa. Mudança de tipo quebra serialização de arquivos existentes |
 | `src/template/TemplateSchema.ts` + `src/types/frame.types.ts` | Fonte real dos tipos (DEC-009). `template.types.ts` só reexporta daqui |
 | `src/template/TemplateSerializer.ts` + `src/template/TemplateValidator.ts` | Qualquer bug corrompe ou rejeita arquivos `.editx` de usuários. Mudança só com `npm test` verde e teste novo para a regra mexida |
-| `src/canvas/FrameText.ts` | Ainda não existe. Quando existir: motor de overflow customizado, mudanças exigem re-teste visual |
+| `src/canvas/FrameText.ts` + `src/text/TextLayout.ts` | Motor de overflow próprio (DEC-006/DEC-017/DEC-018): mudança exige teste com a fonte real e conferência de tela |
 
 ---
 
@@ -515,4 +547,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-11-21 — multi-seleção, alinhar, distribuir e setas (wo0023, DEC-024). Anterior: 2026-11-20 — `FrameObjects.ts` extraído do engine (wo0022). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-01 — PropertiesPanel, parte 2 (wo0029, DEC-026). Anterior: 2026-11-30 — PropertiesPanel, parte 1 (wo0027). Criação original: 2026-05-24.*

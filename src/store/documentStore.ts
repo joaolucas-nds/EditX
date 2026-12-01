@@ -13,14 +13,28 @@ import { applyPatches, enablePatches, produceWithPatches } from 'immer';
 import type { Draft } from 'immer';
 import { createStore } from 'zustand/vanilla';
 import type { StoreApi } from 'zustand/vanilla';
+import { validateFrame } from '../template/FrameValidator';
 import type { EditxTemplate } from '../template/TemplateSchema';
-import type { Transform } from '../types/frame.types';
+import type { Frame, Transform } from '../types/frame.types';
 import { createHistoryStore } from './historyStore';
 import type { HistoryState } from './historyStore';
 import { createSelectionStore } from './selectionStore';
 import type { SelectionState } from './selectionStore';
 
 enablePatches();
+
+/** `Omit` que respeita uniões: tira as chaves de CADA tipo de frame, sem fundi-los. */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/**
+ * O que `setFrameProps` aceita (DEC-026): campos de algum tipo de frame, menos `id`, `type`,
+ * `role` (trocar de papel muda a forma do frame) e `transform` (`setFrameTransform`). Campo
+ * com valor `undefined` é APAGADO do frame (ex.: `fallback`).
+ */
+export type FrameProps = Partial<DistributiveOmit<Frame, 'id' | 'type' | 'role' | 'transform'>>;
+
+/** Campos que `setFrameProps` recusa — ver `FrameProps`. */
+const FIXED_FRAME_KEYS = ['id', 'type', 'role', 'transform'] as const;
 
 export interface DocumentState {
   /** O template aberto — uma cópia do que foi carregado, nunca o objeto de quem chamou. */
@@ -48,6 +62,16 @@ export interface DocumentState {
     changes: Readonly<Record<string, Transform>>,
     options?: { label?: string; mergeKey?: string },
   ): void;
+  /**
+   * Muda campos de um frame (DEC-026): estilo, texto fixo, coluna, ajuste, cor, traço... Campo
+   * com o MESMO conteúdo do atual não conta; nada mudando, nada entra no histórico. O frame
+   * resultante passa pelo validador do `.editx` (`validateFrame`) antes de gravar. Rótulo
+   * padrão: «editar <frame>».
+   * @returns se o documento mudou.
+   * @throws Error se o frame não existe, se `props` traz `id`, `type`, `role` ou
+   *   `transform`, ou se o frame ficaria inválido — e aí nada muda.
+   */
+  setFrameProps(frameId: string, props: FrameProps, options?: { label?: string }): boolean;
   /** Desfaz a última mudança do template. @returns `false` se não havia o que desfazer. */
   undo(): boolean;
   /** Refaz a última mudança desfeita. @returns `false` se não havia o que refazer. */
@@ -73,6 +97,33 @@ export interface EditorStoresOptions {
 /** Ids de frame são únicos no documento inteiro (o validador cobra), então basta procurar em todas as páginas. */
 function hasFrame(template: EditxTemplate, frameId: string): boolean {
   return template.pages.some((page) => page.frames.some((frame) => frame.id === frameId));
+}
+
+/** O frame `frameId`, procurado em todas as páginas. */
+function frameById(template: EditxTemplate, frameId: string): Frame | undefined {
+  for (const page of template.pages) {
+    const frame = page.frames.find((candidate) => candidate.id === frameId);
+    if (frame !== undefined) return frame;
+  }
+  return undefined;
+}
+
+/**
+ * Mesmo conteúdo, para valores de JSON (o `.editx`): objetos comparados campo a campo, chave com
+ * `undefined` igual a chave ausente. Objeto novo com os mesmos valores não é mudança — para o
+ * Immer seria, e viraria uma entrada de desfazer vazia.
+ */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = (o: Record<string, unknown>) => Object.keys(o).filter((k) => o[k] !== undefined);
+  const leftKeys = keys(left);
+  return (
+    leftKeys.length === keys(right).length && leftKeys.every((k) => sameValue(left[k], right[k]))
+  );
 }
 
 /**
@@ -154,6 +205,45 @@ export function createEditorStores(
           },
           options.mergeKey,
         );
+      },
+      setFrameProps: (frameId, props, options = {}) => {
+        const { template } = get();
+        const frame = frameById(template, frameId);
+        if (frame === undefined) throw new Error(`O frame "${frameId}" não existe no template.`);
+        for (const key of FIXED_FRAME_KEYS) {
+          if (Object.hasOwn(props, key)) {
+            throw new Error(`setFrameProps não muda "${key}" (frame "${frameId}").`);
+          }
+        }
+        const current = frame as unknown as Record<string, unknown>;
+        const changes = Object.entries(props).filter(
+          ([key, value]) => !sameValue(current[key], value),
+        );
+        if (changes.length === 0) return false;
+        const candidate: Record<string, unknown> = { ...current };
+        for (const [key, value] of changes) {
+          if (value === undefined) delete candidate[key];
+          else candidate[key] = value;
+        }
+        const errors = validateFrame(candidate, Object.keys(template.textStyles));
+        if (errors.length > 0) {
+          throw new Error(
+            `O frame "${frameId}" ficaria inválido: ${errors.map((e) => e.message).join(' ')}`,
+          );
+        }
+        edit(options.label ?? `editar ${frameId}`, (draft) => {
+          for (const page of draft.pages) {
+            const target = page.frames.find((candidate) => candidate.id === frameId);
+            if (target === undefined) continue;
+            // Só os campos que mudaram: os outros nem são tocados (nenhum patch à toa).
+            const fields = target as unknown as Record<string, unknown>;
+            for (const [key, value] of changes) {
+              if (value === undefined) delete fields[key];
+              else fields[key] = value;
+            }
+          }
+        });
+        return true;
       },
       undo: () => {
         const entry = history.getState().takeUndo();

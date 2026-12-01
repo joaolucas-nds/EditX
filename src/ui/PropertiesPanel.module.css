@@ -81,3 +81,103 @@
 .input:disabled {
   color: var(--ui-disabled);
 }
+
+/* Seções por tipo (wo0029): campos empilhados, rótulo em cima. */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.select,
+.textInput,
+.textarea {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.select,
+.textInput {
+  height: 28px;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.select:focus,
+.textInput:focus,
+.textarea:focus {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -1px;
+}
+
+.styleInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.chip {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 3px;
+}
+
+.colorRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.colorRow > .stack {
+  flex: 1;
+}
+
+.picker {
+  flex: none;
+  width: 32px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.swatch:hover {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}

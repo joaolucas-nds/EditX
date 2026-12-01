@@ -3,8 +3,8 @@
  *
  * A parte PURA do PropertiesPanel (DEC-026), testável em Node: o que o painel mostra para a
  * seleção atual e como um valor digitado vira mudança no documento. Sem React — o
- * `PropertiesPanel.tsx` só desenha. Primeira parte: posição e tamanho; as seções de texto,
- * imagem e forma vêm na WO seguinte.
+ * `PropertiesPanel.tsx` só desenha. Aqui, posição e tamanho e o estado geral; as seções de
+ * texto, imagem e forma moram em `frameProps.ts` (wo0029).
  */
 
 import { fromPx, toPx } from '../canvas/PageGeometry';
@@ -19,6 +19,8 @@ import type { EditorStores } from '../store/documentStore';
 import type { DocumentUnit, EditxTemplate } from '../template/TemplateSchema';
 import type { Frame, Transform } from '../types/frame.types';
 import { parseDecimal } from './decimalText';
+import { frameSection } from './frameProps';
+import type { FrameSection } from './frameProps';
 
 /** Os campos de posição e tamanho, na ordem do painel. */
 export type GeometryKey = 'x' | 'y' | 'width' | 'height';
@@ -43,6 +45,10 @@ export type PropertiesState =
       frameType: Frame['type'];
       unit: DocumentUnit;
       geometry: GeometryField[];
+      /** A seção do tipo do frame (texto, imagem ou forma). */
+      section: FrameSection;
+      /** As cores da marca (`palette.brand`), como amostras nos campos de cor. */
+      brand: { name: string; hex: string }[];
     };
 
 /**
@@ -70,6 +76,8 @@ export function propertiesState(
       value: frame.transform[key],
       enabled: geometryEnabled(frame, key),
     })),
+    section: frameSection(template, frame),
+    brand: template.palette.brand.map(({ name, hex }) => ({ name, hex })),
   };
 }
 

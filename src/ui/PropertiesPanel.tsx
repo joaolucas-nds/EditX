@@ -4,6 +4,7 @@ import type { EditorStores } from '../store/documentStore';
 import { NumberField } from './NumberField';
 import styles from './PropertiesPanel.module.css';
 import { commitGeometry, propertiesState } from './propertiesState';
+import { FrameSectionView } from './PropertySections';
 import { UI_TEXT } from './uiText';
 
 export interface PropertiesPanelProps {
@@ -14,7 +15,8 @@ const TEXT = UI_TEXT.properties;
 
 /**
  * O painel da direita (DEC-026): as propriedades do frame selecionado. Lê os stores e desenha; o
- * que mostrar e como gravar é do `propertiesState.ts`. Primeira parte: posição e tamanho.
+ * que mostrar e como gravar é do `propertiesState.ts` e do `frameProps.ts`: posição e tamanho,
+ * e a seção do tipo do frame (texto, imagem, forma — wo0029).
  */
 export function PropertiesPanel({ stores }: PropertiesPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
@@ -60,6 +62,12 @@ export function PropertiesPanel({ stores }: PropertiesPanelProps): JSX.Element {
               })}
             </div>
           </section>
+          <FrameSectionView
+            stores={stores}
+            frameId={state.frameId}
+            section={state.section}
+            brand={state.brand}
+          />
         </>
       )}
     </div>
