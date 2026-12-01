@@ -1005,8 +1005,10 @@ o estilo compartilhado (DEC-014/015), o Canva, o Figma e o InDesign.
 - **Negativas:** «este preço maior» pede um estilo derivado, que ainda não tem interface; o canvas só mostra o valor
   novo depois de confirmar.
 - **Riscos:** gravar no frame errado ao clicar noutro com um campo aberto; perder o digitado ao clicar no vazio;
-  número em pt-BR gravado errado; Ctrl+Z dentro do campo desfazendo o digitado, e não o documento — conferência de
-  tela pelo chat depois da wo0027.
+  número em pt-BR gravado errado; Ctrl+Z dentro do campo desfazendo o digitado, e não o documento — **conferidos na
+  tela em 2026-12-01 (wo0028): os quatro se comportaram como decidido** (o Ctrl+Z no campo desfaz o digitado, como
+  previsto). Medido na mesma conferência: focar um campo e sair sem digitar arredonda um valor de 3+ casas e grava
+  uma entrada (pendência no STATUS, para a parte 2).
 
 ---
 
