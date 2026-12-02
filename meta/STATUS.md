@@ -1,18 +1,19 @@
 # STATUS.md — Estado Atual do Projeto EditX
 
+> Arquivo **rolante**: descreve só o AGORA. Item resolvido SAI daqui — vai para o CHANGELOG (se foi entrega) e/ou para o
+> log do dia. Médio e longo prazo NÃO ficam aqui — ficam no ROADMAP.
 > Atualizado a cada turno que muda o estado do projeto.
-> Este é o "estado da arte" — o que está funcionando, o que não está, o que vem a seguir.
 
-**Mudanças nesta revisão (2026-11-19, wo0020):** seleção no canvas (DEC-023): entra «Seleção, mover e
-redimensionar» em Funcionando, o `SelectionManager.ts` sai do backlog como feito e o próximo item é a multi-seleção
-com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o merge do KCM está na DEC-022 e no log de
-2026-11-18.
+**Mudanças nesta revisão (2026-12-02, merge do KCM v1.172.0):** o cabeçalho ganha a regra «rolante» do molde; a versão
+passa a contar 11 de 16 itens da F1 (dizia 9 de 15 — o ROADMAP ganhou itens e o STATUS ficou para trás); «Em
+progresso» ganha o que espera o dono (colar as Instruções no painel) e o contador do alarme do método C (DEC-027); a
+linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) saiu — a seleção está na DEC-023.
 
 ---
 
 ## Versão Atual
 
-**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 9 de 15 itens prontos)
+**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 11 de 16 itens prontos — conte no ROADMAP)
 
 ---
 
@@ -35,7 +36,7 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 - **Herança de estilos de texto funcionando** — `TextStyle` é raiz (completo, `basedOn: null`) ou derivado (só as diferenças), DEC-014; o validador cobra as duas formas; `StyleRegistry.ts` resolve o estilo final (`resolveStyle`) e edita o mapa sem quebrar a herança (`setStyle`/`removeStyle`), funções puras — DEC-015. A propagação NA TELA vem com o `documentStore`
 - **Mapeamento CSV especificado e tipado** — colunas tipadas, formatadores (currency, date, uppercase), filtro de linhas, padrão de nomenclatura de saída (`outputNaming`)
 - **Decisões técnicas registradas** — ADRs DEC-NNN e FIX-NNN no DECISIONS.md (conte lá; o número não se repete aqui)
-- **Sistema de documentação operacional** — CONTEXT/STATUS/CHANGELOG/DECISIONS/IDEAS/ROADMAP/GLOSSARY/HISTORY/SETUP, alinhado ao KCM v1.151.0 (DEC-022); o que é do kit e não do projeto mora em `meta/GUIA-DO-KIT.md`
+- **Sistema de documentação operacional** — CONTEXT/STATUS/CHANGELOG/DECISIONS/IDEAS/ROADMAP/GLOSSARY/HISTORY/SETUP, alinhado ao KCM v1.172.0 (DEC-027, método C); o que é do kit e não do projeto mora em `meta/GUIA-DO-KIT.md`
 - **Modo Code instalado** — `CLAUDE.md` na raiz, `.claude/settings.json`, skills `/apply-wo`, `/wrap` e `/sondar`, modelo de WO em `meta/workorders/`
 - **Salvar/abrir `.editx`** — `TemplateSerializer.ts` (`serializeTemplate`, `parseTemplate`) + `TemplateValidator.ts` (`validateTemplate`, estrito, erros com caminho `$.…`); suíte Vitest verde (`npm test`) — wo0001, DEC-013
 - **Canvas mostra a página** *(corrigido na wo0005, FIX-001; conferido pelo dono na tela em 2026-11-12)* — `npm run dev` abre a página do exemplo (área de corte branca + guia de sangria tracejada) centralizada e com zoom para caber, reenquadrando ao redimensionar a janela; `CanvasEngine.ts` (Fabric) + `PageGeometry.ts` (puro, testado) + `ui/CanvasView.tsx` — wo0004, DEC-016. Ainda sem frames. **Nítido em qualquer zoom do navegador**, inclusive trocando o zoom com a página aberta: buffer em px do dispositivo, estilo `100%`, dois `ResizeObserver` (FIX-002, wo0009 + wo0010; conferido pelo chat no navegador embutido em 2026-11-17, em DPR 1 com zoom de CSS — DPR ≠ 1 real não conferido)
@@ -44,7 +45,13 @@ com alinhamento, distribuição e setas. A nota anterior (wo0018) saiu — o mer
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — o próximo item do backlog é o LayersList (análise com perguntas ao dono).*
+*Nada em progresso no código — o próximo item do backlog é o LayersList (análise com perguntas ao dono).*
+
+- **Esperando o dono:** colar o `INSTRUCOES-DO-PROJETO.md` fundido (KCM v1.172.0, 5.761 caracteres) no painel do
+  Projeto (Projeto → Instruções) e confirmar. Até lá o repositório está certo e o chat lê o texto velho. Sai daqui quando
+  a mensagem seguinte já trouxer o texto novo.
+- **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
+  num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
 
 ---
 
@@ -104,16 +111,13 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-01** — conferência de tela do PropertiesPanel, parte 1 (wo0027), pelo chat (registro: wo0028); numa segunda
-conversa, a wo0029 (parte 2 do painel) e a conferência de tela dela (registro: wo0030). Detalhe em
-`logs/2026-12-01.md`. Antes, em 2026-11-30: a Toolbar conferida (wo0026), a análise do painel decidida (DEC-026) e a
-wo0027 — `logs/2026-11-30.md`.
-**Onde parou:** PropertiesPanel completo e conferido no navegador embutido: estilo, coluna, modo e letra mínima; texto
-fixo com Enter, Ctrl+Enter, Esc e clique no vazio; ajuste, alinhamento e raio da imagem; preenchimento, traço, raio,
-hexadecimal, amostra e seletor de cor (grava só ao fechar) — uma entrada de desfazer por campo, e focar e sair não grava.
-Sem defeito.
+**2026-12-02** — merge do template-update do KCM v1.172.0 (DEC-027): o dono adotou o método C, o bloco de git num só
+bloco com `git -C` e manteve a linha «este arquivo é a FONTE» nas Instruções. Publicado pela wo0031 (WO de
+conferência). Detalhe em `logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
+wo0030) — `logs/2026-12-01.md`.
+**Onde parou:** merge gravado na pasta pelo chat; falta a wo0031 publicar e o dono recolar as Instruções no painel.
 
 ---
 
-*Próximo passo: a análise do LayersList — o que lista, se reordena por arraste, se mostra as outras páginas, como
-seleciona frame travado (perguntas ao dono).*
+*Próximo passo: aplicar a wo0031; recolar as Instruções no painel; depois, a análise do LayersList — o que lista, se
+reordena por arraste, se mostra as outras páginas, como seleciona frame travado (perguntas ao dono).*

@@ -1030,6 +1030,51 @@ o estilo compartilhado (DEC-014/015), o Canva, o Figma e o InDesign.
 
 ---
 
+## DEC-027 — Merge do KCM v1.172.0: método C, bloco de git único, a base é o pacote
+
+**Data:** 2026-12-02
+**Status:** aceita
+**Autor:** dono (as três escolhas) + chat (inventário e fusão)
+
+### Contexto
+O pacote v1.172.0 (nicho Desenvolvimento) chegou com o projeto no v1.151.0 (DEC-022). Revogadas: 0 a varrer (a mais nova
+é da v1.106.0). Modos coerentes (só o Code ligado). Perfil do pacote todo vazio, SO «não informado». O CEREBRO do pacote
+vem escrito no **método C**: o chat grava código e documentos, e a WO só confere e publica. Na forma de até aqui, o chat
+escrevia tudo dentro de WOs de edição e o Code aplicava — a wo0029 teve 2.664 linhas, quase só código a copiar de volta.
+
+### Decisão
+- **Método C adotado (dono).** O chat grava na pasta tudo o que entra no commit, STATUS e DECISIONS inclusive, por troca
+  exata no que já existe e inteiro no que é novo; com código, roda a rede numa cópia do HEAD fora da pasta antes de
+  entregar. O Code confere, roda build e validação, commita e empurra — só quando a WO se paga (passo que o chat não
+  roda, git arriscado, lote grande, `.claude/`); fora disso, o bloco de git. Alarme: um erro que chegue a um commit, ou
+  duas WOs seguidas paradas por conteúdo, suspende o método (contador no STATUS).
+- **Bloco de git (dono):** um bloco só, um comando por linha, cada linha com `git -C "<pasta do repo>"` (no CMD, o caminho
+  com `\`), mensagem sem acento.
+- **Instruções (dono):** fica a linha «Este arquivo é a FONTE das Instruções do painel do Projeto: mudou aqui, cole lá»,
+  que o pacote tinha cortado.
+- **Fusão (chat):** CEREBRO e Instruções com o pacote por base; transplantados as três «Técnicas específicas» (a da
+  rede do chat atualizada ao que se mediu na wo0029), «Ambiente (sistema operacional)», a nota do CMD no commit, a nota
+  de CHANGELOG e ROADMAP ativos, o nome EditX e a linha do Windows nas Instruções. GUIA, skills e molde de WO do pacote,
+  inteiros. `CLAUDE.md` do pacote com os comandos, o slug e a linha do método C deste projeto; `settings.json` ganha
+  `git pull`. Moldes dos `meta/`, `LOG-TEMPLATE.md`, `.gitignore` e `.flatdropignore`: fica o vivo (só a regra
+  «rolante» entrou no cabeçalho do STATUS).
+
+### Alternativas consideradas
+- **Manter a forma «edições»** — o Code continuaria escrevendo STATUS e DECISIONS; mas cada mudança de código viaja duas
+  vezes (gravada pelo chat na simulação e copiada pelo Code), e WO de milhares de linhas é onde a cópia erra.
+- **Três blocos de git** — três cópias para uma coisa só; e um `cd` que falha no CMD deixa o resto rodar no lugar
+  errado, o que o `-C` impede.
+
+### Consequências
+- **Positivas:** WOs pequenas (só inventário e conferência); um escritor por arquivo; a rede do chat já é a real
+  (`npm ci` na cópia Linux).
+- **Negativas:** a publicação depende do bloco de git do dono quando a WO não se paga; a ponte com o computador cai às
+  vezes (duas vezes em 2026-12-01) — gravação interrompida aparece no `git status`, e nada é commitado sem conferência.
+- **Riscos:** fim de linha (a árvore é LF; conferir por `git ls-files --eol`); arquivo gravado pela metade numa queda da
+  ponte. O alarme do método conta os dois casos que suspendem.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

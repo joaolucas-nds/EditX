@@ -71,16 +71,17 @@ e metadados de exportação.
 
 ## Build e validação (a rede deste projeto)
 - **Rede automática:** `npm test` (Vitest, lógica em Node — sem DOM), `npm run lint` (ESLint) e `npm run build`
-  (`tsc -b` + Vite). Os três rodam sem argumento e devolvem código de saída; a WO pede os três e o relatório do Code
-  traz a saída crua.
+  (`tsc -b` + Vite). Os três rodam sem argumento e devolvem código de saída; o chat os roda antes de gravar, e a WO de
+  conferência pede os três ao Code, com a saída crua no relatório.
 - **Linha de base:** nenhuma ainda (sem snapshot nem golden set). Quando o desenho do canvas ganhar teste de pixel, a
   linha de base e o comando que a regrava entram aqui.
 - **Na tela:** o dono deixa o `npm run dev` rodando (`http://localhost:5173/`) e o **chat confere no navegador
   embutido** (preferência do dono, 2026-11-17); ao dono vai só o que o painel não cobre — zoom real do navegador e
   DPR ≠ 1 —, sinalizado. Limites do painel: CEREBRO, «Técnicas específicas deste projeto».
-- **O que o ambiente do chat não roda:** o `vitest` (o `node_modules` é o instalado no Windows; o binário nativo não
-  roda na VM Linux). No lugar, o chat simula a WO numa cópia: `tsc`, ESLint e Prettier rodam; os testes novos rodam
-  compilados para ESM com um calço de `vitest`. A rede de verdade é a do Code (ver o CEREBRO, «A rede deste projeto»).
+- **Rede no ambiente do chat (método C, DEC-027):** o `node_modules` da pasta é o do Windows e o binário do `vitest` não
+  roda na VM Linux; por isso o chat roda a rede numa cópia do HEAD fora da pasta, com `npm ci` — aí `vitest`, ESLint,
+  Prettier e `build` rodam de verdade (medido na wo0029). O Code roda os três de novo na WO de conferência, no Windows.
+  Como: CEREBRO, «Técnicas específicas deste projeto».
 
 ---
 

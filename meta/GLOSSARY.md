@@ -2,9 +2,8 @@
 
 > Use quando o projeto tem vocabulário próprio que o assistente reexplicaria a cada conversa sem isto.
 
-**Mudanças nesta revisão (2026-11-19, wo0020):** em «Conceitos do projeto», entra **Alça (de seleção)** (DEC-023).
-A nota anterior (2026-11-10: saíram ASU e `demo.yaml`, entraram WO, as skills e spec de feature) saiu — o histórico
-está em DEC-012.
+**Mudanças nesta revisão (2026-12-02, merge do KCM v1.172.0):** «WO» ganha as duas formas (edições e conferência) e
+entra **Método C** (DEC-027). A nota anterior (wo0020, a Alça de seleção) saiu — está na DEC-023.
 
 ---
 
@@ -60,9 +59,13 @@ está em DEC-012.
 
 ## Comandos / artefatos
 
-- **WO (ordem de trabalho)** — instrução de aplicação chat → Claude Code em `meta/workorders/`,
-  nome `AAMMDD-woNNNN-desc.md`, com âncora exata e texto exato de cada edição. Modelo em
-  `meta/workorders/_TEMPLATE.md`. Substitui o papel que o ASU tinha (DEC-012).
+- **WO (ordem de trabalho)** — instrução do chat para o Claude Code em `meta/workorders/`, nome
+  `AAMMDD-woNNNN-desc.md`, modelo em `meta/workorders/_TEMPLATE.md`. Duas formas: **conferência** (a padrão, no
+  método C — o chat já gravou tudo; a WO traz o inventário e o Code confere e publica) e **edições** (âncora exata e
+  texto exato de cada edição — a de até a wo0030, e a que volta se o alarme do método C disparar). Substitui o papel que
+  o ASU tinha (DEC-012).
+- **Método C** — a divisão de trabalho desde 2026-12-02 (DEC-027): o chat grava na pasta código e documentos, e a WO
+  só vem quando se paga, para conferir e publicar; fora disso, o dono roda o bloco de git que o chat entrega.
 - **`/apply-wo`, `/wrap`, `/sondar`** — skills do Claude Code em `.claude/skills/`: aplicar uma WO,
   fechar a tarefa (STATUS/DECISIONS/log + commit), exploração sem hipótese prévia.
 - **Alça (de seleção)** — o `Rect` transparente que o `SelectionManager.ts` põe sobre cada frame visível e não

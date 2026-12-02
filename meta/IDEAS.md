@@ -251,6 +251,17 @@ Ver DEC-010 para o registro completo da decisão.
 - **O marcador de fim do IDEAS supõe que o arquivo termina em «Feedback»** — aqui termina no modelo de nova ideia;
   o texto foi ajustado à ordem deste arquivo.
 
+### 2026-12-02 — Merge do template-update v1.172.0
+- **Pacote gerado sem o SO marcado, de novo** — terceiro merge seguido em que «Ambiente (sistema operacional)» e a
+  linha do Windows voltam por transplante (DEC-022, DEC-027). O gerador poderia ler o SO do projeto vivo.
+- **A nota «CHANGELOG/ROADMAP de outros nichos» continua genérica na tabela de gatilhos** — transplantada pela terceira vez.
+- **O pacote cortou das Instruções a linha «Este arquivo é a FONTE… cole lá»** — o dono manteve (DEC-027): é ela que
+  lembra o passo de recolar no painel, que é exatamente o que o merge deixa pendente.
+- **O `LOG-TEMPLATE` do pacote é mais magro que o vivo** (sem Problemas, Arquivos modificados, Atenção) e tira do molde
+  «duas conversas no mesmo dia = o mesmo arquivo»; ficou o vivo.
+- **O topo do STATUS tinha uma contagem copiada à mão** («9 de 15») que envelheceu calada — o caso da regra «não congele
+  o que um artefato vivo responde». Virou «11 de 16 — conte no ROADMAP».
+
 ---
 
 ## 📌 Template para nova ideia

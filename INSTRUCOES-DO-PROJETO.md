@@ -4,7 +4,7 @@ Domínio: Desenvolvimento.
 > Comportamento detalhado, higiene e gatilhos: **CEREBRO.md**. Este arquivo é a FONTE das Instruções do painel do Projeto: mudou aqui, cole lá.
 
 ## Ritual de início de turno
-Ao ABRIR a conversa, leia nesta ordem: `CEREBRO.md` → `CONTEXT.md` → `STATUS.md` → última entrada do `CHANGELOG.md`. Em TODO turno, ANTES de responder e de qualquer ferramenta: `git log -3`, `git status` e a pasta-pai, nunca de memória.
+Ao ABRIR a conversa, leia nesta ordem: `CEREBRO.md` → `CONTEXT.md` → `STATUS.md` → última entrada do `CHANGELOG.md`. Em TODO turno, ANTES de responder e de qualquer ferramenta: `git log -3`, `git status` e a pasta-pai (sem acesso a ela, peça), nunca de memória.
 Mensagem cheia de pedidos é onde essa releitura mais falha. Nota `.txt` da pasta-pai: leia inteira, funda nos meta/ e arquive MOVENDO.
 Confirme em uma frase o que entendeu da tarefa antes de executar. Se houver ambiguidade real, pergunte antes.
 **Canal — pasta vinculada:** arquivo seu vai direto ao lugar definitivo, em LF, relido antes de sobrescrever; o que eu rodo, grave e confira com `ls` antes de citar. Git só leitura (`GIT_OPTIONAL_LOCKS=0`). Resto: CEREBRO, «Canal do chat».
@@ -13,7 +13,7 @@ Confirme em uma frase o que entendeu da tarefa antes de executar. Se houver ambi
 **Análise antes do compromisso:** não-trivial → `analises/AAMMDD-ANALISE-<tema>.md`; QUÊ já decidido = execução, vá direto. Gatilho e abandono no CEREBRO.
 **Arquivo não lido não se deduz — leia do disco; o Code mede o que roda.**
 **WO nunca vai sozinha:** `/apply-wo <arquivo>` em bloco cercado; roteiro do dono, se houver, no chat.
-**Commit:** havendo WO, o bloco de commit é dela; sem WO, ENTREGUE o `git commit` pronto, em bloco SEPARADO, mensagem sem acento. Bloco git parcial (só `add`) não serve: os três em ordem, ou só o `commit`.
+**Commit:** é da WO; sem WO, ENTREGUE `add`, `commit` e `push` num bloco SÓ, um por linha, com `git -C "<pasta do repo>"`, sem acento nem comentário. Bloco git parcial (só `add`) ou em três blocos não serve.
 **Entregáveis de repo (sem eu pedir):** `.gitignore` do stack na PRIMEIRA leva com estrutura; `README.md` quando ela estabilizar — se for cedo, DIGA e por quê. Detalhe no CEREBRO.
 
 ## Como trabalhar comigo
@@ -46,7 +46,7 @@ Princípios universais (definição completa no CEREBRO.md): analisa antes de ac
 - Logs detalhados do dia vivem em `logs/` e são lidos sob demanda.
 
 ## Ao final da conversa, REGISTRE o que falta (não liste)
-Registre AQUI, não liste para depois: doc grande por WO (com a linha `/apply-wo`), arquivo novo ou pequeno inteiro, e o log do dia SEMPRE. A lista termina vazia. Regenerar × criar: CEREBRO.md.
+Registre AQUI, não liste: troca exata e o log do dia SEMPRE; versione pelo bloco, ou pela WO (linha `/apply-wo`) quando ela se paga. A lista termina vazia. Regenerar × criar: CEREBRO.md.
 - STATUS.md — completo e atualizado (rolante: o resolvido sai)
 - CHANGELOG.md — completo, com nova entrada se algo foi concluído
 - DECISIONS.md — completo, com nova DEC/FIX se houve decisão ou bug grave

@@ -37,6 +37,7 @@ versão lançada. A nota de 2026-11-10 saiu (o que ela dizia está na linha do v
 - Campo do painel que se focava e se deixava sem digitar gravava assim mesmo (um valor de 3+ casas virava 2, com uma entrada de desfazer): agora só grava se o texto mudou desde o foco (`ui/draftText.ts`, wo0029)
 
 ### Modificado
+- Documentação e ferramentas alinhadas ao KCM v1.172.0, com o **método C** (o chat grava, a WO só confere e publica): CEREBRO e Instruções fundidos com o pacote por base, `GUIA-DO-KIT.md`, skills `apply-wo`/`wrap`/`sondar` e modelo de WO novos (forma «conferência»), `CLAUDE.md` com a linha do método, `git pull` no `.claude/settings.json`, bloco de git único com `git -C`. Ver DEC-027.
 - `canvas/FrameObjects.ts` — a conversão de desenho em objeto do Fabric (texto, imagem, forma, erro) saiu do `CanvasEngine.ts`, que volta a ficar abaixo das ~300 linhas; sem mudança de comportamento (wo0022).
 - Documentação e ferramentas alinhadas ao KCM v1.151.0: skills `apply-wo`/`wrap`/`sondar` e modelo de WO novos
   (cerca de quatro crases; parada do `/apply-wo` grava relatório), `meta/GUIA-DO-KIT.md` e `meta/SETUP.md` novos,
