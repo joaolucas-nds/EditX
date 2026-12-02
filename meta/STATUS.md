@@ -47,9 +47,6 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 *Nada em progresso no código — o próximo item do backlog é o LayersList (análise com perguntas ao dono).*
 
-- **Esperando o dono:** colar o `INSTRUCOES-DO-PROJETO.md` fundido (KCM v1.172.0, 5.761 caracteres) no painel do
-  Projeto (Projeto → Instruções) e confirmar. Até lá o repositório está certo e o chat lê o texto velho. Sai daqui quando
-  a mensagem seguinte já trouxer o texto novo.
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
 
@@ -113,11 +110,12 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 **2026-12-02** — merge do template-update do KCM v1.172.0 (DEC-027): o dono adotou o método C, o bloco de git num só
 bloco com `git -C` e manteve a linha «este arquivo é a FONTE» nas Instruções. Publicado pela wo0031 (WO de
-conferência). Detalhe em `logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
+conferência, `ec93422`); o dono recolou as Instruções no painel e o chat as recebeu no turno seguinte. Detalhe em
+`logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
 wo0030) — `logs/2026-12-01.md`.
-**Onde parou:** merge gravado na pasta pelo chat; falta a wo0031 publicar e o dono recolar as Instruções no painel.
+**Onde parou:** merge do KCM v1.172.0 fechado — publicado, Instruções do painel recoladas, seis carimbos em v1.172.0.
 
 ---
 
-*Próximo passo: aplicar a wo0031; recolar as Instruções no painel; depois, a análise do LayersList — o que lista, se
+*Próximo passo: a análise do LayersList — o que lista, se
 reordena por arraste, se mostra as outras páginas, como seleciona frame travado (perguntas ao dono).*
