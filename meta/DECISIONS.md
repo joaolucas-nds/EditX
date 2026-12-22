@@ -1110,7 +1110,8 @@ Canva, o Figma, o Sketch, o XD e as críticas do Zazzle e do Miro.
 - **Negativas:** dois frames da mesma coluna têm o mesmo nome derivado (o `id` desempata); o primeiro arraste numa
   página com empate reescreve o `zIndex` de frames que ninguém tocou (o desenho não muda).
 - **Riscos:** clique no cadeado ou no olho que também troca a seleção; foco ou setas vazando do arraste da lista para o
-  editor — conferência de tela depois da entrega.
+  editor — **conferidos na tela em 2026-12-22: nenhum dos dois aconteceu** (o olho e o cadeado deixaram a seleção do
+  preço intacta; as setas empurraram o preço logo depois dos cliques e do arraste na lista).
 
 ---
 
