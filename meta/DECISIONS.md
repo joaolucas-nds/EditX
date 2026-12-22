@@ -1179,6 +1179,9 @@ comportamento. Hoje o editor abre sempre o exemplo embutido e nada se salva. An�
   Firefox/Safari reescolhem a pasta a cada sessão.
 - **Riscos:** permissão negada (a tela volta ao «Abrir pasta…»); pasta enorme no `webkitdirectory` (medir); `.editx`
   mudado fora do editor (comparar a data antes de gravar).
+- **Parte 1 (2026-12-22):** publicada em `e76f98a`; conferida no navegador embutido só no caminho do Firefox/Safari
+  (o painel não tem `showDirectoryPicker`). Permissão negada: a tela avisa e o «Abrir pasta…» segue. O caminho do
+  Chrome/Edge e a pasta enorme no `webkitdirectory` ainda não foram medidos.
 
 ---
 

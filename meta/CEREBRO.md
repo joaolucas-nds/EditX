@@ -115,6 +115,13 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   v1.173.0 em 2026-12-22: as três skills gravadas no lugar, `sha1` igual ao do pacote), embora o kit diga que ela recusa.
   Vale a regra das «Regras de higiene»: uma tentativa por conversa, relendo o `sha1`; se um dia recusar, pasta-pai e
   `copy /Y`, sem contornar.
+- **Conferir a abertura de pasta no navegador embutido** (medido em 2026-12-22, parte 1 da DEC-030): o painel é o
+  app Claude (Chromium 156) SEM `showDirectoryPicker` — a tela mostra o caminho do Firefox/Safari (`<input
+  webkitdirectory>`, aviso «só para leitura», sem «Reabrir»). O caminho do Chrome/Edge (seletor, «Reabrir», permissão,
+  IndexedDB) só se confere no Chrome do dono. Pasta simulada sem diálogo: no console, monte um `DataTransfer` com `File`s
+  cujo `webkitRelativePath` vem de `Object.defineProperty`, troque `HTMLInputElement.prototype.click` por um que põe
+  `this.files = dt.files` e dispara `change`, e clique «Abrir pasta…»; os módulos do app se importam pelo Vite
+  (`await import('/src/template/TemplateSerializer.ts')`). O exemplo abre direto por `/?exemplo`.
 
 ## Princípios de trabalho
 
