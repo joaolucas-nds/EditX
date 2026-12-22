@@ -1075,6 +1075,45 @@ escrevia tudo dentro de WOs de edição e o Code aplicava — a wo0029 teve 2.66
 
 ---
 
+## DEC-028 — LayersList: a página mostrada, nome derivado, arrastar para reordenar, travado não se seleciona
+
+**Data:** 2026-12-02
+**Status:** aceita
+**Autor:** dono (as quatro escolhas) + chat (análise e desenho)
+
+### Contexto
+Último item da UI mínima. Travar, esconder e a ordem (`zIndex`) ficaram para cá na DEC-026; hoje não há como mudá-los
+sem editar o `.editx`, e o frame travado nem se seleciona (DEC-023). Análise:
+`meta/analises/261202-ANALISE-layers-list.md` — o formato (lista plana por página, sem nome, `zIndex` com empate), o
+Canva, o Figma, o Sketch, o XD e as críticas do Zazzle e do Miro.
+
+### Decisão
+- **O que lista (dono):** só a página mostrada; trocar de página continua no seletor da Toolbar.
+- **Nome (dono):** derivado, sem mudar o formato — o tipo e o que o frame mostra («Texto · Ofertas de Verão», «Texto ·
+  {nome}», «Imagem · {arquivo_imagem}», «Forma · retângulo»), com o `id` menor embaixo. Campo `name`: IDEAS.
+- **Reordenar (dono):** arrastar na lista, com marcador de inserção; uma entrada de desfazer por soltar. Topo da lista =
+  frame da frente. Com empate de `zIndex`, a mesma entrada renumera os `zIndex` da página na ordem desenhada de antes.
+- **Travado e escondido (dono):** clicar no nome não seleciona — marca o item na lista e diz «destrave para editar».
+- **Como (chat):** cadeado e olho no próprio item, clicáveis sem mudar a seleção, uma entrada de desfazer por clique;
+  escondido esmaecido com o olho cortado à mostra, travado com o cadeado à mostra; clicar seleciona como no canvas
+  (Shift soma e tira) e a seleção do canvas marca os itens; a lista solta o foco como os outros controles. A regra
+  (nome, ordem, renumerar) é pura e testada em Node; reordenar ganha uma ação no store para vários frames numa entrada.
+
+### Alternativas consideradas
+- **Todas as páginas em árvore** — duplica o seletor da Toolbar; um catálogo tem duas ou três páginas.
+- **Campo `name` no formato** — mudança de formato; o nome padrão seria o derivado de qualquer jeito.
+- **Botões subir/descer** — lentos com dezenas de frames.
+- **Selecionar o travado para ler** — muda o modelo de seleção e dá ao painel um modo novo.
+
+### Consequências
+- **Positivas:** destravar, esconder, achar o coberto e reordenar, sem mexer no formato nem na seleção.
+- **Negativas:** dois frames da mesma coluna têm o mesmo nome derivado (o `id` desempata); o primeiro arraste numa
+  página com empate reescreve o `zIndex` de frames que ninguém tocou (o desenho não muda).
+- **Riscos:** clique no cadeado ou no olho que também troca a seleção; foco ou setas vazando do arraste da lista para o
+  editor — conferência de tela depois da entrega.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

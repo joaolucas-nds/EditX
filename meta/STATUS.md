@@ -86,7 +86,7 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
 - [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
-- [ ] LayersList — as camadas da página; travar, esconder e a ordem (`zIndex`) moram aqui, não no painel (DEC-026). Começa por uma análise com perguntas ao dono ← **próximo**
+- [ ] LayersList — as camadas da página mostrada: nome derivado, arrastar para reordenar, cadeado e olho no item, travado só marca na lista (DEC-028; análise `meta/analises/261202-ANALISE-layers-list.md`) ← **próximo**
 - [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
@@ -114,8 +114,9 @@ conferência, `ec93422`); o dono recolou as Instruções no painel e o chat as r
 `logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
 wo0030) — `logs/2026-12-01.md`.
 **Onde parou:** merge do KCM v1.172.0 fechado — publicado, Instruções do painel recoladas, seis carimbos em v1.172.0.
+Depois, a análise do LayersList, decidida pelo dono (DEC-028: a página mostrada, nome derivado, arrastar, travado só
+marca na lista).
 
 ---
 
-*Próximo passo: a análise do LayersList — o que lista, se
-reordena por arraste, se mostra as outras páginas, como seleciona frame travado (perguntas ao dono).*
+*Próximo passo: a entrega do LayersList (DEC-028), escrita e testada pelo chat; depois, a conferência de tela.*

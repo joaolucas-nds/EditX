@@ -163,6 +163,11 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Trocar o papel do frame no painel** (texto fixo ↔ coluna do CSV) — fora da wo0029: muda a forma do frame (`content`
   some, `csvColumn` entra), e o `setFrameProps` não muda `role`. **Volta quando** alguém precisar transformar um texto
   fixo do template num campo do CSV sem recriar o frame.
+- **Campo de nome no frame** (renomear por duplo clique, como Figma e Sketch) — fora da DEC-028: o LayersList mostra um
+  nome derivado do tipo e do conteúdo, sem mudar o formato. **Volta quando** dois frames da mesma coluna ou do mesmo
+  tipo ficarem difíceis de distinguir na lista, ou quando o usuário pedir para nomear um frame.
+- **Destacar o frame no canvas ao passar o mouse na lista** (como o Canva) — fora da DEC-028: pede um desenho novo no
+  canvas. **Volta quando** achar um frame pequeno ou coberto pela lista ficar difícil.
 
 ---
 
