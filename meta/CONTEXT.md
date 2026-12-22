@@ -28,7 +28,7 @@ boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) 
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é abrir
-projeto = pasta (DEC-019), depois o CSV.
+projeto = pasta (DEC-019, DEC-030: a parte 1, abrir, escrita em 2026-12-22; a parte 2 é salvar), depois o CSV.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -71,7 +71,8 @@ e metadados de exportação.
   conferência pede os três ao Code, com a saída crua no relatório.
 - **Linha de base:** nenhuma ainda (sem snapshot nem golden set). Quando o desenho do canvas ganhar teste de pixel, a
   linha de base e o comando que a regrava entram aqui.
-- **Na tela:** o dono deixa o `npm run dev` rodando (`http://localhost:5173/`) e o **chat confere no navegador
+- **Na tela:** o dono deixa o `npm run dev` rodando (`http://localhost:5173/` abre a tela de entrada;
+  `http://localhost:5173/?exemplo` abre direto o exemplo, `&page=<id>` escolhe a página) e o **chat confere no navegador
   embutido** (preferência do dono, 2026-11-17); ao dono vai só o que o painel não cobre — zoom real do navegador e
   DPR ≠ 1 —, sinalizado. Limites do painel: CEREBRO, «Técnicas específicas deste projeto».
 - **Rede no ambiente do chat (método C, DEC-027):** o `node_modules` da pasta é o do Windows e o binário do `vitest` não
@@ -130,7 +131,11 @@ EditX/
 │   │   ├── ProjectPath.ts         # caminho relativo à pasta do projeto: normaliza, recusa o que sai dela (puro, DEC-019)
 │   │   ├── ProjectPath.test.ts    # Testes Vitest dos caminhos
 │   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» + UrlProjectFiles (fetch; desenvolvimento) (DEC-019)
-│   │   └── ProjectFiles.test.ts   # Testes Vitest com fetch falso
+│   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
+│   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz (DEC-030)
+│   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O7)
+│   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB e a permissão (sem teste)
 │   │
 │   ├── csv/
 │   │   ├── CsvParser.ts           # Lê CSV, detecta colunas e tipos
@@ -182,6 +187,9 @@ EditX/
 │   │   ├── colorText.test.ts      # Testes Vitest da cor (V1–V2)
 │   │   ├── LayersList.tsx         # Painel esquerdo: os frames da página, o da frente em cima; olho, cadeado, arrastar — só desenha (DEC-028)
 │   │   ├── LayersList.module.css  # Estilo da lista (variáveis do index.css)
+│   │   ├── Editor.tsx             # O editor de um projeto aberto: stores por montagem, Toolbar, LayersList, CanvasView, PropertiesPanel
+│   │   ├── StartScreen.tsx        # A tela de entrada: Reabrir, Abrir pasta…, Ver o exemplo; escolha, aviso e erros (DEC-030)
+│   │   ├── StartScreen.module.css # Estilo da tela de entrada
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
 │   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
@@ -191,7 +199,7 @@ EditX/
 │   │   ├── template.types.ts      # Fachada de re-export (TemplateSchema.ts + frame.types.ts) — nunca redefine tipos
 │   │   └── frame.types.ts         # Tipos de frames, overflow, estilos, transformações (extraído de TemplateSchema.ts por tamanho)
 │   │
-│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima, LayersList à esquerda, CanvasView, PropertiesPanel à direita; página inicial por `?page=` (DEC-021, DEC-025, DEC-026, DEC-028)
+│   ├── App.tsx                    # A tela de entrada ou o Editor do projeto aberto; `?exemplo` abre o exemplo, `?page=` a página (DEC-021, DEC-030)
 │   ├── App.module.css             # Layout em grade: barra em cima, LayersList à esquerda, canvas no meio, painel à direita
 │   ├── index.css                  # Reset mínimo e as variáveis `--ui-*` (cores e tamanhos da interface)
 │   └── main.tsx                   # Ponto de entrada React (StrictMode)
@@ -385,6 +393,11 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   Firefox/Safari a pasta vem por `<input webkitdirectory>`, só leitura e sem persistência. Pesquisado em 2026-11-17
   (`meta/analises/261117-ANALISE-leitura-de-imagens-por-caminho.md`). Não leia imagem por `fetch` de caminho do
   usuário: o `UrlProjectFiles` serve só o exemplo de `public/exemplo/`.
+- **O TypeScript do projeto (`lib: DOM`) não tem `showDirectoryPicker`, `queryPermission`/`requestPermission` nem a
+  iteração `values()` da pasta** — os tipos mínimos estão declarados em `project/ProjectFolder.ts` e
+  `project/browserFolders.ts`; não troque por `any`. O pedido de permissão da pasta recente só aparece com a ativação
+  de um clique, que vale poucos segundos: entre o clique em «Reabrir» e o `requestPermission()` só cabe a leitura do
+  IndexedDB — não ponha espera longa nem diálogo no meio (DEC-030).
 - **Caminho de imagem passa SEMPRE por `normalizeProjectPath`** (`src/project/ProjectPath.ts`): `./` some, `\` vira
   `/`, e `..` que sai da pasta do projeto vira `null` — um handle de pasta não sobe para a pasta-mãe, e o validador
   recusa o caso (DEC-019). `src` e `fallback` são relativos ao `.editx`; o valor da coluna de imagem do CSV, a

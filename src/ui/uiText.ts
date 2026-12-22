@@ -36,6 +36,21 @@ export const UI_TEXT = {
     horizontal: 'Distribuir na horizontal (3 ou mais)',
     vertical: 'Distribuir na vertical (3 ou mais)',
   } satisfies Record<DistributeAxis, string>,
+  /** A tela de entrada: abrir uma pasta de projeto (DEC-030). */
+  start: {
+    title: 'EditX',
+    reopen: (name: string) => `Reabrir ${name}`,
+    open: 'Abrir pasta…',
+    example: 'Ver o exemplo',
+    /** Firefox e Safari: a pasta abre só para ler (DEC-019). */
+    readOnly: 'Neste navegador a pasta abre só para leitura; salvar vai baixar o arquivo.',
+    opening: 'Abrindo…',
+    choose: (folder: string) => `A pasta ${folder} tem mais de um projeto. Qual abrir?`,
+    none: (folder: string) => `A pasta ${folder} não tem arquivo .editx na raiz.`,
+    invalid: (file: string) => `O arquivo ${file} não abre:`,
+    denied: 'O navegador não deu acesso à pasta. Abra-a de novo.',
+    failed: 'Não foi possível ler a pasta.',
+  },
   layers: {
     panel: 'Camadas',
     /** A página não tem frame. */

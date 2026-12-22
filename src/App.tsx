@@ -1,87 +1,64 @@
-import { useStore } from 'zustand';
-import styles from './App.module.css';
+import { useState } from 'react';
+import { initialPageId } from './project/openProject';
 import { UrlProjectFiles } from './project/ProjectFiles';
-import { createEditorStores } from './store/documentStore';
+import type { ProjectFiles } from './project/ProjectFiles';
 import { catalogoSimplesExample } from './template/__examples__/catalogo-simples.example';
-import type { Transform } from './types/frame.types';
-import { CanvasView } from './ui/CanvasView';
-import { createEditorActions } from './ui/EditorActions';
-import type { FrameBoxes } from './ui/EditorActions';
-import { useEditorShortcuts } from './ui/EditorShortcuts';
-import { LayersList } from './ui/LayersList';
-import { PropertiesPanel } from './ui/PropertiesPanel';
-import { Toolbar } from './ui/Toolbar';
-import { UI_TEXT } from './ui/uiText';
+import type { EditxTemplate } from './template/TemplateSchema';
+import { Editor } from './ui/Editor';
+import { StartScreen } from './ui/StartScreen';
+import type { OpenedProject } from './ui/StartScreen';
 
-/**
- * Pasta de projeto do exemplo, servida pelo Vite a partir de `public/exemplo/` (DEC-019).
- * No escopo do módulo: a mesma instância a cada renderização (é dependência de efeito).
- */
-const exampleFiles = new UrlProjectFiles('/exemplo/');
+/** Um projeto aberto no editor. `key` muda a cada abertura: o Editor remonta com stores novos. */
+interface Project {
+  key: number;
+  template: EditxTemplate;
+  files: ProjectFiles;
+  pageId: string;
+}
 
-/**
- * O editor aberto com o exemplo (DEC-021). Página inicial: `?page=<id>` na URL (ex.:
- * `?page=page-capa`), ou a de produto — atalho de desenvolvimento até existir a UI.
- */
-const stores = createEditorStores(catalogoSimplesExample, {
-  pageId: new URLSearchParams(window.location.search).get('page') ?? 'page-produto',
-});
+const params = new URLSearchParams(window.location.search);
 
-/** Quem fornece as caixas desenhadas: o `CanvasView` preenche enquanto o canvas existe. */
-const canvasBoxes: { current: FrameBoxes | null } = { current: null };
+/** A página pedida na URL (`?page=<id>`, atalho de desenvolvimento) — vale se existir no projeto. */
+const requestedPage = params.get('page');
 
-/** Selecionar tudo, alinhar, distribuir e empurrar (DEC-024). No escopo do módulo: as mesmas sempre. */
-const actions = createEditorActions(stores, () => canvasBoxes.current);
+let nextKey = 0;
 
-// Só no `npm run dev`: o console alcança os stores e as ações (ex.:
-// `__editx.document.getState().undo()`, `__editx.actions.align('left')`).
-if (import.meta.env.DEV) {
-  (window as unknown as { __editx?: typeof stores & { actions: typeof actions } }).__editx = {
-    ...stores,
-    actions,
+/** O exemplo, servido pelo Vite a partir de `public/exemplo/` (DEC-019, DEC-021). */
+function exampleProject(): Project {
+  return {
+    key: nextKey++,
+    template: catalogoSimplesExample,
+    files: new UrlProjectFiles('/exemplo/'),
+    pageId: initialPageId(catalogoSimplesExample, requestedPage ?? 'page-produto'),
   };
 }
 
-/** O gesto no canvas troca a seleção (DEC-023, DEC-024). No escopo do módulo: a mesma função sempre. */
-const selectFrames = (ids: string[]): void => stores.selection.getState().select(ids);
-
-/** O arraste solto grava os `transform` novos — uma entrada de desfazer por gesto (DEC-021, DEC-024). */
-const changeFrames = (changes: Record<string, Transform>): void =>
-  stores.document.getState().setFrameTransforms(changes);
-
 /**
- * O editor: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a página
- * ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de
- * desfazer; à esquerda, o LayersList (as camadas da página — DEC-028); à direita, o PropertiesPanel (as
- * propriedades do frame selecionado — DEC-026).
+ * O aplicativo: a tela de entrada (abrir uma pasta de projeto ou ver o exemplo — DEC-030) e, com o projeto aberto, o
+ * editor. `?exemplo` na URL abre direto o exemplo (atalho de desenvolvimento e da conferência na tela).
  */
 export default function App() {
-  const template = useStore(stores.document, (state) => state.template);
-  const pageId = useStore(stores.document, (state) => state.pageId);
-  const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
-  useEditorShortcuts(stores, actions);
+  const [project, setProject] = useState<Project | null>(() =>
+    params.has('exemplo') ? exampleProject() : null,
+  );
+
+  const openProject = ({ folder, template }: OpenedProject): void =>
+    setProject({
+      key: nextKey++,
+      template,
+      files: folder,
+      pageId: initialPageId(template, requestedPage),
+    });
+
+  if (project === null) {
+    return <StartScreen onOpen={openProject} onExample={() => setProject(exampleProject())} />;
+  }
   return (
-    <div className={styles.app}>
-      <div className={styles.toolbar}>
-        <Toolbar stores={stores} actions={actions} />
-      </div>
-      <aside className={styles.layers} aria-label={UI_TEXT.layers.panel}>
-        <LayersList stores={stores} />
-      </aside>
-      <div className={styles.canvas}>
-        <CanvasView
-          template={template}
-          pageId={pageId}
-          files={exampleFiles}
-          selectedIds={selectedIds}
-          onSelect={selectFrames}
-          onFramesChange={changeFrames}
-          boxes={canvasBoxes}
-        />
-      </div>
-      <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
-        <PropertiesPanel stores={stores} />
-      </aside>
-    </div>
+    <Editor
+      key={project.key}
+      template={project.template}
+      files={project.files}
+      pageId={project.pageId}
+    />
   );
 }
