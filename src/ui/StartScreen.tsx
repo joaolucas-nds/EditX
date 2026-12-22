@@ -25,6 +25,8 @@ export interface OpenedProject {
   folder: ProjectFolder;
   fileName: string;
   template: EditxTemplate;
+  /** A data do `.editx` lido (ver `SaveTarget`). */
+  modifiedAt: number;
 }
 
 interface StartScreenProps {
@@ -75,7 +77,12 @@ export function StartScreen({ onOpen, onExample }: StartScreenProps) {
       setRecent(canPickDirectory() ? folder.name : null);
       const result = await openFromFolder(folder, fileName);
       if (result.kind === 'opened')
-        onOpen({ folder, fileName: result.fileName, template: result.template });
+        onOpen({
+          folder,
+          fileName: result.fileName,
+          template: result.template,
+          modifiedAt: result.modifiedAt,
+        });
       else if (result.kind === 'choose')
         setNotice({ kind: 'choose', folder, fileNames: result.fileNames });
       else if (result.kind === 'none') setNotice({ kind: 'message', text: text.none(folder.name) });
@@ -142,7 +149,9 @@ export function StartScreen({ onOpen, onExample }: StartScreenProps) {
             <ul className={styles.errors}>
               {notice.errors.map((error, index) => (
                 <li key={index}>
-                  <code>{error.path}</code> {error.message}
+                  {/* As mensagens do validador já começam pelo caminho; a de JSON quebrado, não. */}
+                  {!error.message.startsWith(error.path) && <code>{error.path}</code>}{' '}
+                  {error.message}
                 </li>
               ))}
             </ul>

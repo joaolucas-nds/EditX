@@ -1,7 +1,7 @@
 /**
  * browserFolders.ts
  *
- * A ponte com o navegador para abrir uma pasta de projeto (DEC-019, DEC-030): o seletor de pasta do Chrome/Edge
+ * A ponte com o navegador para abrir uma pasta de projeto e baixar o `.editx` (DEC-019, DEC-030): o seletor de pasta do Chrome/Edge
  * (`showDirectoryPicker`), o `<input webkitdirectory>` dos outros, e a pasta recente guardada no IndexedDB com o pedido
  * de permissão para reabri-la. Só roda no navegador (sem teste em Node); a regra fica em `openProject.ts` e
  * `ProjectFolder.ts`. As APIs de pasta não estão no `lib: DOM` do TypeScript: os tipos mínimos estão aqui.
@@ -70,6 +70,18 @@ function pickWithInput(): Promise<ProjectFolder | null> {
     input.addEventListener('cancel', () => resolve(null));
     input.click();
   });
+}
+
+/** Baixa `text` como um arquivo: é como se salva sem pasta que grave (Firefox/Safari, e o exemplo). */
+export function downloadText(fileName: string, text: string): void {
+  // Tipo genérico: com `application/json` há navegador que acrescenta «.json» ao nome.
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // O download começa depois do clique: soltar a URL na hora o cancelaria em alguns navegadores.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 // ------------------------------------------------------------------ a pasta recente (só Chrome/Edge)

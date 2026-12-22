@@ -123,7 +123,7 @@ function frameById(template: EditxTemplate, frameId: string): Frame | undefined 
  * `undefined` igual a chave ausente. Objeto novo com os mesmos valores não é mudança — para o
  * Immer seria, e viraria uma entrada de desfazer vazia.
  */
-function sameValue(a: unknown, b: unknown): boolean {
+export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;

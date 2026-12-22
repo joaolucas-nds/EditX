@@ -3,10 +3,10 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-22, LayersList, DEC-028):** a árvore ganha `ui/LayersList.tsx`, `LayersList.module.css`,
-`layersState.ts` (+ teste); as linhas do `SelectionGeometry`, do `documentStore`, do `setFrameProps.test`, do `App.tsx` e do
-`App.module.css` falam do LayersList; «Arquitetura» ganha a linha dele; entra a armadilha da ordem dos frames
-(`drawOrder` e o empate de `zIndex`). A nota anterior (wo0029, o painel parte 2) saiu — está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-22, salvar, DEC-030):** a árvore ganha `store/saveStore.ts` (+ teste) e
+`ui/SaveNotice.tsx` (+ CSS); as linhas do `ProjectFolder`, do `browserFolders`, do `openProject.test`, do `EditorShortcuts`
+e do `Toolbar` falam de salvar; «Arquitetura» ganha a linha de salvar; entram a armadilha de salvar e o prefixo dos testes.
+A nota anterior (LayersList) saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -27,8 +27,8 @@ serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
-imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é abrir
-projeto = pasta (DEC-019, DEC-030: a parte 1, abrir, escrita em 2026-12-22; a parte 2 é salvar), depois o CSV.
+imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é
+o CSV (`CsvParser.ts` + `ColumnMapper.ts`); abrir e salvar projeto = pasta está pronto (DEC-019, DEC-030).
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -132,10 +132,10 @@ EditX/
 │   │   ├── ProjectPath.test.ts    # Testes Vitest dos caminhos
 │   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» + UrlProjectFiles (fetch; desenvolvimento) (DEC-019)
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
-│   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz (DEC-030)
+│   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz; `WritableFolder` grava (DEC-030)
 │   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
-│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O7)
-│   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB e a permissão (sem teste)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O9)
+│   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB, a permissão e o download (sem teste)
 │   │
 │   ├── csv/
 │   │   ├── CsvParser.ts           # Lê CSV, detecta colunas e tipos
@@ -153,19 +153,21 @@ EditX/
 │   │   ├── documentStore.test.ts  # Testes Vitest dos três stores juntos (Node, sem React)
 │   │   ├── setFrameProps.test.ts  # Testes Vitest de setFrameProps e setFramesProps (Y1–Y6)
 │   │   ├── historyStore.ts        # pilhas de desfazer/refazer com os patches de cada mudança, com limite (DEC-021)
+│   │   ├── saveStore.ts           # salvar: o que já foi salvo, «não salvo» por conteúdo, conflito com o disco, gravar ou baixar (DEC-030)
+│   │   ├── saveStore.test.ts      # Testes Vitest de salvar (AA1–AA9)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
 │   │   └── csvStore.ts            # Dados importados, mapeamentos, preview
 │   │
 │   ├── ui/
 │   │   ├── CanvasView.tsx         # Hospeda o CanvasEngine num <div>: cria o <canvas>, ResizeObserver, dispose; liga a seleção aos stores
-│   │   ├── EditorShortcuts.ts     # Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Esc (shortcutFor puro + gancho na janela, DEC-023)
+│   │   ├── EditorShortcuts.ts     # Ctrl+S, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Esc (shortcutFor puro + gancho na janela, DEC-023)
 │   │   ├── EditorShortcuts.test.ts # Testes Vitest dos atalhos
 │   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar → uma entrada de desfazer (DEC-024; sem atalho de alinhar até a Toolbar)
 │   │   ├── EditorActions.test.ts  # Testes Vitest das ações (stores em Node, relógio falso)
-│   │   ├── Toolbar.tsx            # Barra fixa do topo: desfazer, refazer, página, alinhar, distribuir — só desenha (DEC-025)
+│   │   ├── Toolbar.tsx            # Barra fixa do topo: salvar, desfazer, refazer, página, alinhar, distribuir, arquivo e «não salvo» — só desenha (DEC-025, DEC-030)
 │   │   ├── Toolbar.module.css     # Estilo da barra (CSS Modules; cores pelas variáveis do index.css)
 │   │   ├── toolbarState.ts        # O que cada botão faz, quando está ligado e quem chama — puro, UMA ação por comando (DEC-025)
-│   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W6)
+│   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W7)
 │   │   ├── uiText.ts              # Os textos da interface em pt-BR, num lugar só
 │   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026)
 │   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
@@ -190,6 +192,8 @@ EditX/
 │   │   ├── Editor.tsx             # O editor de um projeto aberto: stores por montagem, Toolbar, LayersList, CanvasView, PropertiesPanel
 │   │   ├── StartScreen.tsx        # A tela de entrada: Reabrir, Abrir pasta…, Ver o exemplo; escolha, aviso e erros (DEC-030)
 │   │   ├── StartScreen.module.css # Estilo da tela de entrada
+│   │   ├── SaveNotice.tsx         # O aviso de que salvar não gravou, por cima do canvas (DEC-030)
+│   │   ├── SaveNotice.module.css  # Estilo do aviso
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
 │   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
@@ -289,7 +293,8 @@ EditX/
 configuração** — ambiente Node padrão. Arquivo de teste `*.test.ts` ao lado do módulo testado,
 importando `describe`/`it`/`expect` de `vitest` explicitamente (sem globals). Como os testes ficam em
 `src/`, o `npm run build` (`tsc -b`) também os checa por tipo. O fixture padrão é o exemplo de
-`src/template/__examples__/` — um `.editx` válido de ponta a ponta.
+`src/template/__examples__/` — um `.editx` válido de ponta a ponta. Cada teste começa por um código (`O8`, `AA3`): o
+prefixo é do grupo e não se repete entre módulos; as letras simples acabaram, os grupos novos seguem `AB`, `AC`…
 
 ---
 
@@ -343,6 +348,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
+- Salvar: um store por editor aberto (`store/saveStore.ts`); «não salvo» compara o conteúdo com o último salvo; na pasta grava, sem pasta que grave baixa; arquivo mudado fora do editor pede decisão — ver DEC-030.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
@@ -398,6 +404,9 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   `project/browserFolders.ts`; não troque por `any`. O pedido de permissão da pasta recente só aparece com a ativação
   de um clique, que vale poucos segundos: entre o clique em «Reabrir» e o `requestPermission()` só cabe a leitura do
   IndexedDB — não ponha espera longa nem diálogo no meio (DEC-030).
+- **O que está digitado num campo só entra no documento no `blur`** — por isso salvar e fechar a aba chamam antes o
+  `commitFocusedField` (`ui/EditorShortcuts.ts`). Ação nova que leia o documento inteiro (exportar, gerar lote) faz o
+  mesmo, senão sai sem a última digitação. E «não salvo» não sai do histórico: use `isDirty` (DEC-030).
 - **Caminho de imagem passa SEMPRE por `normalizeProjectPath`** (`src/project/ProjectPath.ts`): `./` some, `\` vira
   `/`, e `..` que sai da pasta do projeto vira `null` — um handle de pasta não sobe para a pasta-mãe, e o validador
   recusa o caso (DEC-019). `src` e `fallback` são relativos ao `.editx`; o valor da coluna de imagem do CSV, a
@@ -565,4 +574,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-01 — PropertiesPanel, parte 2 (wo0029, DEC-026). Anterior: 2026-11-30 — PropertiesPanel, parte 1 (wo0027). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-22 — salvar (DEC-030). Anterior: 2026-12-01 — PropertiesPanel, parte 2 (wo0029, DEC-026). Criação original: 2026-05-24.*

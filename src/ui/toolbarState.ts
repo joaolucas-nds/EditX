@@ -14,6 +14,7 @@ import type { EditorActions } from './EditorActions';
 
 /** O que um botão da Toolbar faz. */
 export type ToolbarCommand =
+  | { kind: 'save' }
   | { kind: 'undo' }
   | { kind: 'redo' }
   | { kind: 'align'; edge: AlignEdge }
@@ -34,6 +35,8 @@ export interface ToolbarInput {
   template: EditxTemplate;
   pageId: string;
   selectedIds: readonly string[];
+  /** Salvar faria algo (`canSave` do `saveStore`). */
+  canSave: boolean;
   /** Há o que desfazer (`historyStore.past` não vazio). */
   canUndo: boolean;
   /** Há o que refazer (`historyStore.future` não vazio). */
@@ -41,6 +44,7 @@ export interface ToolbarInput {
 }
 
 export interface ToolbarState {
+  canSave: boolean;
   canUndo: boolean;
   canRedo: boolean;
   /**
@@ -65,6 +69,7 @@ export function toolbarState(input: ToolbarInput): ToolbarState {
   );
   const count = input.selectedIds.filter((id) => selectable.has(id)).length;
   return {
+    canSave: input.canSave,
     canUndo: input.canUndo,
     canRedo: input.canRedo,
     alignTarget: count === 0 ? null : count === 1 ? 'page' : 'selection',
@@ -77,6 +82,8 @@ export function toolbarState(input: ToolbarInput): ToolbarState {
 /** O botão deste comando está habilitado neste estado? */
 export function isEnabled(command: ToolbarCommand, state: ToolbarState): boolean {
   switch (command.kind) {
+    case 'save':
+      return state.canSave;
     case 'undo':
       return state.canUndo;
     case 'redo':
@@ -90,6 +97,7 @@ export function isEnabled(command: ToolbarCommand, state: ToolbarState): boolean
 
 /** Quem um comando pode chamar. */
 export interface ToolbarDeps {
+  save(): unknown;
   undo(): unknown;
   redo(): unknown;
   actions: Pick<EditorActions, 'align' | 'distribute'>;
@@ -98,6 +106,9 @@ export interface ToolbarDeps {
 /** Executa o comando: exatamente UMA chamada (ver o comentário do módulo). */
 export function runCommand(command: ToolbarCommand, deps: ToolbarDeps): void {
   switch (command.kind) {
+    case 'save':
+      deps.save();
+      return;
     case 'undo':
       deps.undo();
       return;

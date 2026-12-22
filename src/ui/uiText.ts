@@ -36,6 +36,21 @@ export const UI_TEXT = {
     horizontal: 'Distribuir na horizontal (3 ou mais)',
     vertical: 'Distribuir na vertical (3 ou mais)',
   } satisfies Record<DistributeAxis, string>,
+  /** Salvar o `.editx` (DEC-030). */
+  save: {
+    button: 'Salvar (Ctrl+S)',
+    /** Sem pasta que grave: Firefox, Safari e o exemplo. */
+    download: 'Baixar o arquivo .editx (Ctrl+S)',
+    unsaved: 'Não salvo',
+    changed: (file: string) =>
+      `O arquivo ${file} mudou fora do editor. Gravar por cima apaga o que mudou lá.`,
+    denied: (file: string) =>
+      `O navegador não deixou gravar ${file}. Salve de novo e permita a edição da pasta.`,
+    failed: (file: string) => `Não foi possível gravar ${file}. Suas mudanças seguem no editor.`,
+    overwrite: 'Gravar por cima',
+    cancel: 'Cancelar',
+    close: 'Fechar',
+  },
   /** A tela de entrada: abrir uma pasta de projeto (DEC-030). */
   start: {
     title: 'EditX',

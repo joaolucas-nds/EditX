@@ -41,7 +41,7 @@ CSV pequeno, mapear colunas e gerar N arquivos PNG sem travar a UI.
 - [x] `SelectionManager.ts` — seleção, mover, redimensionar (alça por frame, cache das imagens, atalhos de desfazer: wo0020, DEC-021/DEC-023)
 - [x] Multi-seleção, alinhamento, distribuição e setas (grupo que só move, ações sem atalho até a Toolbar: wo0023, DEC-024)
 - [x] UI mínima: Toolbar (wo0025, DEC-025) + PropertiesPanel (wo0027 + wo0029, DEC-026) + LayersList (2026-12-22, DEC-028)
-- [ ] Abrir projeto = pasta (Chrome/Edge com a pasta do projeto; Firefox/Safari só leitura — DEC-019)
+- [x] Abrir e salvar projeto = pasta (Chrome/Edge grava na pasta; Firefox/Safari lê e baixa — DEC-019, DEC-030; 2026-12-22)
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG)
 - [ ] Exportação PNG básica por frame

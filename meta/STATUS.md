@@ -13,7 +13,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## Versão Atual
 
-**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 11 de 16 itens prontos — conte no ROADMAP)
+**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 13 de 16 itens prontos — conte no ROADMAP)
 
 ---
 
@@ -23,6 +23,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
+- **Abrir e salvar projeto = pasta** *(DEC-030; parte 1 em `e76f98a`, parte 2 escrita em 2026-12-22, as duas conferidas)* — a tela de entrada abre a pasta (Reabrir, Abrir pasta…, Ver o exemplo). Salvar: botão e Ctrl+S (também com um campo aberto: o digitado entra), o nome do arquivo e «Não salvo» à direita da Toolbar, aviso do navegador ao fechar a aba com mudança. No Chrome/Edge grava na pasta e carimba o `updatedAt`; se o arquivo mudou fora do editor, não grava e pergunta (gravar por cima ou cancelar). No Firefox/Safari e no exemplo, baixa o `.editx`. Regra em `store/saveStore.ts`; aviso em `ui/SaveNotice.tsx`. Testado em Node (O1–O9, AA1–AA9, K9, W7)
 - **LayersList — as camadas da página** *(DEC-028; entregue pelo chat em 2026-12-22, método C; conferido pelo chat no navegador embutido em 2026-12-22)* — coluna da esquerda com os frames da página mostrada, o da frente em cima, cada um com nome derivado do tipo e do conteúdo («Texto · Ofertas de Verão», «Imagem · {arquivo_imagem}») e o `id` embaixo. Clicar seleciona (Shift soma e tira) e a seleção do canvas marca o item; travado e escondido não se selecionam — o clique mostra «destrave/mostre para editar». Olho e cadeado no item (sempre à mostra quando ligados), uma entrada de desfazer cada, sem trocar a seleção dos outros; o frame que deixa de ser selecionável sai da seleção. Arrastar reordena com marcador de onde cai; soltar é UMA entrada e renumera os `zIndex` da página (0 no fundo). Regra em `ui/layersState.ts`, pura; `setFramesProps` no store (vários frames, uma entrada, tudo ou nada); `drawOrder` exportado de `SelectionGeometry`. Testado em Node (Z1–Z6, Y5–Y6)
 - **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
 - **PropertiesPanel, parte 1 — posição e tamanho** *(wo0027, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — coluna da direita: com um frame selecionável, o tipo e o id, e X, Y, largura e altura na unidade do documento; com vários, só «N frames selecionados»; sem seleção, um aviso. Campo de número com vírgula ou ponto (`ui/decimalText.ts`; recusa o que não é número), até 2 casas; Enter, Tab ou sair do campo grava UMA entrada de desfazer, Esc cancela; o campo guarda o frame de quando ganhou o foco e grava também ao ser desmontado (`ui/NumberField.tsx`). Largura e altura não ficam abaixo de 1 mm; no texto que cresce, o campo do eixo que cresce fica desligado. O que mostrar e como gravar em `ui/propertiesState.ts`, puro. Testado em Node (N1–N3, Q1–Q6)
@@ -46,8 +47,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — a parte 1 de abrir projeto = pasta está publicada (`e76f98a`) e conferida no navegador embutido;
-o próximo item é a parte 2 (salvar), depois de o dono conferir o caminho do Chrome/Edge.*
+*Nada em progresso — abrir projeto = pasta está completo (partes 1 e 2, DEC-030); o próximo item é o CSV.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -90,10 +90,11 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
 - [x] LayersList — as camadas da página mostrada (DEC-028; entregue e conferido na tela em 2026-12-22)
 - [x] Abrir projeto = pasta, parte 1 — tela de entrada («Reabrir <último>», «Abrir pasta…», «Ver o exemplo»), as duas pastas (`showDirectoryPicker` no Chrome/Edge com o handle no IndexedDB; `<input webkitdirectory>` no Firefox/Safari), lista quando há vários `.editx`, aviso quando não há nenhum, erros do validador quando o `.editx` é inválido (DEC-019, DEC-030; análise `meta/analises/261222-ANALISE-abrir-projeto-pasta.md`) — publicada em `e76f98a` e conferida no navegador embutido em 2026-12-22 (caminho do Firefox/Safari, por pasta simulada)
-- [ ] Conferir no Chrome do dono o caminho do Chrome/Edge da parte 1: «Abrir pasta…» com o seletor, o aviso «só leitura» some, «Reabrir <pasta>» aparece ao recarregar e pede a permissão — o navegador embutido não tem `showDirectoryPicker` (medido) ← **próximo**
-- [ ] Erro do `.editx` inválido mostra o caminho duas vezes («`$.type` $.type: …»): as mensagens do validador já trazem o caminho, menos a de JSON quebrado — mostrar só a mensagem, ou o caminho só quando a mensagem não começa por ele (cosmético; junto da parte 2)
-- [ ] Abrir projeto = pasta, parte 2 — salvar: botão «Salvar» e Ctrl+S, marca «não salvo», aviso ao fechar a aba; no Firefox/Safari, baixar o `.editx` (DEC-030)
-- [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
+- [x] Conferir no Chrome do dono o caminho do Chrome/Edge da parte 1 — «tudo ok» [relatado pelo dono, 2026-12-22]
+- [x] Erro do `.editx` inválido mostrava o caminho duas vezes — corrigido junto da parte 2
+- [x] Abrir projeto = pasta, parte 2 — salvar (DEC-030): conferida no navegador embutido em 2026-12-22, com uma pasta de verdade do armazenamento privado do navegador
+- [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
+- [ ] `CsvParser.ts` + `ColumnMapper.ts` básico ← **próximo**
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
 - [ ] Exportação PNG básica por frame
 
@@ -113,18 +114,10 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-02** — merge do template-update do KCM v1.172.0 (DEC-027): o dono adotou o método C, o bloco de git num só
-bloco com `git -C` e manteve a linha «este arquivo é a FONTE» nas Instruções. Publicado pela wo0031 (WO de
-conferência, `ec93422`); o dono recolou as Instruções no painel e o chat as recebeu no turno seguinte. Detalhe em
-`logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
-wo0030) — `logs/2026-12-01.md`.
-**Onde parou:** em 2026-12-22, por último, a parte 1 de abrir projeto = pasta (DEC-030) — escrita pelo chat, publicada
-pelo dono (`e76f98a`), conferida no navegador embutido; antes, no mesmo dia, o merge do KCM v1.173.0 (DEC-029) e a entrega do LayersList (DEC-028) — 257 testes, lint 0,
-build verde na cópia Linux; conferido no navegador embutido (seleção, olho, cadeado, arraste, setas, desfazer). Antes: merge do KCM v1.172.0 fechado — publicado, Instruções do painel recoladas, seis carimbos em v1.172.0.
-Depois, a análise do LayersList, decidida pelo dono (DEC-028: a página mostrada, nome derivado, arrastar, travado só
-marca na lista).
+**2026-12-22** — três frentes no dia: o merge do KCM v1.173.0 (DEC-029), o LayersList (DEC-028) e abrir e salvar
+projeto = pasta (DEC-030). Por último, a parte 2 (salvar): 277 testes, lint 0, build verde na cópia Linux; conferida no
+navegador embutido. Detalhe em `logs/2026-12-22.md`; o dia anterior de trabalho está em `logs/2026-12-02.md`.
 
 ---
 
-*Próximo passo: o dono confere no Chrome o caminho do Chrome/Edge da parte 1; depois, a análise curta e a entrega da
-parte 2 (salvar, DEC-030). Atalho de arranque: `../261222-HANDOFF-BRIEF.md` (pasta-pai).*
+*Próximo passo: `CsvParser.ts` + `ColumnMapper.ts` — análise curta antes (importar o CSV e ligar às colunas do template).*

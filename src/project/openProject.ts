@@ -13,7 +13,8 @@ import type { ProjectFolder } from './ProjectFolder';
 
 /** O resultado de abrir uma pasta. */
 export type OpenResult =
-  | { kind: 'opened'; fileName: string; template: EditxTemplate }
+  /** `modifiedAt`: a data do arquivo lido, para salvar saber se ele mudou fora do editor. */
+  | { kind: 'opened'; fileName: string; template: EditxTemplate; modifiedAt: number }
   /** Vários `.editx` na raiz: o usuário escolhe um. */
   | { kind: 'choose'; fileNames: string[] }
   /** Nenhum `.editx` na raiz (criar projeto novo: IDEAS). */
@@ -37,8 +38,8 @@ export async function openFromFolder(
     if (names.length > 1) return { kind: 'choose', fileNames: names };
     name = names[0];
   }
-  const blob = await folder.read(name);
-  if (blob === null) {
+  const file = await folder.read(name);
+  if (file === null) {
     return {
       kind: 'invalid',
       fileName: name,
@@ -51,9 +52,14 @@ export async function openFromFolder(
       ],
     };
   }
-  const result = parseTemplate(await blob.text());
+  const result = parseTemplate(await file.text());
   return result.ok
-    ? { kind: 'opened', fileName: name, template: result.template }
+    ? {
+        kind: 'opened',
+        fileName: name,
+        template: result.template,
+        modifiedAt: file.lastModified,
+      }
     : { kind: 'invalid', fileName: name, errors: result.errors };
 }
 

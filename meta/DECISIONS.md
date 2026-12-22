@@ -1181,7 +1181,23 @@ comportamento. Hoje o editor abre sempre o exemplo embutido e nada se salva. An�
   mudado fora do editor (comparar a data antes de gravar).
 - **Parte 1 (2026-12-22):** publicada em `e76f98a`; conferida no navegador embutido só no caminho do Firefox/Safari
   (o painel não tem `showDirectoryPicker`). Permissão negada: a tela avisa e o «Abrir pasta…» segue. O caminho do
-  Chrome/Edge e a pasta enorme no `webkitdirectory` ainda não foram medidos.
+  Chrome/Edge e a pasta enorme no `webkitdirectory` ainda não foram medidos. Depois, no mesmo dia, o dono conferiu o
+  caminho do Chrome/Edge no Chrome dele: «tudo ok» [relatado pelo dono]. A pasta enorme segue sem medição.
+
+### Parte 2 (2026-12-22) — escolhas técnicas do chat
+- **«Não salvo» compara o conteúdo**, não a posição no histórico (a ideia inicial): o histórico junta as setas e descarta
+  a entrada mais antiga ao passar de 100, e desfazer tudo pareceria «salvo» com uma mudança perdida lá no fundo (AA2). O
+  Immer reaproveita os objetos que não mudaram, então a comparação só desce no que mudou.
+- **O estado de salvar é um store próprio** (`store/saveStore.ts`), por editor aberto; guarda o template salvo e a data do
+  arquivo no disco. O `updatedAt` vai só para o arquivo — no documento seria uma mudança a desfazer.
+- **Arquivo mudado fora do editor** (a data difere da abertura ou da última gravação): nada é gravado, e um aviso sobre o
+  canvas oferece «Gravar por cima» ou «Cancelar». Arquivo apagado lá fora é criado de novo, sem pergunta.
+- **Permissão perdida no meio da sessão:** cada gravação pede a permissão antes; negada, avisa e o documento segue «não
+  salvo».
+- **O exemplo também se salva, baixando** — sem pasta não há onde gravar, e o arquivo baixado serve de primeiro projeto.
+  No modo que baixa, o botão fica sempre ligado: o navegador não conta se o usuário cancelou o download, e o editor marca
+  «salvo» mesmo assim.
+- **Testes:** as letras simples acabaram; o grupo novo é `AA`, e os próximos seguem `AB`, `AC`…
 
 ---
 

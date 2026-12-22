@@ -7,13 +7,18 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalSpaceAround,
+  Download,
   Redo2,
+  Save,
   Undo2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { JSX } from 'react';
 import { useStore } from 'zustand';
+import type { StoreApi } from 'zustand/vanilla';
 import type { EditorStores } from '../store/documentStore';
+import { canSave, isDirty } from '../store/saveStore';
+import type { SaveState } from '../store/saveStore';
 import type { EditorActions } from './EditorActions';
 import styles from './Toolbar.module.css';
 import {
@@ -29,11 +34,16 @@ import { UI_TEXT } from './uiText';
 export interface ToolbarProps {
   stores: EditorStores;
   actions: EditorActions;
+  /** O que já foi salvo e o andamento (DEC-030). */
+  save: StoreApi<SaveState>;
+  onSave(): void;
 }
 
 /** Ícone de cada comando (lucide-react, DEC-025). */
-function iconOf(command: ToolbarCommand): LucideIcon {
+function iconOf(command: ToolbarCommand, downloads: boolean): LucideIcon {
   switch (command.kind) {
+    case 'save':
+      return downloads ? Download : Save;
     case 'undo':
       return Undo2;
     case 'redo':
@@ -53,8 +63,10 @@ function iconOf(command: ToolbarCommand): LucideIcon {
 }
 
 /** Texto de cada comando (o `title` e o `aria-label` do botão). */
-function labelOf(command: ToolbarCommand, state: ToolbarState): string {
+function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolean): string {
   switch (command.kind) {
+    case 'save':
+      return downloads ? UI_TEXT.save.download : UI_TEXT.save.button;
     case 'undo':
       return UI_TEXT.undo;
     case 'redo':
@@ -69,20 +81,30 @@ function labelOf(command: ToolbarCommand, state: ToolbarState): string {
 }
 
 /**
- * A barra fixa do topo (DEC-025): desfazer, refazer, a página mostrada, alinhar e distribuir. Lê
- * os stores e desenha; o que cada botão faz e quando está ligado é do `toolbarState.ts`.
+ * A barra fixa do topo (DEC-025): salvar, desfazer, refazer, a página mostrada, alinhar e
+ * distribuir, e à direita o arquivo aberto com a marca «não salvo» (DEC-030). Lê os stores e
+ * desenha; o que cada botão faz e quando está ligado é do `toolbarState.ts`.
  */
-export function Toolbar({ stores, actions }: ToolbarProps): JSX.Element {
+export function Toolbar({ stores, actions, save, onSave }: ToolbarProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
   const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
   const canUndo = useStore(stores.history, (s) => s.past.length > 0);
   const canRedo = useStore(stores.history, (s) => s.future.length > 0);
-  const state = toolbarState({ template, pageId, selectedIds, canUndo, canRedo });
+  const saveState = useStore(save);
+  const { downloads } = saveState;
+  const state = toolbarState({
+    template,
+    pageId,
+    selectedIds,
+    canSave: canSave(template, saveState),
+    canUndo,
+    canRedo,
+  });
 
   const button = (command: ToolbarCommand, key: string): JSX.Element => {
-    const Icon = iconOf(command);
-    const label = labelOf(command, state);
+    const Icon = iconOf(command, downloads);
+    const label = labelOf(command, state, downloads);
     return (
       <button
         key={key}
@@ -93,6 +115,7 @@ export function Toolbar({ stores, actions }: ToolbarProps): JSX.Element {
         disabled={!isEnabled(command, state)}
         onClick={() =>
           runCommand(command, {
+            save: onSave,
             undo: () => stores.document.getState().undo(),
             redo: () => stores.document.getState().redo(),
             actions,
@@ -107,6 +130,7 @@ export function Toolbar({ stores, actions }: ToolbarProps): JSX.Element {
   return (
     <div className={styles.toolbar} role="toolbar" aria-label={UI_TEXT.toolbar}>
       <div className={styles.group}>
+        {button({ kind: 'save' }, 'save')}
         {button({ kind: 'undo' }, 'undo')}
         {button({ kind: 'redo' }, 'redo')}
       </div>
@@ -136,6 +160,14 @@ export function Toolbar({ stores, actions }: ToolbarProps): JSX.Element {
       <div className={styles.separator} />
       <div className={styles.group}>
         {DISTRIBUTE_COMMANDS.map((command, index) => button(command, `distribute-${index}`))}
+      </div>
+      <div className={styles.file}>
+        <span className={styles.fileName} title={saveState.fileName}>
+          {saveState.fileName}
+        </span>
+        {isDirty(template, saveState) && (
+          <span className={styles.unsaved}>{UI_TEXT.save.unsaved}</span>
+        )}
       </div>
     </div>
   );

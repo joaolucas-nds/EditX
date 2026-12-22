@@ -41,6 +41,13 @@ describe('shortcutFor', () => {
     expect(shortcutFor(press('a', { ctrlKey: true }))).toBe('selectAll');
     expect(shortcutFor(press('A', { ctrlKey: true, shiftKey: true }))).toBeNull();
   });
+
+  it('K9: Ctrl+S (ou Cmd+S) salva; Ctrl+Shift+S não', () => {
+    expect(shortcutFor(press('s', { ctrlKey: true }))).toBe('save');
+    expect(shortcutFor(press('s', { metaKey: true }))).toBe('save');
+    expect(shortcutFor(press('S', { ctrlKey: true, shiftKey: true }))).toBeNull();
+    expect(shortcutFor(press('s'))).toBeNull();
+  });
 });
 
 describe('nudgeFor', () => {

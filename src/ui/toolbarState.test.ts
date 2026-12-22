@@ -17,12 +17,14 @@ const input = (selectedIds: string[], over: Partial<ToolbarInput> = {}): Toolbar
   template: catalogoSimplesExample,
   pageId: 'page-produto',
   selectedIds,
+  canSave: false,
   canUndo: false,
   canRedo: false,
   ...over,
 });
 
 const ALL: readonly ToolbarCommand[] = [
+  { kind: 'save' },
   { kind: 'undo' },
   { kind: 'redo' },
   ...ALIGN_COMMANDS,
@@ -75,6 +77,7 @@ describe('toolbarState', () => {
     for (const command of ALL) {
       const calls: string[] = [];
       const deps: ToolbarDeps = {
+        save: () => calls.push('save'),
         undo: () => calls.push('undo'),
         redo: () => calls.push('redo'),
         actions: {
@@ -91,5 +94,10 @@ describe('toolbarState', () => {
             : command.kind;
       expect(calls).toEqual([expected]);
     }
+  });
+
+  it('W7: salvar liga quando há o que salvar', () => {
+    expect(isEnabled({ kind: 'save' }, toolbarState(input([])))).toBe(false);
+    expect(isEnabled({ kind: 'save' }, toolbarState(input([], { canSave: true })))).toBe(true);
   });
 });

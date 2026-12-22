@@ -11,8 +11,15 @@
 import { normalizeProjectPath } from './ProjectPath';
 import type { ProjectFiles } from './ProjectFiles';
 
+/** Um arquivo da pasta: os bytes e quando mudou no disco (o `File` do navegador). */
+export interface ProjectFile extends Blob {
+  /** Data da última mudança (ms). */
+  readonly lastModified: number;
+}
+
 /** A pasta de um projeto aberto. */
 export interface ProjectFolder extends ProjectFiles {
+  read(path: string): Promise<ProjectFile | null>;
   /** O nome da pasta, para a tela. */
   readonly name: string;
   /** Pode gravar o `.editx` (Chrome/Edge) ou só ler (Firefox/Safari)? */
@@ -21,6 +28,28 @@ export interface ProjectFolder extends ProjectFiles {
   listEditx(): Promise<string[]>;
 }
 
+/** A pasta que grava (Chrome/Edge). */
+export interface WritableFolder extends ProjectFolder {
+  readonly writable: true;
+  /**
+   * Garante a permissão de gravar, pedindo-a se ela caiu (o navegador a retira de aba parada há muito tempo). O pedido só
+   * aparece logo depois de um clique ou tecla.
+   *
+   * @returns se pode gravar.
+   */
+  requestWrite(): Promise<boolean>;
+  /**
+   * Grava um arquivo na RAIZ da pasta, criando-o se não existe. Tudo ou nada: o arquivo só é trocado no fim.
+   *
+   * @returns a data do arquivo gravado (`lastModified`).
+   * @throws Error (promessa rejeitada) se a gravação falha — e aí o arquivo antigo fica como estava.
+   */
+  write(fileName: string, text: string): Promise<number>;
+}
+
+/** Esta pasta grava? */
+export const isWritable = (folder: ProjectFolder): folder is WritableFolder => folder.writable;
+
 /** É um `.editx`? (A extensão em qualquer caixa.) */
 export const isEditx = (name: string): boolean => /\.editx$/i.test(name);
 
@@ -28,7 +57,16 @@ export const isEditx = (name: string): boolean => /\.editx$/i.test(name);
 export interface FileEntryLike {
   readonly kind: 'file';
   readonly name: string;
-  getFile(): Promise<Blob>;
+  getFile(): Promise<ProjectFile>;
+  createWritable(): Promise<FileWriterLike>;
+}
+
+/** O mínimo da gravação de um arquivo: o navegador escreve à parte e só troca o arquivo no `close`. */
+export interface FileWriterLike {
+  write(text: string): Promise<void>;
+  close(): Promise<void>;
+  /** Desiste: o arquivo fica como estava. */
+  abort(): Promise<void>;
 }
 
 /** O mínimo de uma pasta do `showDirectoryPicker` que o editor usa. */
@@ -36,8 +74,10 @@ export interface DirectoryLike {
   readonly kind: 'directory';
   readonly name: string;
   getDirectoryHandle(name: string): Promise<DirectoryLike>;
-  getFileHandle(name: string): Promise<FileEntryLike>;
+  getFileHandle(name: string, options?: { create: boolean }): Promise<FileEntryLike>;
   values(): AsyncIterable<DirectoryLike | FileEntryLike>;
+  /** O pedido de permissão do Chrome/Edge; já dada, responde sem perguntar. */
+  requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>;
 }
 
 /** «Não existe» ou «é pasta, não arquivo» (e o inverso): o arquivo pedido não está lá — vira `null`, não erro. */
@@ -47,7 +87,7 @@ function isMissing(error: unknown): boolean {
 }
 
 /** Pasta aberta pelo `showDirectoryPicker` (Chrome/Edge): lê descendo pasta a pasta, e grava (DEC-019). */
-export class DirectoryProjectFolder implements ProjectFolder {
+export class DirectoryProjectFolder implements WritableFolder {
   readonly writable = true;
   readonly handle: DirectoryLike;
 
@@ -60,7 +100,7 @@ export class DirectoryProjectFolder implements ProjectFolder {
     return this.handle.name;
   }
 
-  async read(path: string): Promise<Blob | null> {
+  async read(path: string): Promise<ProjectFile | null> {
     const normalized = normalizeProjectPath(path);
     if (normalized === null || normalized === '') return null;
     const parts = normalized.split('/');
@@ -75,6 +115,24 @@ export class DirectoryProjectFolder implements ProjectFolder {
     }
   }
 
+  async requestWrite(): Promise<boolean> {
+    const state = await this.handle.requestPermission?.({ mode: 'readwrite' });
+    return state === undefined || state === 'granted';
+  }
+
+  async write(fileName: string, text: string): Promise<number> {
+    const entry = await this.handle.getFileHandle(fileName, { create: true });
+    const writer = await entry.createWritable();
+    try {
+      await writer.write(text);
+      await writer.close();
+    } catch (error) {
+      await writer.abort().catch(() => undefined); // o erro que interessa é o da gravação
+      throw error;
+    }
+    return (await entry.getFile()).lastModified;
+  }
+
   async listEditx(): Promise<string[]> {
     const names: string[] = [];
     for await (const entry of this.handle.values()) {
@@ -85,7 +143,7 @@ export class DirectoryProjectFolder implements ProjectFolder {
 }
 
 /** O mínimo de um arquivo do `<input webkitdirectory>`: o caminho vem com a pasta escolhida na frente. */
-export interface RelativeFile extends Blob {
+export interface RelativeFile extends ProjectFile {
   readonly name: string;
   readonly webkitRelativePath: string;
 }
@@ -111,7 +169,7 @@ export class FileListProjectFolder implements ProjectFolder {
     this.name = root;
   }
 
-  async read(path: string): Promise<Blob | null> {
+  async read(path: string): Promise<ProjectFile | null> {
     const normalized = normalizeProjectPath(path);
     if (normalized === null || normalized === '') return null;
     return this.files.get(normalized) ?? null;

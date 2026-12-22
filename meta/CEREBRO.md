@@ -122,6 +122,12 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   cujo `webkitRelativePath` vem de `Object.defineProperty`, troque `HTMLInputElement.prototype.click` por um que põe
   `this.files = dt.files` e dispara `change`, e clique «Abrir pasta…»; os módulos do app se importam pelo Vite
   (`await import('/src/template/TemplateSerializer.ts')`). O exemplo abre direto por `/?exemplo`.
+  **O caminho do Chrome/Edge também se confere no painel** (medido na parte 2): no console, crie uma pasta com
+  `navigator.storage.getDirectory()` + `getDirectoryHandle(nome, {create:true})` — handles de verdade, com gravação e
+  permissão —, ponha um `.editx` nela, troque `window.showDirectoryPicker` por uma função que a devolve e clique «Abrir
+  pasta…». Fica para o Chrome do dono só o seletor do Windows, o pedido de permissão e a pergunta ao fechar a aba (o
+  painel não mostra essa pergunta; confira por um `beforeunload` sintético e `defaultPrevented`). Para o download,
+  intercepte `HTMLAnchorElement.prototype.click`. No fim, apague a pasta (`removeEntry`) e o banco `editx`.
 
 ## Princípios de trabalho
 

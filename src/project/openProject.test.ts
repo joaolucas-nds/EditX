@@ -8,12 +8,34 @@ import type { DirectoryLike, FileEntryLike, RelativeFile } from './ProjectFolder
 /** Erro com `name`, como os do navegador (`DOMException`). */
 const domError = (name: string) => Object.assign(new Error(name), { name });
 
-/** Uma pasta falsa do `showDirectoryPicker`: `{ 'a.png': 'conteúdo', sub: { ... } }`. */
+/** A data dos arquivos falsos ao abrir; cada gravação a avança. */
+const OPENED_AT = 1000;
+
+/**
+ * Uma pasta falsa do `showDirectoryPicker`: `{ 'a.png': 'conteúdo', sub: { ... } }`. Gravar muda a árvore só no `close`,
+ * como no navegador; o texto '!erro' falha no `write`.
+ */
 function fakeDir(name: string, tree: Record<string, unknown>): DirectoryLike {
-  const file = (fileName: string, text: string): FileEntryLike => ({
+  let modifiedAt = OPENED_AT;
+  const file = (fileName: string): FileEntryLike => ({
     kind: 'file',
     name: fileName,
-    getFile: async () => new Blob([text]),
+    getFile: async () =>
+      Object.assign(new Blob([tree[fileName] as string]), { lastModified: modifiedAt }),
+    createWritable: async () => {
+      let pending = '';
+      return {
+        write: async (text) => {
+          if (text === '!erro') throw domError('QuotaExceededError');
+          pending = text;
+        },
+        close: async () => {
+          tree[fileName] = pending;
+          modifiedAt += 1;
+        },
+        abort: async () => undefined,
+      };
+    },
   });
   const dir: DirectoryLike = {
     kind: 'directory',
@@ -24,17 +46,18 @@ function fakeDir(name: string, tree: Record<string, unknown>): DirectoryLike {
       if (typeof value === 'string') throw domError('TypeMismatchError');
       return fakeDir(child, value as Record<string, unknown>);
     },
-    getFileHandle: async (child) => {
+    getFileHandle: async (child, options) => {
+      if (tree[child] === undefined && options?.create === true) tree[child] = '';
       const value = tree[child];
       if (value === undefined) throw domError('NotFoundError');
       if (typeof value !== 'string') throw domError('TypeMismatchError');
       if (value === '!erro') throw domError('NotReadableError');
-      return file(child, value);
+      return file(child);
     },
     values: async function* () {
       for (const [child, value] of Object.entries(tree)) {
         yield typeof value === 'string'
-          ? file(child, value)
+          ? file(child)
           : fakeDir(child, value as Record<string, unknown>);
       }
     },
@@ -47,6 +70,7 @@ const relFiles = (entries: Record<string, string>): RelativeFile[] =>
   Object.entries(entries).map(([path, text]) =>
     Object.assign(new Blob([text]), {
       name: path.split('/').pop() as string,
+      lastModified: OPENED_AT,
       webkitRelativePath: path,
     }),
   );
@@ -87,6 +111,29 @@ describe('DirectoryProjectFolder', () => {
   });
 });
 
+describe('gravar na pasta', () => {
+  it('O8: grava por cima ou cria, e devolve a data nova; falha no meio mantém o arquivo antigo', async () => {
+    const tree: Record<string, unknown> = { 'cat.editx': 'velho' };
+    const folder = new DirectoryProjectFolder(fakeDir('P', tree));
+    expect(await folder.write('cat.editx', 'novo')).toBe(OPENED_AT + 1);
+    expect(tree['cat.editx']).toBe('novo');
+    await expect(folder.write('cat.editx', '!erro')).rejects.toThrow('QuotaExceededError');
+    expect(tree['cat.editx']).toBe('novo');
+    await folder.write('outro.editx', 'x');
+    expect(tree['outro.editx']).toBe('x');
+  });
+
+  it('O9: a permissão vem do navegador; sem pedido de permissão, pode gravar', async () => {
+    const dir = fakeDir('P', {});
+    expect(await new DirectoryProjectFolder(dir).requestWrite()).toBe(true);
+    const asking = (state: PermissionState) =>
+      new DirectoryProjectFolder({ ...dir, requestPermission: async () => state }).requestWrite();
+    expect(await asking('granted')).toBe(true);
+    expect(await asking('denied')).toBe(false);
+    expect(await asking('prompt')).toBe(false);
+  });
+});
+
 describe('FileListProjectFolder', () => {
   it('O3: tira o nome da pasta do caminho, lê por caminho relativo, lista a raiz e não grava', async () => {
     const folder = new FileListProjectFolder(
@@ -124,6 +171,7 @@ describe('openFromFolder', () => {
       new DirectoryProjectFolder(fakeDir('P', { 'cat.editx': EDITX })),
     );
     expect(one.kind === 'opened' && one.fileName).toBe('cat.editx');
+    expect(one.kind === 'opened' && one.modifiedAt).toBe(OPENED_AT);
     expect(one.kind === 'opened' && one.template).toEqual(catalogoSimplesExample);
     const two = new FileListProjectFolder(relFiles({ 'P/a.editx': EDITX, 'P/b.editx': '{}' }));
     expect((await openFromFolder(two, 'a.editx')).kind).toBe('opened');

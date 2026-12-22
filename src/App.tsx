@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { initialPageId } from './project/openProject';
+import { isWritable } from './project/ProjectFolder';
 import { UrlProjectFiles } from './project/ProjectFiles';
 import type { ProjectFiles } from './project/ProjectFiles';
+import type { SaveTarget } from './store/saveStore';
 import { catalogoSimplesExample } from './template/__examples__/catalogo-simples.example';
 import type { EditxTemplate } from './template/TemplateSchema';
 import { Editor } from './ui/Editor';
@@ -13,6 +15,7 @@ interface Project {
   key: number;
   template: EditxTemplate;
   files: ProjectFiles;
+  target: SaveTarget;
   pageId: string;
 }
 
@@ -29,6 +32,7 @@ function exampleProject(): Project {
     key: nextKey++,
     template: catalogoSimplesExample,
     files: new UrlProjectFiles('/exemplo/'),
+    target: { fileName: 'catalogo-simples.editx', folder: null, modifiedAt: null },
     pageId: initialPageId(catalogoSimplesExample, requestedPage ?? 'page-produto'),
   };
 }
@@ -42,11 +46,12 @@ export default function App() {
     params.has('exemplo') ? exampleProject() : null,
   );
 
-  const openProject = ({ folder, template }: OpenedProject): void =>
+  const openProject = ({ folder, fileName, template, modifiedAt }: OpenedProject): void =>
     setProject({
       key: nextKey++,
       template,
       files: folder,
+      target: { fileName, folder: isWritable(folder) ? folder : null, modifiedAt },
       pageId: initialPageId(template, requestedPage),
     });
 
@@ -58,6 +63,7 @@ export default function App() {
       key={project.key}
       template={project.template}
       files={project.files}
+      target={project.target}
       pageId={project.pageId}
     />
   );

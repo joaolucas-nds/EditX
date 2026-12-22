@@ -69,3 +69,23 @@
   background: var(--ui-surface);
   color: inherit;
 }
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 12px;
+  white-space: nowrap;
+}
+
+.fileName {
+  overflow: hidden;
+  color: var(--ui-muted);
+  text-overflow: ellipsis;
+}
+
+.unsaved {
+  font-weight: 600;
+}

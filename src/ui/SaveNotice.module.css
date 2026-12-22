@@ -1,0 +1,47 @@
+/* SaveNotice.module.css — o aviso de salvar, por cima do canvas (DEC-030): na mesma célula da grade, sem mudar o tamanho
+   do canvas (mudar reenquadraria a página). */
+
+.notice {
+  grid-area: canvas;
+  z-index: 1;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  color: var(--ui-text);
+  font-size: 13px;
+}
+
+.notice p {
+  flex: 1 1 240px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  padding: 6px 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--ui-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
