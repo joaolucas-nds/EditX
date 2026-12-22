@@ -168,6 +168,12 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   tipo ficarem difíceis de distinguir na lista, ou quando o usuário pedir para nomear um frame.
 - **Destacar o frame no canvas ao passar o mouse na lista** (como o Canva) — fora da DEC-028: pede um desenho novo no
   canvas. **Volta quando** achar um frame pequeno ou coberto pela lista ficar difícil.
+- **Criar projeto novo** (um `.editx` vazio, ou a partir de um modelo, numa pasta sem `.editx`) — fora da DEC-030: hoje não
+  há ferramenta de criar frame, e um documento vazio não teria o que editar. **Volta quando** existir criar frame (texto,
+  imagem, forma) no editor.
+- **Salvar sozinho** (um instante depois de cada mudança, como Canva e Figma) — fora da DEC-030: o `.editx` no disco é o
+  que o lote lê e o que vai para a gráfica, e passaria por todos os estados intermediários. **Volta quando** alguém
+  perder trabalho por esquecer de salvar, mesmo com a marca «não salvo» e o aviso ao fechar a aba.
 
 ---
 

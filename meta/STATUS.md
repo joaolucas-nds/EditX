@@ -46,7 +46,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — o próximo item do backlog é abrir projeto = pasta (DEC-019).*
+*Nada em progresso — o próximo item do backlog é abrir projeto = pasta, parte 1 (DEC-030).*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -88,7 +88,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
 - [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
 - [x] LayersList — as camadas da página mostrada (DEC-028; entregue e conferido na tela em 2026-12-22)
-- [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
+- [ ] Abrir projeto = pasta, parte 1 — tela de entrada («Reabrir <último>», «Abrir pasta…», «Ver o exemplo»), as duas pastas (`showDirectoryPicker` no Chrome/Edge com o handle no IndexedDB; `<input webkitdirectory>` no Firefox/Safari), lista quando há vários `.editx`, aviso quando não há nenhum, erros do validador quando o `.editx` é inválido (DEC-019, DEC-030; análise `meta/analises/261222-ANALISE-abrir-projeto-pasta.md`) ← **próximo**
+- [ ] Abrir projeto = pasta, parte 2 — salvar: botão «Salvar» e Ctrl+S, marca «não salvo», aviso ao fechar a aba; no Firefox/Safari, baixar o `.editx` (DEC-030)
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
 - [ ] Exportação PNG básica por frame
@@ -121,4 +122,4 @@ marca na lista).
 
 ---
 
-*Próximo passo: o próximo item do backlog — abrir projeto = pasta (DEC-019), com análise se o como ainda for pergunta do dono.*
+*Próximo passo: a entrega de abrir projeto = pasta, parte 1 (DEC-030), escrita e testada pelo chat.*

@@ -1145,6 +1145,43 @@ como no v1.172.0. Instruções do pacote iguais: não há recolagem.
 
 ---
 
+## DEC-030 — Abrir projeto = pasta: tela de entrada, pasta sem `.editx` avisa, salvar pelo botão
+
+**Data:** 2026-12-22
+**Status:** aceita
+**Autor:** dono (as três escolhas) + chat (análise)
+
+### Contexto
+A DEC-019 decidiu o mecanismo (projeto = pasta; `ProjectFiles`; Chrome/Edge grava, Firefox/Safari só lê), mas não o
+comportamento. Hoje o editor abre sempre o exemplo embutido e nada se salva. Análise:
+`meta/analises/261222-ANALISE-abrir-projeto-pasta.md` — o código, o suporte do `showDirectoryPicker` (sem mudança desde
+2026-11-17) e a permissão persistente do Chrome 122+ (o pedido exige um clique).
+
+### Decisão
+- **Entrada (dono):** uma tela com «Reabrir <último projeto>» (Chrome/Edge; o clique faz o pedido de permissão),
+  «Abrir pasta…» e «Ver o exemplo». O exemplo deixa de ser o padrão.
+- **Pasta (dono):** com vários `.editx`, uma lista para escolher; com nenhum, um aviso, e não abre. Criar projeto novo:
+  IDEAS, quando houver ferramenta de criar frame.
+- **Salvar (dono):** botão «Salvar» e Ctrl+S, marca «não salvo» na Toolbar, aviso do navegador ao fechar a aba com
+  mudança. No Firefox/Safari, salvar = baixar o `.editx` (DEC-019). Salvar sozinho: IDEAS.
+- **Como (chat):** `.editx` inválido não abre e mostra os erros do validador; o handle fica no IndexedDB (Chrome/Edge);
+  antes de gravar, comparar a data do arquivo e avisar se ele mudou fora do editor; o exemplo continua por `?exemplo`.
+  Duas entregas: abrir (parte 1) e salvar (parte 2).
+
+### Alternativas consideradas
+- **Exemplo direto e «Abrir» na Toolbar** — o primeiro uso real começaria num documento alheio.
+- **Pasta sem `.editx` cria a partir do exemplo** — as imagens do exemplo não estariam na pasta; o nome viraria do usuário.
+- **Salvar sozinho** — o `.editx` no disco passaria por estados intermediários.
+
+### Consequências
+- **Positivas:** o editor passa a abrir e (na parte 2) salvar projetos reais; o lote (F3) terá o que ler.
+- **Negativas:** esquecer de salvar perde trabalho — mitigado pela marca «não salvo» e pelo aviso ao fechar a aba;
+  Firefox/Safari reescolhem a pasta a cada sessão.
+- **Riscos:** permissão negada (a tela volta ao «Abrir pasta…»); pasta enorme no `webkitdirectory` (medir); `.editx`
+  mudado fora do editor (comparar a data antes de gravar).
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown
