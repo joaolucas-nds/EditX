@@ -346,4 +346,4 @@ git push
 6. Para devolver o fim de linha, nunca o checkout do git (o classificador de permissao costuma nega-lo): converta por script e confira o `sha1sum` contra `git show :<arquivo>`.
 ```
 
-*Gerado pelo Kit de Contexto Universal v1.172.0 — 2026-12-01 — esta linha e do KIT: nao funda, substitua pela do pacote mais recente.*
+*Gerado pelo Kit de Contexto Universal v1.173.0 — 2026-12-22 — esta linha e do KIT: nao funda, substitua pela do pacote mais recente.*

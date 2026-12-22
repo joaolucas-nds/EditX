@@ -17,4 +17,4 @@ O `HHMM` do nome do relatório sai de `date +%y%m%d-%H%M`, rodado na hora — nu
 WO: $ARGUMENTS
 
 
-*Gerado pelo Kit de Contexto Universal v1.172.0 — 2026-12-01 — esta linha e do KIT: nao funda, substitua pela do pacote mais recente.*
+*Gerado pelo Kit de Contexto Universal v1.173.0 — 2026-12-22 — esta linha e do KIT: nao funda, substitua pela do pacote mais recente.*

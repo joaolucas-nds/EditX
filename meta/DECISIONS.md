@@ -1114,6 +1114,36 @@ Canva, o Figma, o Sketch, o XD e as críticas do Zazzle e do Miro.
 
 ---
 
+## DEC-029 — Merge do KCM v1.173.0: a regra de `.claude/`
+
+**Data:** 2026-12-22
+**Status:** aceita
+**Autor:** dono (aprovou a fusão e a gravação das skills no lugar) + chat (inventário e fusão)
+
+### Contexto
+O pacote v1.173.0 chegou com o projeto no v1.172.0 (DEC-027). Comparado ao pacote anterior, arquivo a arquivo: 17 dos 23
+idênticos; a mudança real é o parágrafo de `.claude/` no CEREBRO (o kit mediu que a ponte e o Code recusam gravar ali)
+e, no GUIA, conferir a recolagem do painel pela ferramenta do Projeto (`project_info`). Revogadas: 0. Modos e perfil
+como no v1.172.0. Instruções do pacote iguais: não há recolagem.
+
+### Decisão
+- **Regra do kit adotada:** skills e `settings.json` vão preparados na pasta-pai, com `copy /Y` do dono, e a WO só
+  confere o `sha1`; gravar no lugar é a exceção, uma tentativa por conversa, relendo o que gravou.
+- **Fato deste projeto, nas «Técnicas específicas»:** aqui a ponte grava em `.claude/` (medido em 2026-12-02 e em
+  2026-12-22). Neste merge, as três skills foram gravadas no lugar, com `sha1` igual ao do pacote (dono: «Tento gravar
+  uma vez»).
+- GUIA e molde de WO do pacote, inteiros; CEREBRO com o parágrafo novo e o carimbo; Instruções sem mudança.
+
+### Alternativas consideradas
+- **Pasta-pai e `copy /Y` já agora** — três comandos para o dono quando a ponte grava; fica como caminho se ela recusar.
+
+### Consequências
+- **Positivas:** os seis carimbos em v1.173.0; a regra de `.claude/` não depende mais da ponte gravar.
+- **Negativas:** nenhuma medida.
+- **Riscos:** a ponte deixar de gravar em `.claude/` — aí a regra do kit já diz o caminho.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

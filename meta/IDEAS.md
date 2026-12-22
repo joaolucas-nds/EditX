@@ -256,6 +256,12 @@ Ver DEC-010 para o registro completo da decisão.
 - **O marcador de fim do IDEAS supõe que o arquivo termina em «Feedback»** — aqui termina no modelo de nova ideia;
   o texto foi ajustado à ordem deste arquivo.
 
+### 2026-12-22 — Merge do template-update v1.173.0
+- **O kit afirma que a ponte recusa gravar em `.claude/`; aqui ela gravou duas vezes** (2026-12-02 e 2026-12-22, com o
+  `sha1` relido). Pode ser diferença de versão do app ou de configuração; vale o kit perguntar em vez de afirmar.
+- **Sem `_DELTA.md`, o pacote anterior em `notas-arquivadas/` serviu de delta** — comparar pacote com pacote mostrou
+  as 6 diferenças em segundos, contra 23 comparações com o vivo. Vale o prompt sugerir isso quando o `_DELTA` falta.
+
 ### 2026-12-02 — Merge do template-update v1.172.0
 - **Pacote gerado sem o SO marcado, de novo** — terceiro merge seguido em que «Ambiente (sistema operacional)» e a
   linha do Windows voltam por transplante (DEC-022, DEC-027). O gerador poderia ler o SO do projeto vivo.
