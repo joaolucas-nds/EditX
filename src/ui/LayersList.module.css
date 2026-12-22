@@ -1,0 +1,126 @@
+/* LayersList.module.css — o painel da esquerda (DEC-028). Cores e tamanhos pelas variáveis do index.css. */
+
+.panel {
+  padding: 12px;
+  color: var(--ui-text);
+  font-size: 13px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--ui-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  /* Bordas transparentes: o marcador de onde o item cai pinta uma delas sem mexer no tamanho. */
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px;
+  cursor: grab;
+}
+
+.item:hover {
+  background: var(--ui-hover);
+}
+
+.selected,
+.selected:hover {
+  background: var(--ui-hover);
+  box-shadow: inset 2px 0 0 var(--ui-accent);
+}
+
+.hidden .label,
+.hidden .id {
+  color: var(--ui-disabled);
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.dropBefore {
+  border-top-color: var(--ui-accent);
+}
+
+.dropAfter {
+  border-bottom-color: var(--ui-accent);
+}
+
+.grip {
+  color: var(--ui-muted);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.label,
+.id {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.id {
+  color: var(--ui-muted);
+  font-size: 11px;
+}
+
+/* Olho e cadeado: discretos até o mouse passar; ligados (escondido, travado) ficam sempre à mostra. */
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.item:hover .toggle,
+.toggle:focus-visible,
+.on {
+  opacity: 1;
+}
+
+.toggle:hover {
+  background: var(--ui-border);
+  color: var(--ui-text);
+}
+
+.hint {
+  grid-column: 2 / -1;
+  margin: 0 4px 4px;
+  color: var(--ui-muted);
+  font-size: 11px;
+}

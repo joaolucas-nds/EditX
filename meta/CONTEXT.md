@@ -3,15 +3,10 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-01, wo0029):** PropertiesPanel, segunda parte (DEC-026). A árvore ganha
-`ui/frameProps.ts`, `PropertySections.tsx`, `TextField.tsx`, `ChoiceField.tsx`, `ColorField.tsx`, `useDraft.ts`,
-`draftText.ts`, `colorText.ts` (+ testes) e `store/setFrameProps.test.ts`; as linhas do `documentStore.ts`, do
-`FrameValidator.ts`, do `NumberField.tsx`, do `PropertiesPanel.tsx` e do `propertiesState` falam da parte 2; «Objetivo
-atual» aponta o LayersList; a linha do painel em «Arquitetura» ganha o `setFrameProps`; entram cinco armadilhas (o
-`setFrameProps` valida e compara por conteúdo, o campo só grava se o texto mudou, o seletor de cor, o modo de ajuste
-que não mexe no `transform`, raio e traço sempre em mm). Corrigido: a tabela «Arquivos Críticos» dizia que o
-`FrameText.ts` não existia (achado do Code na wo0028). A nota anterior (wo0027) saiu — o que ela dizia está na árvore
-e nas armadilhas.
+**Mudanças nesta revisão (2026-12-22, LayersList, DEC-028):** a árvore ganha `ui/LayersList.tsx`, `LayersList.module.css`,
+`layersState.ts` (+ teste); as linhas do `SelectionGeometry`, do `documentStore`, do `setFrameProps.test`, do `App.tsx` e do
+`App.module.css` falam do LayersList; «Arquitetura» ganha a linha dele; entra a armadilha da ordem dos frames
+(`drawOrder` e o empate de `zIndex`). A nota anterior (wo0029, o painel parte 2) saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -32,7 +27,8 @@ serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
-imagem ou forma (DEC-026). O objetivo imediato é o LayersList.
+imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é abrir
+projeto = pasta (DEC-019), depois o CSV.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -103,7 +99,7 @@ EditX/
 │   │   ├── FrameShape.ts          # prepareShapeDrawings / shapePath: forma → contorno SVG com o traço por dentro (puro, DEC-020)
 │   │   ├── FrameShape.test.ts     # Testes Vitest das formas
 │   │   ├── FrameObjects.ts        # desenho pronto → objeto do Fabric (texto, imagem, forma, erro); o engine só adiciona e empilha (wo0022)
-│   │   ├── SelectionGeometry.ts   # quais frames ganham alça, quais alças cada um mostra, caixa arrastada → transform (puro, DEC-023)
+│   │   ├── SelectionGeometry.ts   # quais frames ganham alça, quais alças cada um mostra, caixa arrastada → transform e a ordem do desenho (`drawOrder`) (puro, DEC-023)
 │   │   ├── SelectionGeometry.test.ts # Testes Vitest da seleção
 │   │   ├── SelectionLayout.ts     # alinhar, distribuir e o passo da seta sobre as caixas desenhadas (puro, DEC-024)
 │   │   ├── SelectionLayout.test.ts # Testes Vitest do alinhar/distribuir
@@ -148,9 +144,9 @@ EditX/
 │   │   └── ZipPacker.ts           # Empacota lote em ZIP nomeado
 │   │
 │   ├── store/
-│   │   ├── documentStore.ts       # createEditorStores: template aberto + página ativa; toda mudança passa por `edit` (patches do Immer) (DEC-021); setFrameProps valida o frame e compara por conteúdo (DEC-026)
+│   │   ├── documentStore.ts       # createEditorStores: template aberto + página ativa; toda mudança passa por `edit` (patches do Immer) (DEC-021); setFrameProps valida o frame e compara por conteúdo (DEC-026); setFramesProps: vários frames numa entrada (DEC-028)
 │   │   ├── documentStore.test.ts  # Testes Vitest dos três stores juntos (Node, sem React)
-│   │   ├── setFrameProps.test.ts  # Testes Vitest da ação setFrameProps (Y1–Y4)
+│   │   ├── setFrameProps.test.ts  # Testes Vitest de setFrameProps e setFramesProps (Y1–Y6)
 │   │   ├── historyStore.ts        # pilhas de desfazer/refazer com os patches de cada mudança, com limite (DEC-021)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
 │   │   └── csvStore.ts            # Dados importados, mapeamentos, preview
@@ -184,7 +180,10 @@ EditX/
 │   │   ├── decimalText.test.ts    # Testes Vitest do leitor de número (N1–N3)
 │   │   ├── colorText.ts           # Cor digitada → #RRGGBB em maiúsculas (com ou sem #, 3 ou 6 dígitos)
 │   │   ├── colorText.test.ts      # Testes Vitest da cor (V1–V2)
-│   │   ├── LayersList.tsx         # Painel esquerdo: árvore de camadas/frames
+│   │   ├── LayersList.tsx         # Painel esquerdo: os frames da página, o da frente em cima; olho, cadeado, arrastar — só desenha (DEC-028)
+│   │   ├── LayersList.module.css  # Estilo da lista (variáveis do index.css)
+│   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
+│   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
 │   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
 │   │
@@ -192,8 +191,8 @@ EditX/
 │   │   ├── template.types.ts      # Fachada de re-export (TemplateSchema.ts + frame.types.ts) — nunca redefine tipos
 │   │   └── frame.types.ts         # Tipos de frames, overflow, estilos, transformações (extraído de TemplateSchema.ts por tamanho)
 │   │
-│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima, CanvasView, PropertiesPanel à direita; página inicial por `?page=` (DEC-021, DEC-025, DEC-026)
-│   ├── App.module.css             # Layout em grade: barra em cima, canvas no meio, painel à direita; coluna do LayersList prevista (vazia)
+│   ├── App.tsx                    # O editor com o exemplo: Toolbar em cima, LayersList à esquerda, CanvasView, PropertiesPanel à direita; página inicial por `?page=` (DEC-021, DEC-025, DEC-026, DEC-028)
+│   ├── App.module.css             # Layout em grade: barra em cima, LayersList à esquerda, canvas no meio, painel à direita
 │   ├── index.css                  # Reset mínimo e as variáveis `--ui-*` (cores e tamanhos da interface)
 │   └── main.tsx                   # Ponto de entrada React (StrictMode)
 │
@@ -335,6 +334,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Seleção = uma alça transparente por frame selecionável, dentro do `CanvasEngine`; o conteúdo nunca é interativo; o gesto (clique, Shift+clique, retângulo) decide a seleção, que mora no `selectionStore`; vários frames viram uma `ActiveSelection` que só move; cada gesto ou ação (alinhar, distribuir, empurrar) vira UM `setFrameTransforms` — ver DEC-023 e DEC-024.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
+- LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
@@ -488,6 +488,10 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   `fixed-shrink` guarda o valor. A âncora (`overflow.anchor`) não está no painel.
 - **Raio e espessura do traço são em mm SEMPRE** (JSDoc de `borderRadius` e `ShapeStroke.width`), não na unidade do
   documento — o painel mostra «mm» neles mesmo num documento em cm ou px.
+- **A ordem dos frames vem do `drawOrder`, e o `zIndex` aceita empate** (DEC-028): `zIndex`, depois o tipo (forma <
+  imagem < texto), depois a ordem na página — a mesma no desenho, no clique e no LayersList. Reordenar na lista
+  renumera a página inteira (0 no fundo) na mesma entrada, então o `.editx` muda em frames que ninguém tocou; o desenho
+  deles não muda. Não ordene frames por `zIndex` sozinho: use `drawOrder`.
 - **O painel mostra o `transform`, não a caixa desenhada** — no texto que cresce com âncora que não é `top-left`, o
   desenho fica deslocado do `transform` (armadilha acima); X e Y no painel são os do documento. Alinhar usa a caixa
   desenhada; o painel, não. Se um dia o painel mostrar a caixa desenhada, a conversão é a de `transformFromHandle`.

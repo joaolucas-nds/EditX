@@ -12,6 +12,7 @@ import type {
   ImageHorizontalAlign,
   OverflowMode,
   ShapeFill,
+  ShapeKind,
   StrokeStyle,
 } from '../types/frame.types';
 import type { GeometryKey } from './propertiesState';
@@ -35,6 +36,30 @@ export const UI_TEXT = {
     horizontal: 'Distribuir na horizontal (3 ou mais)',
     vertical: 'Distribuir na vertical (3 ou mais)',
   } satisfies Record<DistributeAxis, string>,
+  layers: {
+    panel: 'Camadas',
+    /** A página não tem frame. */
+    empty: 'Nenhum frame nesta página.',
+    /** O que cada forma vira no nome derivado (DEC-028). */
+    shapes: {
+      rect: 'retângulo',
+      ellipse: 'elipse',
+      line: 'linha',
+      polygon: 'polígono',
+      'custom-svg': 'SVG',
+    } satisfies Record<ShapeKind, string>,
+    /** Texto fixo vazio e imagem sem caminho, no nome derivado. */
+    emptyText: '(vazio)',
+    noFile: '(sem arquivo)',
+    hide: 'Esconder',
+    show: 'Mostrar',
+    lock: 'Travar',
+    unlock: 'Destravar',
+    /** Dica ao clicar num frame que não se seleciona (DEC-028). */
+    locked: 'Travado — destrave para editar.',
+    hidden: 'Escondido — mostre para editar.',
+    drag: 'Arraste para mudar a ordem (o de cima fica na frente).',
+  },
   properties: {
     panel: 'Propriedades',
     none: 'Selecione um frame para ver as propriedades.',

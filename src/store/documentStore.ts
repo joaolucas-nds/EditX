@@ -72,6 +72,16 @@ export interface DocumentState {
    *   `transform`, ou se o frame ficaria inválido — e aí nada muda.
    */
   setFrameProps(frameId: string, props: FrameProps, options?: { label?: string }): boolean;
+  /**
+   * `setFrameProps` em vários frames numa entrada de desfazer só (DEC-028: reordenar camadas muda o `zIndex` de vários).
+   * Mesmas regras; frame sem mudança não conta, e nenhum mudando não entra no histórico. Rótulo padrão: «editar N frames».
+   * @returns se o documento mudou.
+   * @throws Error se algum frame não existe, traz campo proibido ou ficaria inválido — e aí nada muda.
+   */
+  setFramesProps(
+    changes: Readonly<Record<string, FrameProps>>,
+    options?: { label?: string },
+  ): boolean;
   /** Desfaz a última mudança do template. @returns `false` se não havia o que desfazer. */
   undo(): boolean;
   /** Refaz a última mudança desfeita. @returns `false` se não havia o que refazer. */
@@ -206,40 +216,51 @@ export function createEditorStores(
           options.mergeKey,
         );
       },
-      setFrameProps: (frameId, props, options = {}) => {
+      setFrameProps: (frameId, props, options = {}) =>
+        get().setFramesProps({ [frameId]: props }, { label: options.label ?? `editar ${frameId}` }),
+      setFramesProps: (changes, options = {}) => {
         const { template } = get();
-        const frame = frameById(template, frameId);
-        if (frame === undefined) throw new Error(`O frame "${frameId}" não existe no template.`);
-        for (const key of FIXED_FRAME_KEYS) {
-          if (Object.hasOwn(props, key)) {
-            throw new Error(`setFrameProps não muda "${key}" (frame "${frameId}").`);
+        // Confere TUDO antes de mudar qualquer coisa: um frame inválido não deixa a metade gravada.
+        const planned: [string, [string, unknown][]][] = [];
+        for (const [frameId, props] of Object.entries(changes)) {
+          const frame = frameById(template, frameId);
+          if (frame === undefined) throw new Error(`O frame "${frameId}" não existe no template.`);
+          for (const key of FIXED_FRAME_KEYS) {
+            if (Object.hasOwn(props, key)) {
+              throw new Error(`setFrameProps não muda "${key}" (frame "${frameId}").`);
+            }
           }
-        }
-        const current = frame as unknown as Record<string, unknown>;
-        const changes = Object.entries(props).filter(
-          ([key, value]) => !sameValue(current[key], value),
-        );
-        if (changes.length === 0) return false;
-        const candidate: Record<string, unknown> = { ...current };
-        for (const [key, value] of changes) {
-          if (value === undefined) delete candidate[key];
-          else candidate[key] = value;
-        }
-        const errors = validateFrame(candidate, Object.keys(template.textStyles));
-        if (errors.length > 0) {
-          throw new Error(
-            `O frame "${frameId}" ficaria inválido: ${errors.map((e) => e.message).join(' ')}`,
+          const current = frame as unknown as Record<string, unknown>;
+          const fields = Object.entries(props).filter(
+            ([key, value]) => !sameValue(current[key], value),
           );
+          if (fields.length === 0) continue;
+          const candidate: Record<string, unknown> = { ...current };
+          for (const [key, value] of fields) {
+            if (value === undefined) delete candidate[key];
+            else candidate[key] = value;
+          }
+          const errors = validateFrame(candidate, Object.keys(template.textStyles));
+          if (errors.length > 0) {
+            throw new Error(
+              `O frame "${frameId}" ficaria inválido: ${errors.map((e) => e.message).join(' ')}`,
+            );
+          }
+          planned.push([frameId, fields]);
         }
-        edit(options.label ?? `editar ${frameId}`, (draft) => {
+        if (planned.length === 0) return false;
+        const byId = new Map(planned);
+        edit(options.label ?? `editar ${planned.length} frames`, (draft) => {
           for (const page of draft.pages) {
-            const target = page.frames.find((candidate) => candidate.id === frameId);
-            if (target === undefined) continue;
-            // Só os campos que mudaram: os outros nem são tocados (nenhum patch à toa).
-            const fields = target as unknown as Record<string, unknown>;
-            for (const [key, value] of changes) {
-              if (value === undefined) delete fields[key];
-              else fields[key] = value;
+            for (const target of page.frames) {
+              const fields = byId.get(target.id);
+              if (fields === undefined) continue;
+              // Só os campos que mudaram: os outros nem são tocados (nenhum patch à toa).
+              const record = target as unknown as Record<string, unknown>;
+              for (const [key, value] of fields) {
+                if (value === undefined) delete record[key];
+                else record[key] = value;
+              }
             }
           }
         });

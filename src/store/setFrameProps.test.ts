@@ -76,3 +76,32 @@ describe('setFrameProps', () => {
     expect(frameOf(stores, FOTO)).toMatchObject({ fallback: './imagens/_placeholder.png' });
   });
 });
+
+describe('setFramesProps', () => {
+  it('Y5: vários frames numa entrada só; frame sem mudança não conta; desfazer volta todos', () => {
+    const stores = open();
+    const doc = () => stores.document.getState();
+    expect(
+      doc().setFramesProps({
+        [FOTO]: { zIndex: 9 },
+        [NOME]: { zIndex: 8 },
+        [FUNDO]: { lock: true },
+      }),
+    ).toBe(true);
+    expect(frameOf(stores, FOTO)).toMatchObject({ zIndex: 9 });
+    expect(frameOf(stores, NOME)).toMatchObject({ zIndex: 8 });
+    expect(stores.history.getState().past.map((entry) => entry.label)).toEqual(['editar 2 frames']);
+    doc().undo();
+    expect(frameOf(stores, FOTO)).toMatchObject({ zIndex: 2 });
+    expect(frameOf(stores, NOME)).toMatchObject({ zIndex: 3 });
+  });
+
+  it('Y6: um frame inválido no lote não deixa nenhum gravado', () => {
+    const stores = open();
+    expect(() =>
+      stores.document.getState().setFramesProps({ [FOTO]: { zIndex: 5 }, [NOME]: { zIndex: 1.5 } }),
+    ).toThrow('inteiro');
+    expect(frameOf(stores, FOTO)).toMatchObject({ zIndex: 2 });
+    expect(stores.history.getState().past).toHaveLength(0);
+  });
+});

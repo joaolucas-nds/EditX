@@ -23,6 +23,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
+- **LayersList — as camadas da página** *(DEC-028; entregue pelo chat em 2026-12-22, método C; conferência de tela pelo chat a fazer)* — coluna da esquerda com os frames da página mostrada, o da frente em cima, cada um com nome derivado do tipo e do conteúdo («Texto · Ofertas de Verão», «Imagem · {arquivo_imagem}») e o `id` embaixo. Clicar seleciona (Shift soma e tira) e a seleção do canvas marca o item; travado e escondido não se selecionam — o clique mostra «destrave/mostre para editar». Olho e cadeado no item (sempre à mostra quando ligados), uma entrada de desfazer cada, sem trocar a seleção dos outros; o frame que deixa de ser selecionável sai da seleção. Arrastar reordena com marcador de onde cai; soltar é UMA entrada e renumera os `zIndex` da página (0 no fundo). Regra em `ui/layersState.ts`, pura; `setFramesProps` no store (vários frames, uma entrada, tudo ou nada); `drawOrder` exportado de `SelectionGeometry`. Testado em Node (Z1–Z6, Y5–Y6)
 - **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
 - **PropertiesPanel, parte 1 — posição e tamanho** *(wo0027, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — coluna da direita: com um frame selecionável, o tipo e o id, e X, Y, largura e altura na unidade do documento; com vários, só «N frames selecionados»; sem seleção, um aviso. Campo de número com vírgula ou ponto (`ui/decimalText.ts`; recusa o que não é número), até 2 casas; Enter, Tab ou sair do campo grava UMA entrada de desfazer, Esc cancela; o campo guarda o frame de quando ganhou o foco e grava também ao ser desmontado (`ui/NumberField.tsx`). Largura e altura não ficam abaixo de 1 mm; no texto que cresce, o campo do eixo que cresce fica desligado. O que mostrar e como gravar em `ui/propertiesState.ts`, puro. Testado em Node (N1–N3, Q1–Q6)
 - **Toolbar** *(wo0025, DEC-025; conferido pelo chat no navegador embutido em 2026-11-30)* — barra fixa no topo: desfazer e refazer (ligados pelo histórico), a página mostrada (`<select>` com as páginas do documento, que solta o foco depois de trocar; o `?page=` segue como página inicial), alinhar (6 botões; um frame alinha à página, dois ou mais à seleção) e distribuir (2, com três ou mais). Ícones do `lucide-react` (1.77.0, exata), textos pt-BR com o atalho em `title`/`aria-label` (`ui/uiText.ts`); o que cada botão faz e quando liga em `ui/toolbarState.ts`, puro — UMA ação por botão. O `App` é uma grade com as colunas dos painéis já previstas. Testado em Node (W1–W6)
@@ -45,7 +46,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso no código — o próximo item do backlog é o LayersList (análise com perguntas ao dono).*
+*Nada em progresso no código — falta a conferência de tela do LayersList pelo chat (com o `npm run dev` do dono rodando).*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -86,7 +87,7 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
 - [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
-- [ ] LayersList — as camadas da página mostrada: nome derivado, arrastar para reordenar, cadeado e olho no item, travado só marca na lista (DEC-028; análise `meta/analises/261202-ANALISE-layers-list.md`) ← **próximo**
+- [x] LayersList — as camadas da página mostrada (DEC-028; entregue em 2026-12-22). Falta a conferência de tela pelo chat ← **próximo**
 - [ ] Abrir projeto = pasta — `ProjectFiles` por `showDirectoryPicker` no Chrome/Edge (handle no IndexedDB, grava o `.editx`) e por `<input webkitdirectory>` no Firefox/Safari (só leitura); junto da UI mínima — DEC-019
 - [ ] `CsvParser.ts` + `ColumnMapper.ts` básico
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
@@ -113,10 +114,11 @@ bloco com `git -C` e manteve a linha «este arquivo é a FONTE» nas Instruçõe
 conferência, `ec93422`); o dono recolou as Instruções no painel e o chat as recebeu no turno seguinte. Detalhe em
 `logs/2026-12-02.md`. Antes, em 2026-12-01: o PropertiesPanel completo e conferido (wo0027 a
 wo0030) — `logs/2026-12-01.md`.
-**Onde parou:** merge do KCM v1.172.0 fechado — publicado, Instruções do painel recoladas, seis carimbos em v1.172.0.
+**Onde parou:** em 2026-12-22, o merge do KCM v1.173.0 (DEC-029) e a entrega do LayersList (DEC-028) — 257 testes, lint 0,
+build verde na cópia Linux; falta a conferência de tela. Antes: merge do KCM v1.172.0 fechado — publicado, Instruções do painel recoladas, seis carimbos em v1.172.0.
 Depois, a análise do LayersList, decidida pelo dono (DEC-028: a página mostrada, nome derivado, arrastar, travado só
 marca na lista).
 
 ---
 
-*Próximo passo: a entrega do LayersList (DEC-028), escrita e testada pelo chat; depois, a conferência de tela.*
+*Próximo passo: a conferência de tela do LayersList pelo chat; depois, o próximo item do backlog (abrir projeto = pasta, DEC-019).*

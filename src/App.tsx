@@ -8,6 +8,7 @@ import { CanvasView } from './ui/CanvasView';
 import { createEditorActions } from './ui/EditorActions';
 import type { FrameBoxes } from './ui/EditorActions';
 import { useEditorShortcuts } from './ui/EditorShortcuts';
+import { LayersList } from './ui/LayersList';
 import { PropertiesPanel } from './ui/PropertiesPanel';
 import { Toolbar } from './ui/Toolbar';
 import { UI_TEXT } from './ui/uiText';
@@ -51,8 +52,8 @@ const changeFrames = (changes: Record<string, Transform>): void =>
 /**
  * O editor: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a página
  * ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de
- * desfazer; à direita, o PropertiesPanel (posição e tamanho do frame selecionado — DEC-026). A
- * coluna do LayersList já está no layout, vazia.
+ * desfazer; à esquerda, o LayersList (as camadas da página — DEC-028); à direita, o PropertiesPanel (as
+ * propriedades do frame selecionado — DEC-026).
  */
 export default function App() {
   const template = useStore(stores.document, (state) => state.template);
@@ -64,6 +65,9 @@ export default function App() {
       <div className={styles.toolbar}>
         <Toolbar stores={stores} actions={actions} />
       </div>
+      <aside className={styles.layers} aria-label={UI_TEXT.layers.panel}>
+        <LayersList stores={stores} />
+      </aside>
       <div className={styles.canvas}>
         <CanvasView
           template={template}

@@ -69,6 +69,23 @@ export function visibleControls(axes: ResizeAxes): Record<ControlKey, boolean> {
 }
 
 /**
+ * Os frames na ordem em que são desenhados, do fundo para a frente: `zIndex`; empate: forma, imagem, texto (a ordem
+ * do `CanvasEngine.relayer`); depois a ordem na página. Inclui escondidos e travados — quem filtra é quem chama
+ * (a seleção, DEC-023; o LayersList, DEC-028).
+ */
+export function drawOrder(frames: readonly Frame[]): Frame[] {
+  return frames
+    .map((frame, index) => ({ frame, index }))
+    .sort(
+      (a, b) =>
+        a.frame.zIndex - b.frame.zIndex ||
+        TYPE_ORDER[a.frame.type] - TYPE_ORDER[b.frame.type] ||
+        a.index - b.index,
+    )
+    .map(({ frame }) => frame);
+}
+
+/**
  * Frames da página `pageId` que ganham alça: visíveis e não travados, na ordem do desenho
  * (`zIndex`; empate: forma, imagem, texto; depois a ordem da página). O último fica por cima
  * no clique.
@@ -80,16 +97,9 @@ export function selectableFrames(template: EditxTemplate, pageId: string): Selec
   if (page === undefined) {
     throw new Error(`A página "${pageId}" não existe no template.`);
   }
-  return page.frames
-    .map((frame, index) => ({ frame, index }))
-    .filter(({ frame }) => frame.visible && !frame.lock)
-    .sort(
-      (a, b) =>
-        a.frame.zIndex - b.frame.zIndex ||
-        TYPE_ORDER[a.frame.type] - TYPE_ORDER[b.frame.type] ||
-        a.index - b.index,
-    )
-    .map(({ frame }) => ({
+  return drawOrder(page.frames)
+    .filter((frame) => frame.visible && !frame.lock)
+    .map((frame) => ({
       frameId: frame.id,
       rect: frameRect(frame, template.document),
       axes: resizeAxes(frame),

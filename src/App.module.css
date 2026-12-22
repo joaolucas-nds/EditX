@@ -1,6 +1,6 @@
 /*
- * App.module.css — o layout do editor (DEC-025, DEC-026): a Toolbar em cima, o canvas no meio e o
- * PropertiesPanel à direita. A coluna da esquerda é a do LayersList: vazia, ocupa zero até a WO dele.
+ * App.module.css — o layout do editor (DEC-025, DEC-026, DEC-028): a Toolbar em cima, o LayersList à esquerda, o
+ * canvas no meio e o PropertiesPanel à direita.
  */
 
 .app {
@@ -15,6 +15,15 @@
 
 .toolbar {
   grid-area: toolbar;
+}
+
+.layers {
+  grid-area: layers;
+  width: var(--ui-panel-width);
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--ui-border);
+  background: var(--ui-surface);
 }
 
 .properties {
