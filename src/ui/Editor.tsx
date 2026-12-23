@@ -4,20 +4,23 @@
  * O editor de um projeto aberto: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a
  * página ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de desfazer; à
  * esquerda, o LayersList (as camadas da página — DEC-028); à direita, o PropertiesPanel (as propriedades do frame
- * selecionado — DEC-026). Salvar (botão e Ctrl+S) e o aviso ao fechar a aba com mudança são da DEC-030. Os stores nascem UMA vez por montagem: abrir outro projeto remonta o Editor (`key`).
+ * selecionado — DEC-026). Salvar (botão e Ctrl+S) e o aviso ao fechar a aba com mudança são da DEC-030; os dados do CSV,
+ * embaixo das camadas, da DEC-031. Os stores nascem UMA vez por montagem: abrir outro projeto remonta o Editor (`key`).
  */
 
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import styles from '../App.module.css';
 import { downloadText } from '../project/browserFolders';
-import type { ProjectFiles } from '../project/ProjectFiles';
+import type { ProjectData } from '../project/ProjectFiles';
+import { createCsvStore } from '../store/csvStore';
 import { createEditorStores } from '../store/documentStore';
 import { createSaveStore, isDirty } from '../store/saveStore';
 import type { SaveTarget } from '../store/saveStore';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { Transform } from '../types/frame.types';
 import { CanvasView } from './CanvasView';
+import { DataPanel } from './DataPanel';
 import { createEditorActions } from './EditorActions';
 import type { FrameBoxes } from './EditorActions';
 import { commitFocusedField, useEditorShortcuts } from './EditorShortcuts';
@@ -30,8 +33,8 @@ import { UI_TEXT } from './uiText';
 interface EditorProps {
   /** O template aberto (o editor guarda uma cópia). */
   template: EditxTemplate;
-  /** A pasta do projeto, de onde o canvas lê as imagens (DEC-019). Estável enquanto o projeto está aberto. */
-  files: ProjectFiles;
+  /** A pasta do projeto, de onde vêm as imagens (DEC-019) e o CSV (DEC-031). Estável enquanto o projeto está aberto. */
+  files: ProjectData;
   /** Onde salvar (DEC-030). */
   target: SaveTarget;
   /** A página que abre; tem de existir no template. */
@@ -39,9 +42,15 @@ interface EditorProps {
 }
 
 /** Tudo o que o editor cria uma vez: stores, ações e os callbacks do canvas (as mesmas funções sempre). */
-function createEditor(template: EditxTemplate, pageId: string, target: SaveTarget) {
+function createEditor(
+  template: EditxTemplate,
+  pageId: string,
+  target: SaveTarget,
+  files: ProjectData,
+) {
   const stores = createEditorStores(template, { pageId });
   const save = createSaveStore(stores.document, target, { download: downloadText });
+  const csv = createCsvStore(stores.document, files);
   /** Quem fornece as caixas desenhadas: o `CanvasView` preenche enquanto o canvas existe. */
   const boxes: { current: FrameBoxes | null } = { current: null };
   /** Selecionar tudo, alinhar, distribuir e empurrar (DEC-024). */
@@ -50,6 +59,7 @@ function createEditor(template: EditxTemplate, pageId: string, target: SaveTarge
     stores,
     actions,
     save,
+    csv,
     /** Salva com o que está digitado num campo ainda aberto. */
     saveNow: (): void => {
       commitFocusedField();
@@ -66,12 +76,17 @@ function createEditor(template: EditxTemplate, pageId: string, target: SaveTarge
 
 /** O editor do projeto aberto (ver o cabeçalho do arquivo). */
 export function Editor({ template: initial, files, target, pageId: initialPage }: EditorProps) {
-  const [editor] = useState(() => createEditor(initial, initialPage, target));
-  const { stores, actions, save, saveNow } = editor;
+  const [editor] = useState(() => createEditor(initial, initialPage, target, files));
+  const { stores, actions, save, csv, saveNow } = editor;
   const template = useStore(stores.document, (state) => state.template);
   const pageId = useStore(stores.document, (state) => state.pageId);
   const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
   useEditorShortcuts(stores, actions, saveNow);
+
+  // O projeto que já tem CSV reabre com os dados (DEC-031). A leitura em curso ignora a 2ª montagem do StrictMode.
+  useEffect(() => {
+    void csv.getState().refresh();
+  }, [csv]);
 
   // Fechar ou recarregar a aba com mudança não salva: o navegador pergunta antes.
   useEffect(() => {
@@ -90,21 +105,26 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const target = window as unknown as {
-      __editx?: typeof stores & { actions: typeof actions; save: typeof save };
+      __editx?: typeof stores & { actions: typeof actions; save: typeof save; csv: typeof csv };
     };
-    target.__editx = { ...stores, actions, save };
+    target.__editx = { ...stores, actions, save, csv };
     return () => {
       delete target.__editx;
     };
-  }, [stores, actions, save]);
+  }, [stores, actions, save, csv]);
 
   return (
     <div className={styles.app}>
       <div className={styles.toolbar}>
         <Toolbar stores={stores} actions={actions} save={save} onSave={saveNow} />
       </div>
-      <aside className={styles.layers} aria-label={UI_TEXT.layers.panel}>
-        <LayersList stores={stores} />
+      <aside className={styles.layers}>
+        <section className={styles.layersList} aria-label={UI_TEXT.layers.panel}>
+          <LayersList stores={stores} />
+        </section>
+        <div className={styles.data}>
+          <DataPanel stores={stores} csv={csv} />
+        </div>
       </aside>
       <div className={styles.canvas}>
         <CanvasView

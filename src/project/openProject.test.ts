@@ -194,6 +194,18 @@ describe('openFromFolder', () => {
   });
 });
 
+describe('listCsv', () => {
+  it('O10: lista só os .csv da raiz, em ordem, nas duas pastas', async () => {
+    const tree = { 'z.csv': '', 'A.CSV': '', 'cat.editx': '', velhos: { 'x.csv': '' } };
+    expect(await new DirectoryProjectFolder(fakeDir('P', tree)).listCsv()).toEqual([
+      'A.CSV',
+      'z.csv',
+    ]);
+    const files = relFiles({ 'P/z.csv': '', 'P/A.CSV': '', 'P/cat.editx': '', 'P/v/x.csv': '' });
+    expect(await new FileListProjectFolder(files).listCsv()).toEqual(['A.CSV', 'z.csv']);
+  });
+});
+
 describe('initialPageId', () => {
   it('O7: a página pedida, se existe; senão, a primeira', () => {
     const first = catalogoSimplesExample.pages[0].id;

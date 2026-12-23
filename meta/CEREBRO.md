@@ -128,6 +128,12 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   pasta…». Fica para o Chrome do dono só o seletor do Windows, o pedido de permissão e a pergunta ao fechar a aba (o
   painel não mostra essa pergunta; confira por um `beforeunload` sintético e `defaultPrevented`). Para o download,
   intercepte `HTMLAnchorElement.prototype.click`. No fim, apague a pasta (`removeEntry`) e o banco `editx`.
+- **Conferir a tela sem o `npm run dev` do dono** (medido em 2026-12-23): na VM, `npm i puppeteer-core @sparticuz/chromium`
+  numa pasta fora do repositório (`$HOME/pw`) traz um Chromium inteiro pelo npm; um script sobe o Vite da cópia
+  (`createServer` com `root` na cópia, porta 5199, `hmr: false`) e dirige a página — cliques, teclado, pasta do
+  armazenamento privado, `dialog` (a pergunta de «sair da página» aparece ali e trava o `goto` se ninguém a responde).
+  Navegador e servidor nascem e morrem no MESMO comando. Limite: a captura não sai da VM sem passar pela pasta do dono —
+  meça o layout pelo DOM e declare que não viu a imagem.
 
 ## Princípios de trabalho
 

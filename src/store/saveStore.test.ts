@@ -17,6 +17,7 @@ function fakeFolder(text = 'original') {
     name: 'P',
     writable: true,
     listEditx: async () => [FILE],
+    listCsv: async () => [],
     read: async () =>
       disk.text === null
         ? null

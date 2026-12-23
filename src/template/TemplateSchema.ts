@@ -118,7 +118,7 @@ export type ColumnFormat =
 export interface ColumnDef {
   /** Nome exato da coluna no cabeçalho do CSV — usado para o lookup real dos dados. */
   csvName: string;
-  /** Nome amigável mostrado na UI de mapeamento (`CsvMapper.tsx`). */
+  /** Nome amigável mostrado na lista de colunas do painel do frame (`PropertySections.tsx`). */
   label: string;
   type: ColumnType;
   format: ColumnFormat;
@@ -153,6 +153,10 @@ export interface CsvMapping {
    * arquivos referenciados por colunas do tipo `image` — ver DEC-002.
    */
   imageBasePath: string;
+  /**
+   * O CSV do projeto, na raiz da pasta do `.editx` (DEC-031): reabrir o projeto o lê de novo. Ausente = nenhum importado.
+   */
+  sourceFile?: string;
   columns: ColumnDef[];
   /**
    * Padrão de nomenclatura dos arquivos gerados em lote, com variáveis do

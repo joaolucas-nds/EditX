@@ -15,7 +15,33 @@ import type {
   ShapeKind,
   StrokeStyle,
 } from '../types/frame.types';
+import type { ImportProblem } from '../store/csvStore';
 import type { GeometryKey } from './propertiesState';
+
+/** O motivo de o CSV não ter sido lido, para o usuário (DEC-031). */
+function importProblem(problem: ImportProblem): string {
+  switch (problem.kind) {
+    case 'none':
+      return 'Nenhum .csv na pasta do projeto. Ponha o arquivo ao lado do .editx.';
+    case 'folder':
+      return 'Não foi possível ler a pasta do projeto. Abra-a de novo.';
+    case 'not-found':
+      return `${problem.fileName} não está na pasta do projeto.`;
+    case 'unreadable':
+      return `Não foi possível ler ${problem.fileName}. Feche-o no Excel e tente de novo; no Firefox e no Safari, abra a pasta de novo.`;
+    case 'empty':
+      return `${problem.fileName} está vazio.`;
+    case 'unnamed-column':
+      return `${problem.fileName}: a ${problem.column}ª coluna tem valores, mas está sem nome na primeira linha.`;
+    case 'duplicate-column':
+      return `${problem.fileName}: há mais de uma coluna chamada «${problem.name}».`;
+    case 'quotes':
+      return `${problem.fileName}: aspas sem par perto da linha ${problem.row}.`;
+  }
+}
+
+/** Quantos números de linha aparecem no aviso antes de «e mais». */
+const LISTED_ROWS = 5;
 
 export const UI_TEXT = {
   toolbar: 'Barra de ferramentas',
@@ -50,6 +76,33 @@ export const UI_TEXT = {
     overwrite: 'Gravar por cima',
     cancel: 'Cancelar',
     close: 'Fechar',
+  },
+  /** Os dados do CSV (DEC-031). */
+  data: {
+    panel: 'Dados',
+    none: 'Importe um .csv da pasta do projeto.',
+    notLoaded: 'Dados não lidos.',
+    summary: (rows: number, columns: number) =>
+      `${rows} ${rows === 1 ? 'linha' : 'linhas'} · ${columns} ${columns === 1 ? 'coluna' : 'colunas'}`,
+    reading: 'Lendo…',
+    browse: 'Importar CSV…',
+    refresh: 'Atualizar dados',
+    change: 'Trocar arquivo…',
+    choose: 'Qual arquivo importar?',
+    cancel: 'Cancelar',
+    problem: importProblem,
+    kept: 'Os dados anteriores continuam.',
+    /** Linhas com valor além da última coluna. */
+    overflowing: (rows: readonly number[]) => {
+      const listed = rows.slice(0, LISTED_ROWS).join(', ');
+      const rest = rows.length > LISTED_ROWS ? ` e mais ${rows.length - LISTED_ROWS}` : '';
+      return `Valores a mais ${rows.length === 1 ? 'na linha' : 'nas linhas'} ${listed}${rest}: um valor pode ter o separador dentro dele, sem aspas.`;
+    },
+    missing: (count: number) =>
+      count === 1
+        ? 'Esta coluna do template não está no CSV. Qual a substitui?'
+        : 'Estas colunas do template não estão no CSV. Quais as substituem?',
+    pick: 'Escolha a coluna…',
   },
   /** A tela de entrada: abrir uma pasta de projeto (DEC-030). */
   start: {

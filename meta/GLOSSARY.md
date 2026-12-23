@@ -33,6 +33,8 @@ entra **Método C** (DEC-027). A nota anterior (wo0020, a Alça de seleção) sa
   gerar só onde `ativo = "sim"`).
 - **`csvMapping`** — bloco do `.editx` que define como as colunas do CSV se conectam aos
   frames: delimitador, encoding, colunas tipadas, formatadores, filtro e nomenclatura.
+- **`sourceFile`** — o nome do CSV do projeto, dentro do `csvMapping`; o arquivo mora na mesma
+  pasta do `.editx` e é relido ao abrir. Ver DEC-031.
 - **Empacotar (modo)** — opção de exportação do `.editx` que embute todas as imagens em
   base64 no próprio arquivo, tornando-o autossuficiente (sem precisar da pasta de
   imagens) às custas de tamanho. Ver DEC-002.

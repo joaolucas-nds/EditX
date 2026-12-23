@@ -9,12 +9,13 @@
  * `useStore` do `zustand`.
  */
 
-import { applyPatches, enablePatches, produceWithPatches } from 'immer';
+import { applyPatches, current, enablePatches, produceWithPatches } from 'immer';
 import type { Draft } from 'immer';
 import { createStore } from 'zustand/vanilla';
 import type { StoreApi } from 'zustand/vanilla';
 import { validateFrame } from '../template/FrameValidator';
 import type { EditxTemplate } from '../template/TemplateSchema';
+import { validateTemplate } from '../template/TemplateValidator';
 import type { Frame, Transform } from '../types/frame.types';
 import { createHistoryStore } from './historyStore';
 import type { HistoryState } from './historyStore';
@@ -82,6 +83,14 @@ export interface DocumentState {
     changes: Readonly<Record<string, FrameProps>>,
     options?: { label?: string },
   ): boolean;
+  /**
+   * Mudança que passa por várias partes do template (importar um CSV, religar uma coluna — DEC-031), numa entrada de
+   * desfazer só. O resultado passa pelo validador do `.editx` antes de gravar; nada mudando, nada entra no histórico.
+   * @param recipe - altera o template recebido no lugar (rascunho do Immer).
+   * @returns se o documento mudou.
+   * @throws Error se o template ficaria inválido — e aí nada muda.
+   */
+  updateTemplate(label: string, recipe: (draft: EditxTemplate) => void): boolean;
   /** Desfaz a última mudança do template. @returns `false` se não havia o que desfazer. */
   undo(): boolean;
   /** Refaz a última mudança desfeita. @returns `false` se não havia o que refazer. */
@@ -265,6 +274,20 @@ export function createEditorStores(
           }
         });
         return true;
+      },
+      updateTemplate: (label, recipe) => {
+        const before = get().template;
+        edit(label, (draft) => {
+          recipe(draft);
+          // `current`: o validador lê o resultado, não o rascunho. Lançar aqui descarta a receita inteira.
+          const result = validateTemplate(current(draft));
+          if (!result.ok) {
+            throw new Error(
+              `O template ficaria inválido: ${result.errors.map((e) => e.message).join(' ')}`,
+            );
+          }
+        });
+        return get().template !== before;
       },
       undo: () => {
         const entry = history.getState().takeUndo();

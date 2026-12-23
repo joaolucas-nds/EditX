@@ -210,6 +210,7 @@ const rootSpec: Spec = {
     encoding: string,
     hasHeader: boolean,
     imageBasePath: relativePath,
+    sourceFile: optional(relativePath),
     columns: array(
       object({
         csvName: string,

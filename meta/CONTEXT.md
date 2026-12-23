@@ -3,10 +3,10 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-22, salvar, DEC-030):** a árvore ganha `store/saveStore.ts` (+ teste) e
-`ui/SaveNotice.tsx` (+ CSS); as linhas do `ProjectFolder`, do `browserFolders`, do `openProject.test`, do `EditorShortcuts`
-e do `Toolbar` falam de salvar; «Arquitetura» ganha a linha de salvar; entram a armadilha de salvar e o prefixo dos testes.
-A nota anterior (LayersList) saiu — está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-23, CSV parte 1, DEC-031):** a pasta `csv/` da árvore passa a dizer o que existe (e o
+que é da F3); entram `store/csvStore.ts` e `ui/DataPanel.tsx`; o `CsvMapper.tsx` previsto sai (o `DataPanel` faz o papel
+dele); «Arquitetura» ganha a linha do CSV; entram as armadilhas do CSV e do número de linha. A nota anterior (salvar)
+saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -28,7 +28,8 @@ boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) 
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é
-o CSV (`CsvParser.ts` + `ColumnMapper.ts`); abrir e salvar projeto = pasta está pronto (DEC-019, DEC-030).
+mostrar uma linha do CSV no canvas (DEC-031, parte 2); abrir e salvar projeto = pasta (DEC-030) e importar o CSV com as
+colunas ligadas (DEC-031, parte 1) estão prontos.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -130,17 +131,20 @@ EditX/
 │   ├── project/
 │   │   ├── ProjectPath.ts         # caminho relativo à pasta do projeto: normaliza, recusa o que sai dela (puro, DEC-019)
 │   │   ├── ProjectPath.test.ts    # Testes Vitest dos caminhos
-│   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» + UrlProjectFiles (fetch; desenvolvimento) (DEC-019)
+│   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» (`ProjectFiles`), com a lista de CSV (`ProjectData`), + UrlProjectFiles (fetch; desenvolvimento) (DEC-019, DEC-031)
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
 │   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz; `WritableFolder` grava (DEC-030)
 │   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
-│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O9)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O10)
 │   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB, a permissão e o download (sem teste)
 │   │
 │   ├── csv/
-│   │   ├── CsvParser.ts           # Lê CSV, detecta colunas e tipos
-│   │   ├── ColumnMapper.ts        # Lógica de mapeamento coluna → frame
-│   │   └── ImageResolver.ts       # Resolve nome de arquivo da coluna → objeto de imagem
+│   │   ├── CsvParser.ts           # bytes → tabela: codificação, separador pelo cabeçalho, recusas e avisos (puro, DEC-031)
+│   │   ├── CsvParser.test.ts      # Testes Vitest (AB1–AB9)
+│   │   ├── papaparse.d.ts         # tipos mínimos do PapaParse
+│   │   ├── ColumnMapper.ts        # liga as colunas do CSV às do template pelo nome; as que faltam; ligar à mão (puro, DEC-031)
+│   │   ├── ColumnMapper.test.ts   # Testes Vitest (AC1–AC8)
+│   │   └── ImageResolver.ts       # (F3) Resolve nome de arquivo da coluna → objeto de imagem
 │   │
 │   ├── export/
 │   │   ├── BatchGenerator.ts      # Loop CSV → N arquivos (roda em Web Worker)
@@ -156,7 +160,8 @@ EditX/
 │   │   ├── saveStore.ts           # salvar: o que já foi salvo, «não salvo» por conteúdo, conflito com o disco, gravar ou baixar (DEC-030)
 │   │   ├── saveStore.test.ts      # Testes Vitest de salvar (AA1–AA9)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
-│   │   └── csvStore.ts            # Dados importados, mapeamentos, preview
+│   │   ├── csvStore.ts            # os dados do CSV do projeto: importar, atualizar, problemas; fora do .editx e do desfazer (DEC-031)
+│   │   └── csvStore.test.ts       # Testes Vitest (AD1–AD7)
 │   │
 │   ├── ui/
 │   │   ├── CanvasView.tsx         # Hospeda o CanvasEngine num <div>: cria o <canvas>, ResizeObserver, dispose; liga a seleção aos stores
@@ -196,7 +201,8 @@ EditX/
 │   │   ├── SaveNotice.module.css  # Estilo do aviso
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
 │   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
-│   │   ├── CsvMapper.tsx          # UI visual de mapeamento CSV → frames
+│   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, colunas que faltam — só desenha (DEC-031)
+│   │   ├── DataPanel.module.css   # Estilo da seção
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
 │   │
 │   ├── types/
@@ -204,14 +210,14 @@ EditX/
 │   │   └── frame.types.ts         # Tipos de frames, overflow, estilos, transformações (extraído de TemplateSchema.ts por tamanho)
 │   │
 │   ├── App.tsx                    # A tela de entrada ou o Editor do projeto aberto; `?exemplo` abre o exemplo, `?page=` a página (DEC-021, DEC-030)
-│   ├── App.module.css             # Layout em grade: barra em cima, LayersList à esquerda, canvas no meio, painel à direita
+│   ├── App.module.css             # Layout em grade: barra em cima, LayersList e dados do CSV à esquerda, canvas no meio, painel à direita
 │   ├── index.css                  # Reset mínimo e as variáveis `--ui-*` (cores e tamanhos da interface)
 │   └── main.tsx                   # Ponto de entrada React (StrictMode)
 │
 ├── src-tauri/                     # App desktop Tauri (Fase 2 — não inicializar ainda)
 ├── public/
 │   ├── fonts/montserrat/          # Montserrat 400/600/700/800 (.ttf estáticos) + OFL.txt — versionados (DEC-017)
-│   ├── exemplo/                   # pasta de PROJETO do exemplo, servida pelo Vite: imagens/_placeholder.png (DEC-019)
+│   ├── exemplo/                   # pasta de PROJETO do exemplo, servida pelo Vite: imagens/_placeholder.png e produtos.csv (DEC-019, DEC-031)
 │   └── assets/                    # vazia (o placeholder.png previsto aqui não existe — o do exemplo está em exemplo/imagens/)
 │
 ├── logs/                          # Log do dia (logs/AAAA-MM-DD.md), versionado
@@ -348,6 +354,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
+- CSV: mora na pasta do projeto; o `.editx` guarda o nome (`csvMapping.sourceFile`) e a ligação das colunas, nunca os dados; as colunas se ligam pelo nome só quando há um candidato — ver DEC-031.
 - Salvar: um store por editor aberto (`store/saveStore.ts`); «não salvo» compara o conteúdo com o último salvo; na pasta grava, sem pasta que grave baixa; arquivo mudado fora do editor pede decisão — ver DEC-030.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
@@ -407,6 +414,12 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **O que está digitado num campo só entra no documento no `blur`** — por isso salvar e fechar a aba chamam antes o
   `commitFocusedField` (`ui/EditorShortcuts.ts`). Ação nova que leia o documento inteiro (exportar, gerar lote) faz o
   mesmo, senão sai sem a última digitação. E «não salvo» não sai do histórico: use `isDirty` (DEC-030).
+- **CSV se lê pelo `decodeCsv` + `parseCsv`** (`csv/CsvParser.ts`), nunca por `blob.text()` nem pelo PapaParse direto: o
+  Excel em português salva em Windows-1252 com `;`, e a detecção do PapaParse erra o separador. `csvMapping.delimiter` e
+  `encoding` não mandam na leitura (o delimitador só desempata). Os dados se leem por `currentCsv(template, estado)`, não
+  por `loaded`: depois de um desfazer, `loaded` pode ser de outro arquivo (DEC-031).
+- **Mudança que passa por várias partes do template usa `updateTemplate`** (`documentStore`), que valida o resultado
+  inteiro; a receita altera o rascunho no lugar e campo por campo — reatribuir uma lista igual vira entrada de desfazer.
 - **Caminho de imagem passa SEMPRE por `normalizeProjectPath`** (`src/project/ProjectPath.ts`): `./` some, `\` vira
   `/`, e `..` que sai da pasta do projeto vira `null` — um handle de pasta não sobe para a pasta-mãe, e o validador
   recusa o caso (DEC-019). `src` e `fallback` são relativos ao `.editx`; o valor da coluna de imagem do CSV, a
@@ -574,4 +587,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-22 — salvar (DEC-030). Anterior: 2026-12-01 — PropertiesPanel, parte 2 (wo0029, DEC-026). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-23 — CSV, parte 1 (DEC-031). Anterior: 2026-12-22 — salvar (DEC-030). Criação original: 2026-05-24.*

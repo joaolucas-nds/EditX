@@ -1240,6 +1240,21 @@ O formato já descreve as colunas (`csvMapping`) e os frames de dados (`csvColum
 **⚠️ Armadilha conhecida:** `skipRowsWhere` se chama «pule as linhas onde», mas o JSDoc, o GLOSSARY e o IDEAS dizem «gere só
 onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `BatchGenerator`.
 
+### Parte 1 (2026-12-23) — escolhas técnicas do chat
+- **Campo novo:** `csvMapping.sourceFile`, opcional, relativo ao `.editx`. A versão do formato segue `0.1.0`.
+- **Quem falta** é a coluna que ALGUM frame usa e o CSV não tem; coluna do template sem frame não incomoda.
+- **Ligar uma coluna** troca tudo o que a citava: frames, definição (rótulo, tipo e formato do template), `outputNaming` e
+  `skipRowsWhere`. Se outro frame já usa a coluna de destino, vale a definição dela.
+- **Coluna nova:** imagem quando mais da metade dos valores preenchidos é arquivo de imagem; senão, texto.
+- **Coluna sem nome e sem valores** é sobra de planilha e sai sem aviso; só a que tem valores é recusada.
+- **Aspas sem par recusam o arquivo:** o PapaParse engoliria os produtos seguintes dentro de um valor. **Valor além da
+  última coluna** não recusa, avisa com o número de linha do Excel — preço `5,99` num CSV separado por vírgula cai aqui.
+- **Desfazer a importação** não apaga os dados lidos; eles deixam de valer porque o nome não é mais o do template
+  (`currentCsv`), e refazer os devolve sem reler.
+- **`updateTemplate`** no `documentStore`: a ação para mudança que passa por várias partes do template; valida o resultado
+  inteiro antes de gravar.
+- **O exemplo** ganha `public/exemplo/produtos.csv` e a coluna `ativo`, que o filtro dele já citava.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

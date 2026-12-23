@@ -173,10 +173,12 @@ export const catalogoSimplesExample: EditxTemplate = {
     encoding: 'UTF-8',
     hasHeader: true,
     imageBasePath: './imagens',
+    sourceFile: 'produtos.csv',
     columns: [
       { csvName: 'nome', label: 'Nome do produto', type: 'text', format: null },
       { csvName: 'preco', label: 'Preço', type: 'text', format: 'currency:BRL' },
       { csvName: 'arquivo_imagem', label: 'Foto do produto', type: 'image', format: null },
+      { csvName: 'ativo', label: 'Ativo', type: 'text', format: null },
     ],
     outputNaming: '{nome}-{preco}',
     skipEmptyRows: true,

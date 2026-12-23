@@ -9,7 +9,7 @@
  */
 
 import { normalizeProjectPath } from './ProjectPath';
-import type { ProjectFiles } from './ProjectFiles';
+import type { ProjectData } from './ProjectFiles';
 
 /** Um arquivo da pasta: os bytes e quando mudou no disco (o `File` do navegador). */
 export interface ProjectFile extends Blob {
@@ -18,7 +18,7 @@ export interface ProjectFile extends Blob {
 }
 
 /** A pasta de um projeto aberto. */
-export interface ProjectFolder extends ProjectFiles {
+export interface ProjectFolder extends ProjectData {
   read(path: string): Promise<ProjectFile | null>;
   /** O nome da pasta, para a tela. */
   readonly name: string;
@@ -52,6 +52,9 @@ export const isWritable = (folder: ProjectFolder): folder is WritableFolder => f
 
 /** É um `.editx`? (A extensão em qualquer caixa.) */
 export const isEditx = (name: string): boolean => /\.editx$/i.test(name);
+
+/** É um `.csv`? */
+const isCsv = (name: string): boolean => /\.csv$/i.test(name);
 
 /** O mínimo de um arquivo do `showDirectoryPicker` que o editor usa. */
 export interface FileEntryLike {
@@ -133,10 +136,19 @@ export class DirectoryProjectFolder implements WritableFolder {
     return (await entry.getFile()).lastModified;
   }
 
-  async listEditx(): Promise<string[]> {
+  listEditx(): Promise<string[]> {
+    return this.list(isEditx);
+  }
+
+  listCsv(): Promise<string[]> {
+    return this.list(isCsv);
+  }
+
+  /** Os arquivos da raiz que `accept` aceita, em ordem alfabética. */
+  private async list(accept: (name: string) => boolean): Promise<string[]> {
     const names: string[] = [];
     for await (const entry of this.handle.values()) {
-      if (entry.kind === 'file' && isEditx(entry.name)) names.push(entry.name);
+      if (entry.kind === 'file' && accept(entry.name)) names.push(entry.name);
     }
     return names.sort((a, b) => a.localeCompare(b));
   }
@@ -176,8 +188,17 @@ export class FileListProjectFolder implements ProjectFolder {
   }
 
   async listEditx(): Promise<string[]> {
+    return this.list(isEditx);
+  }
+
+  async listCsv(): Promise<string[]> {
+    return this.list(isCsv);
+  }
+
+  /** Os arquivos da raiz que `accept` aceita, em ordem alfabética. */
+  private list(accept: (name: string) => boolean): string[] {
     return [...this.files.keys()]
-      .filter((path) => !path.includes('/') && isEditx(path))
+      .filter((path) => !path.includes('/') && accept(path))
       .sort((a, b) => a.localeCompare(b));
   }
 }

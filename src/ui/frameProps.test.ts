@@ -34,6 +34,7 @@ describe('frameSection', () => {
         columns: [
           { csvName: 'nome', label: 'Nome do produto', mapped: true },
           { csvName: 'preco', label: 'Preço', mapped: true },
+          { csvName: 'ativo', label: 'Ativo', mapped: true },
         ],
       },
       mode: 'fixed-shrink',

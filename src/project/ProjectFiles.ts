@@ -20,6 +20,12 @@ export interface ProjectFiles {
   read(path: string): Promise<Blob | null>;
 }
 
+/** Os arquivos de um projeto com os dados dele: além de ler, sabe quais CSV existem (DEC-031). */
+export interface ProjectData extends ProjectFiles {
+  /** Os `.csv` da raiz do projeto, em ordem alfabética. */
+  listCsv(): Promise<string[]>;
+}
+
 /** O `fetch` mínimo que o `UrlProjectFiles` usa — injetável para teste. */
 export type FetchLike = (url: string) => Promise<Response>;
 
@@ -28,17 +34,28 @@ export type FetchLike = (url: string) => Promise<Response>;
  * exemplo de `public/exemplo/` no `npm run dev` — NÃO é como o usuário abre um projeto
  * (DEC-019: ele escolhe a pasta).
  */
-export class UrlProjectFiles implements ProjectFiles {
+export class UrlProjectFiles implements ProjectData {
   private readonly base: string;
   private readonly fetchFn: FetchLike;
+  private readonly csvFiles: readonly string[];
 
   /**
    * @param baseUrl - URL da pasta do projeto (ex.: `/exemplo/`); a barra final é acrescentada se faltar
    * @param fetchFn - padrão: o `fetch` global
+   * @param csvFiles - os `.csv` do projeto: por URL não há como listar uma pasta
    */
-  constructor(baseUrl: string, fetchFn: FetchLike = (url) => fetch(url)) {
+  constructor(
+    baseUrl: string,
+    fetchFn: FetchLike = (url) => fetch(url),
+    csvFiles: readonly string[] = [],
+  ) {
     this.base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
     this.fetchFn = fetchFn;
+    this.csvFiles = csvFiles;
+  }
+
+  async listCsv(): Promise<string[]> {
+    return [...this.csvFiles];
   }
 
   async read(path: string): Promise<Blob | null> {

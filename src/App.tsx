@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { initialPageId } from './project/openProject';
 import { isWritable } from './project/ProjectFolder';
 import { UrlProjectFiles } from './project/ProjectFiles';
-import type { ProjectFiles } from './project/ProjectFiles';
+import type { ProjectData } from './project/ProjectFiles';
 import type { SaveTarget } from './store/saveStore';
 import { catalogoSimplesExample } from './template/__examples__/catalogo-simples.example';
 import type { EditxTemplate } from './template/TemplateSchema';
@@ -14,7 +14,7 @@ import type { OpenedProject } from './ui/StartScreen';
 interface Project {
   key: number;
   template: EditxTemplate;
-  files: ProjectFiles;
+  files: ProjectData;
   target: SaveTarget;
   pageId: string;
 }
@@ -31,7 +31,7 @@ function exampleProject(): Project {
   return {
     key: nextKey++,
     template: catalogoSimplesExample,
-    files: new UrlProjectFiles('/exemplo/'),
+    files: new UrlProjectFiles('/exemplo/', undefined, ['produtos.csv']),
     target: { fileName: 'catalogo-simples.editx', folder: null, modifiedAt: null },
     pageId: initialPageId(catalogoSimplesExample, requestedPage ?? 'page-produto'),
   };
