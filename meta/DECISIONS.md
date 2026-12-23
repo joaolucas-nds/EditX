@@ -1201,6 +1201,47 @@ comportamento. Hoje o editor abre sempre o exemplo embutido e nada se salva. An�
 
 ---
 
+## DEC-031 — Importar o CSV: da pasta do projeto, colunas ligadas pelo nome, uma linha de verdade no canvas
+
+**Data:** 2026-12-22
+**Status:** aceita
+**Autor:** dono (as três escolhas) + chat (análise)
+
+### Contexto
+O formato já descreve as colunas (`csvMapping`) e os frames de dados (`csvColumn`), mas nada lê um CSV: o canvas mostra
+`{nome}`. Análise, com as medições: `meta/analises/261222-ANALISE-importar-csv.md`.
+
+### Decisão
+- **Arquivo (dono):** o CSV mora na pasta do projeto; o nome dele fica no `.editx` (campo novo e opcional), e reabrir o
+  projeto traz os dados. «Atualizar dados» relê o arquivo.
+- **Colunas (dono):** ligam-se sozinhas pelo nome, sem diferenciar maiúsculas, acentos e espaços das pontas, só quando há
+  UM candidato; o usuário resolve as que sobram. Coluna nova do CSV entra na lista. Uma entrada de desfazer.
+- **Tela (dono):** o canvas mostra uma linha de verdade, com «Linha 3 de 120», anterior e próxima; dá para voltar ao
+  `{nome}`.
+- **Como (chat):** separador contado no cabeçalho, fora de aspas (o do template só desempata), pulando `sep=`; UTF-8
+  estrito e, se falhar, Windows-1252; a primeira linha é sempre o cabeçalho, e nome vazio ou repetido é recusado com
+  aviso. Preço pt-BR: vírgula é decimal, ponto com exatamente três dígitos depois é milhar; o que não é número aparece
+  como está escrito e entra na contagem de avisos. Os dados ficam fora do `.editx` e do desfazer. Tipos mínimos do
+  PapaParse declarados no projeto. Duas entregas: ler e ligar (parte 1), mostrar a linha (parte 2).
+
+### Alternativas consideradas
+- **CSV de qualquer lugar, a cada vez** — não muda o formato, mas reabrir o projeto pediria o arquivo de novo.
+- **Tela de mapeamento a cada importação** — a atualização semanal de preços pagaria a tela toda vez.
+- **Só nome exato** — «Preço» no lugar de «preco» travaria quem não edita JSON.
+- **Só a contagem de linhas até a F3** — o texto que não cabe só apareceria no PNG pronto.
+- **Abrir o `.xlsx` direto** — biblioteca nova, abas, fórmulas e datas; no IDEAS.
+
+### Consequências
+- **Positivas:** o projeto inteiro reabre com um clique; preencher a página com uma linha serve ao lote.
+- **Negativas:** o usuário tem de pôr o CSV na pasta; um EditX anterior recusa o `.editx` com o campo novo (validador
+  estrito, DEC-013).
+- **Riscos:** CSV aberto no Excel pode estar bloqueado para leitura (não medido); `1.234` lido como milhar.
+
+**⚠️ Armadilha conhecida:** `skipRowsWhere` se chama «pule as linhas onde», mas o JSDoc, o GLOSSARY e o IDEAS dizem «gere só
+onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `BatchGenerator`.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

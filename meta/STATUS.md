@@ -23,7 +23,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **Abrir e salvar projeto = pasta** *(DEC-030; parte 1 em `e76f98a`, parte 2 escrita em 2026-12-22, as duas conferidas)* — a tela de entrada abre a pasta (Reabrir, Abrir pasta…, Ver o exemplo). Salvar: botão e Ctrl+S (também com um campo aberto: o digitado entra), o nome do arquivo e «Não salvo» à direita da Toolbar, aviso do navegador ao fechar a aba com mudança. No Chrome/Edge grava na pasta e carimba o `updatedAt`; se o arquivo mudou fora do editor, não grava e pergunta (gravar por cima ou cancelar). No Firefox/Safari e no exemplo, baixa o `.editx`. Regra em `store/saveStore.ts`; aviso em `ui/SaveNotice.tsx`. Testado em Node (O1–O9, AA1–AA9, K9, W7)
+- **Abrir e salvar projeto = pasta** *(DEC-030; parte 1 em `e76f98a`, parte 2 em `34472f4`, as duas conferidas em 2026-12-22)* — a tela de entrada abre a pasta (Reabrir, Abrir pasta…, Ver o exemplo). Salvar: botão e Ctrl+S (também com um campo aberto: o digitado entra), o nome do arquivo e «Não salvo» à direita da Toolbar, aviso do navegador ao fechar a aba com mudança. No Chrome/Edge grava na pasta e carimba o `updatedAt`; se o arquivo mudou fora do editor, não grava e pergunta (gravar por cima ou cancelar). No Firefox/Safari e no exemplo, baixa o `.editx`. Regra em `store/saveStore.ts`; aviso em `ui/SaveNotice.tsx`. Testado em Node (O1–O9, AA1–AA9, K9, W7)
 - **LayersList — as camadas da página** *(DEC-028; entregue pelo chat em 2026-12-22, método C; conferido pelo chat no navegador embutido em 2026-12-22)* — coluna da esquerda com os frames da página mostrada, o da frente em cima, cada um com nome derivado do tipo e do conteúdo («Texto · Ofertas de Verão», «Imagem · {arquivo_imagem}») e o `id` embaixo. Clicar seleciona (Shift soma e tira) e a seleção do canvas marca o item; travado e escondido não se selecionam — o clique mostra «destrave/mostre para editar». Olho e cadeado no item (sempre à mostra quando ligados), uma entrada de desfazer cada, sem trocar a seleção dos outros; o frame que deixa de ser selecionável sai da seleção. Arrastar reordena com marcador de onde cai; soltar é UMA entrada e renumera os `zIndex` da página (0 no fundo). Regra em `ui/layersState.ts`, pura; `setFramesProps` no store (vários frames, uma entrada, tudo ou nada); `drawOrder` exportado de `SelectionGeometry`. Testado em Node (Z1–Z6, Y5–Y6)
 - **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
 - **PropertiesPanel, parte 1 — posição e tamanho** *(wo0027, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — coluna da direita: com um frame selecionável, o tipo e o id, e X, Y, largura e altura na unidade do documento; com vários, só «N frames selecionados»; sem seleção, um aviso. Campo de número com vírgula ou ponto (`ui/decimalText.ts`; recusa o que não é número), até 2 casas; Enter, Tab ou sair do campo grava UMA entrada de desfazer, Esc cancela; o campo guarda o frame de quando ganhou o foco e grava também ao ser desmontado (`ui/NumberField.tsx`). Largura e altura não ficam abaixo de 1 mm; no texto que cresce, o campo do eixo que cresce fica desligado. O que mostrar e como gravar em `ui/propertiesState.ts`, puro. Testado em Node (N1–N3, Q1–Q6)
@@ -47,7 +47,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — abrir projeto = pasta está completo (partes 1 e 2, DEC-030); o próximo item é o CSV.*
+*Nada em progresso — abrir projeto = pasta está completo (partes 1 e 2, DEC-030); o próximo item é o CSV, já decidido (DEC-031).*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -94,7 +94,9 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Erro do `.editx` inválido mostrava o caminho duas vezes — corrigido junto da parte 2
 - [x] Abrir projeto = pasta, parte 2 — salvar (DEC-030): conferida no navegador embutido em 2026-12-22, com uma pasta de verdade do armazenamento privado do navegador
 - [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
-- [ ] `CsvParser.ts` + `ColumnMapper.ts` básico ← **próximo**
+- [ ] Importar o CSV, parte 1 — ler e ligar: `CsvParser.ts` (separador, codificação, cabeçalho), `ColumnMapper.ts` (ligar pelo nome, resolver as que sobram, colunas novas), o nome do CSV no `.editx`, «Atualizar dados», um CSV no exemplo (DEC-031; análise `meta/analises/261222-ANALISE-importar-csv.md`) ← **próximo**
+- [ ] Importar o CSV, parte 2 — o canvas mostra uma linha de verdade: formatadores, foto pela coluna, «Linha 3 de 120», anterior e próxima (DEC-031)
+- [ ] Decidir o sentido de `skipRowsWhere` (pular ou manter as linhas que casam) antes do `BatchGenerator.ts` (DEC-031, armadilha)
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
 - [ ] Exportação PNG básica por frame
 
@@ -116,8 +118,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 **2026-12-22** — três frentes no dia: o merge do KCM v1.173.0 (DEC-029), o LayersList (DEC-028) e abrir e salvar
 projeto = pasta (DEC-030). Por último, a parte 2 (salvar): 277 testes, lint 0, build verde na cópia Linux; conferida no
-navegador embutido. Detalhe em `logs/2026-12-22.md`; o dia anterior de trabalho está em `logs/2026-12-02.md`.
+navegador embutido e publicada (`34472f4`). Depois, a análise de importar o CSV, decidida pelo dono (DEC-031). Detalhe em `logs/2026-12-22.md`; o dia anterior de trabalho está em `logs/2026-12-02.md`.
 
 ---
 
-*Próximo passo: `CsvParser.ts` + `ColumnMapper.ts` — análise curta antes (importar o CSV e ligar às colunas do template).*
+*Próximo passo: importar o CSV, parte 1 (ler e ligar as colunas, DEC-031) — execução, sem análise nova.*

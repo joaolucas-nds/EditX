@@ -174,6 +174,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Salvar sozinho** (um instante depois de cada mudança, como Canva e Figma) — fora da DEC-030: o `.editx` no disco é o
   que o lote lê e o que vai para a gráfica, e passaria por todos os estados intermediários. **Volta quando** alguém
   perder trabalho por esquecer de salvar, mesmo com a marca «não salvo» e o aviso ao fechar a aba.
+- **Abrir a planilha `.xlsx` direto,** sem salvar como CSV — fora da DEC-031: pede biblioteca nova e tratar abas, fórmulas e
+  datas. **Volta quando** o passo de «salvar como CSV» for o que mais atrapalha quem usa.
 
 ---
 
