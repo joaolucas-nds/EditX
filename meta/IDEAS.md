@@ -180,7 +180,16 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   chat, fora da DEC-031, que decidiu só anterior e próxima. **Volta quando** alguém tiver de achar um produto no meio de
   uma lista longa.
 - **Avisar quais fotos do CSV faltam na pasta** — sugestão do chat: hoje a foto que falta cai no `fallback` sem aviso no
-  painel. **Volta com** o `ImageResolver.ts` (F3), ou antes, se o lote sair com fotos trocadas pelo substituto.
+  painel. **Volta com** o `ImageResolver.ts` (F3), ou antes, se o lote sair com fotos trocadas pelo substituto. (O lote já
+  lista as fotos que faltam: DEC-032.)
+- **O documento inteiro por linha** (frente e verso, com as páginas fixas repetidas) — fora da DEC-032: num catálogo daria uma
+  capa por produto. **Volta quando** alguém fizer peça de frente e verso, como cartão de produto.
+- **Escolher JPG ou uma resolução menor ao gerar** — sugestão do chat, fora da DEC-032: 500 páginas A4 a 300 dpi dão cerca de
+  2 GB em PNG. **Volta quando** o tamanho ou o tempo do lote incomodar.
+- **Exportar um frame solto** — era o item «PNG por frame» do ROADMAP; virou exportar a página (DEC-032). **Volta quando**
+  alguém precisar de um pedaço da página como imagem.
+- **Tirar o `html2canvas` das dependências** — sugestão do chat: está instalado e nada o usa; o lote desenha com o pintor
+  próprio (DEC-032). **Volta com** a próxima mudança que já peça `npm install` ao dono.
 
 ---
 

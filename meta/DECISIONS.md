@@ -1238,7 +1238,8 @@ O formato já descreve as colunas (`csvMapping`) e os frames de dados (`csvColum
 - **Riscos:** CSV aberto no Excel pode estar bloqueado para leitura (não medido); `1.234` lido como milhar.
 
 **⚠️ Armadilha conhecida:** `skipRowsWhere` se chama «pule as linhas onde», mas o JSDoc, o GLOSSARY e o IDEAS dizem «gere só
-onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `BatchGenerator`.
+onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `BatchGenerator`. **Resolvido na DEC-032:** gera só
+as linhas que casam.
 
 ### Parte 1 (2026-12-23) — escolhas técnicas do chat
 - **Campo novo:** `csvMapping.sourceFile`, opcional, relativo ao `.editx`. A versão do formato segue `0.1.0`.
@@ -1267,6 +1268,48 @@ onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `Bat
 - **Dois números de linha:** «Linha 3 de 120» conta os produtos; ao lado vai o número do Excel, que conta o cabeçalho e as
   linhas vazias — é o que os avisos citam.
 - **Nome de arquivo com outra caixa** (`coca.jpg` × `Coca.JPG`) vale na leitura das duas pastas; o nome exato vem primeiro.
+
+---
+
+## DEC-032 — O lote: um PNG por produto, na pasta do projeto, só as linhas do filtro, gera e avisa
+
+**Data:** 2026-12-25
+**Status:** aceita
+**Autor:** dono (as quatro escolhas) + chat (análise)
+
+### Contexto
+O editor mostra uma linha do CSV (DEC-031) e não gera arquivo nenhum. A DEC-007 já decidiu que o lote roda em Web Worker, e
+o formato já tem `outputNaming`; faltava o comportamento. Análise, com as medições:
+`meta/analises/261225-ANALISE-lote-png.md` — A4 a 300 dpi: 0,28 s e 4,2 MB por arquivo; 500 linhas, cerca de 2 GB.
+
+### Decisão
+- **Cada linha (dono):** um PNG por página de dados (`isDataPage`; sem página marcada, a que tem frame de dados); as páginas
+  fixas saem uma vez só.
+- **Destino (dono):** no Chrome/Edge, `gerados/<data e hora>/` dentro da pasta do projeto, uma por geração; no
+  Firefox/Safari, ZIP, em partes se for grande.
+- **Filtro (dono):** `skipRowsWhere` gera SÓ as linhas que casam, como a documentação dizia; o nome do campo fica (trocá-lo
+  recusaria os `.editx` que existem), e a tela diz «gerar só onde».
+- **Linha com problema (dono):** é gerada, com a foto substituta ou o preço como está escrito, e listada no fim com o número
+  do Excel; a lista vai também para `avisos.txt`, junto dos PNG.
+- **Como (chat):** resolução pelo `dpi` em mm e cm, 1:1 em documento em px; sem sangria (é da impressão, F4); a resolução
+  gravada no PNG. Nome pelo `outputNaming` com os valores formatados, sem os caracteres que o Windows recusa; repetido ganha
+  número, vazio vira o número da linha. Frame que não se desenha fica de fora do PNG e entra na lista: o retângulo vermelho
+  nunca sai. Progresso, cancelar, e uma cópia do template e dos dados do começo. Pintor próprio no Worker, sobre os mesmos
+  desenhos do canvas — o Fabric precisa da página.
+- **Duas entregas:** (1) o pintor e «Exportar esta página»; (2) o lote.
+
+### Alternativas consideradas
+- **O documento inteiro por linha** — repetiria a capa a cada produto; serve a frente e verso (IDEAS).
+- **ZIP como regra** — 2 GB não cabem com folga na memória do navegador.
+- **Filtro pulando as linhas que casam** — os `.editx` vindos do exemplo gerariam só os inativos.
+- **Não gerar a linha com problema** — «consulte» num preço e produto de propósito sem foto ficariam de fora.
+- **Trocar o nome do campo do filtro** — o validador estrito recusaria os arquivos que já existem.
+
+### Consequências
+- **Positivas:** fecha o fluxo da F1; o que já ficou pronto sobra na pasta se o lote parar.
+- **Negativas:** gerações antigas ficam na pasta até o usuário apagar; `skipRowsWhere` tem nome enganoso para quem lê o JSON.
+- **Riscos:** a tela (Fabric) e o PNG (pintor do lote) podem divergir — a entrega 1 compara os dois por pixel; peça com aviso
+  publicada sem ninguém ler a lista.
 
 ---
 

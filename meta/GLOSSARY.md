@@ -29,7 +29,8 @@ entra **Método C** (DEC-027). A nota anterior (wo0020, a Alça de seleção) sa
   todas obrigatórias na raiz, todas opcionais no derivado.
 - **`outputNaming`** — padrão de nomenclatura dos arquivos gerados em lote, com variáveis
   do CSV entre chaves. Ex.: `"{nome}-{preco}"` → `"coca-cola-5,99.pdf"`.
-- **`skipRowsWhere`** — filtro de linhas do CSV aplicado antes da geração em massa (ex.:
+- **`skipRowsWhere`** — filtro de linhas do CSV aplicado antes da geração em massa: gera SÓ as
+  linhas que casam, apesar do nome («skip» = pular) — ver DEC-032 (ex.:
   gerar só onde `ativo = "sim"`).
 - **`csvMapping`** — bloco do `.editx` que define como as colunas do CSV se conectam aos
   frames: delimitador, encoding, colunas tipadas, formatadores, filtro e nomenclatura.
