@@ -1148,7 +1148,7 @@ como no v1.172.0. Instruções do pacote iguais: não há recolagem.
 ## DEC-030 — Abrir projeto = pasta: tela de entrada, pasta sem `.editx` avisa, salvar pelo botão
 
 **Data:** 2026-12-22
-**Status:** aceita
+**Status:** aceita — emendada por DEC-033
 **Autor:** dono (as três escolhas) + chat (análise)
 
 ### Contexto
@@ -1161,7 +1161,7 @@ comportamento. Hoje o editor abre sempre o exemplo embutido e nada se salva. An�
 - **Entrada (dono):** uma tela com «Reabrir <último projeto>» (Chrome/Edge; o clique faz o pedido de permissão),
   «Abrir pasta…» e «Ver o exemplo». O exemplo deixa de ser o padrão.
 - **Pasta (dono):** com vários `.editx`, uma lista para escolher; com nenhum, um aviso, e não abre. Criar projeto novo:
-  IDEAS, quando houver ferramenta de criar frame.
+  IDEAS, quando houver ferramenta de criar frame. (Emendada pela DEC-033: a pasta vazia oferece criar.)
 - **Salvar (dono):** botão «Salvar» e Ctrl+S, marca «não salvo» na Toolbar, aviso do navegador ao fechar a aba com
   mudança. No Firefox/Safari, salvar = baixar o `.editx` (DEC-019). Salvar sozinho: IDEAS.
 - **Como (chat):** `.editx` inválido não abre e mostra os erros do validador; o handle fica no IndexedDB (Chrome/Edge);
@@ -1337,6 +1337,43 @@ o formato já tem `outputNaming`; faltava o comportamento. Análise, com as medi
 - **Problema num frame não para o lote; falha ao desenhar ou gravar para,** porque falharia igual nos seguintes. Na pasta, o
   que ficou pronto fica; no ZIP cancelado, nada é entregue.
 - **Avisos iguais se juntam** num item com as linhas; `avisos.txt` traz arquivo por arquivo, e só existe quando há aviso.
+
+---
+
+## DEC-033 — Criar frames: um clique no centro, colunas pela seção «Dados», imagem da pasta, e projeto do zero
+
+**Data:** 2026-12-25
+**Status:** aceita
+**Autor:** dono (as quatro escolhas) + chat (análise)
+
+### Contexto
+Os 16 itens da F1 estão prontos, mas o critério dela inclui «criar um template simples», e o editor só edita frame que já
+existe. Análise: `meta/analises/261225-ANALISE-criar-frames.md` — o que pesa: texto exige um estilo que exista, e a tela não
+cria estilos (F2).
+
+### Decisão
+- **Inserir (dono):** um clique põe o frame no centro da página, com tamanho pronto e selecionado.
+- **Dados (dono):** cada coluna do CSV, na seção «Dados», tem um botão de inserir; o frame nasce ligado a ela.
+- **Imagem fixa (dono):** escolhida numa lista das imagens que estão na pasta do projeto.
+- **Projeto do zero (dono):** entra nesta frente, por último: a pasta sem `.editx` oferece criar um, com o formato escolhido,
+  uma página em branco e quatro estilos (título, subtítulo, texto, preço). Emenda a DEC-030, em que ela só avisava.
+- **Como (chat):** «Texto», «Imagem» e «Forma» (retângulo, elipse, linha) na Toolbar; o novo fica na frente, deslocado se já
+  houver um no lugar. Apagar com Delete ou Backspace e por botão, vários de uma vez, uma entrada de desfazer; duplicar com
+  Ctrl+D. Texto novo usa o primeiro estilo e cresce para baixo; coluna de moeda diminui a letra. Numa página fixa, inserir
+  coluna fica desligado, com o motivo. Fora: criar e apagar páginas, criar estilos, girar, copiar e colar entre páginas.
+- **Três entregas:** (1) texto e forma, apagar e duplicar; (2) colunas do CSV e imagem fixa; (3) projeto do zero.
+
+### Alternativas consideradas
+- **Desenhar o frame arrastando** — pede um modo de ferramenta e disputa o arraste no vazio com a seleção (DEC-024); no IDEAS.
+- **Inserir um texto comum e trocar para coluna no painel** — dois passos por campo.
+- **Copiar a imagem de qualquer lugar para a pasta** — só no Chrome/Edge; no IDEAS.
+- **Começar por uma cópia do exemplo** — nasceria com a capa e os textos do exemplo para apagar.
+- **Deixar o projeto do zero para depois** — o critério da F1 seguiria aberto.
+
+### Consequências
+- **Positivas:** fecha o critério da F1; quem não escreve JSON passa a fazer um template inteiro.
+- **Negativas:** posicionar e dimensionar é um passo a mais por frame; o projeto novo tem uma página só.
+- **Riscos:** quatro estilos podem não bastar até a F2; lista de imagens numa pasta grande (não medido).
 
 ---
 

@@ -168,9 +168,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   tipo ficarem difíceis de distinguir na lista, ou quando o usuário pedir para nomear um frame.
 - **Destacar o frame no canvas ao passar o mouse na lista** (como o Canva) — fora da DEC-028: pede um desenho novo no
   canvas. **Volta quando** achar um frame pequeno ou coberto pela lista ficar difícil.
-- **Criar projeto novo** (um `.editx` vazio, ou a partir de um modelo, numa pasta sem `.editx`) — fora da DEC-030: hoje não
-  há ferramenta de criar frame, e um documento vazio não teria o que editar. **Volta quando** existir criar frame (texto,
-  imagem, forma) no editor.
+- **Criar projeto novo a partir de um modelo** (cartaz de oferta, catálogo com capa) — a pasta sem `.editx` vai oferecer um
+  projeto em branco (DEC-033, parte 3); os modelos prontos seguem aqui. **Volta com** a «Biblioteca de templates».
 - **Salvar sozinho** (um instante depois de cada mudança, como Canva e Figma) — fora da DEC-030: o `.editx` no disco é o
   que o lote lê e o que vai para a gráfica, e passaria por todos os estados intermediários. **Volta quando** alguém
   perder trabalho por esquecer de salvar, mesmo com a marca «não salvo» e o aviso ao fechar a aba.
@@ -182,6 +181,14 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Avisar quais fotos do CSV faltam na pasta** — sugestão do chat: hoje a foto que falta cai no `fallback` sem aviso no
   painel. **Volta com** o `ImageResolver.ts` (F3), ou antes, se o lote sair com fotos trocadas pelo substituto. (O lote já
   lista as fotos que faltam: DEC-032.)
+- **Desenhar o frame arrastando no canvas** (como o InDesign) — fora da DEC-033: pede um modo de ferramenta e disputa o
+  arraste no vazio com a seleção. **Volta quando** posicionar e dimensionar depois do clique cansar.
+- **Trazer uma imagem de qualquer lugar do computador,** copiada para a pasta do projeto — fora da DEC-033: só no Chrome e no
+  Edge. **Volta quando** pôr o logo na pasta à mão for o que atrapalha.
+- **Criar, duplicar e apagar páginas** — fora da DEC-033: o projeto do zero tem uma página. **Volta quando** alguém quiser
+  fazer do zero um catálogo com capa.
+- **Copiar e colar frames, também entre páginas** — sugestão do chat, fora da DEC-033, que tem só o duplicar. **Volta com**
+  as páginas novas.
 - **Editar o filtro do lote na tela** (coluna, operador, valor, ou nenhum) — sugestão do chat: hoje o filtro só muda no
   JSON, e o painel só o mostra. **Volta com** a F3, ou antes, se alguém importar um CSV em que ele atrapalha.
 - **O documento inteiro por linha** (frente e verso, com as páginas fixas repetidas) — fora da DEC-032: num catálogo daria uma

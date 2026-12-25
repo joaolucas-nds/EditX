@@ -13,7 +13,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## Versão Atual
 
-**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 16 de 16 itens prontos — conte no ROADMAP; o critério de conclusão ainda não: falta criar frame no editor)
+**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP em andamento, 16 de 17 itens prontos — conte no ROADMAP; o que falta é criar frames, DEC-033)
 
 ---
 
@@ -23,7 +23,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **Lote, parte 2 — gerar um PNG por produto** *(DEC-032; escrita e conferida em 2026-12-25)* — botão «Gerar N PNG» no fim da seção «Dados»: um arquivo por linha do CSV e página de dados, a página fixa uma vez, em `gerados/<data e hora>/` dentro do projeto (ZIP baixado no Firefox/Safari e no exemplo, em partes de 300 MB). O filtro do template (`skipRowsWhere`) gera só as linhas que casam, e o painel diz quantas. Progresso, cancelar (na pasta, o que ficou pronto fica), e a pergunta do navegador se a aba for fechada no meio. No fim, a lista do que não saiu como o template pede, com a linha do Excel, na tela e em `avisos.txt`. Desenha num Web Worker (`export/render.worker.ts`); a organização é pura (`export/BatchGenerator.ts`). Medido na nuvem: 120 páginas A4 a 300 dpi em 33 s, a tela parando no máximo 37 ms. Testado em Node (AL1–AL4, AM1–AM8, AN1–AN6, AO1–AO2, O12–O13)
+- **Lote, parte 2 — gerar um PNG por produto** *(DEC-032; publicada em `b5cd09d`, conferida em 2026-12-25)* — botão «Gerar N PNG» no fim da seção «Dados»: um arquivo por linha do CSV e página de dados, a página fixa uma vez, em `gerados/<data e hora>/` dentro do projeto (ZIP baixado no Firefox/Safari e no exemplo, em partes de 300 MB). O filtro do template (`skipRowsWhere`) gera só as linhas que casam, e o painel diz quantas. Progresso, cancelar (na pasta, o que ficou pronto fica), e a pergunta do navegador se a aba for fechada no meio. No fim, a lista do que não saiu como o template pede, com a linha do Excel, na tela e em `avisos.txt`. Desenha num Web Worker (`export/render.worker.ts`); a organização é pura (`export/BatchGenerator.ts`). Medido na nuvem: 120 páginas A4 a 300 dpi em 33 s, a tela parando no máximo 37 ms. Testado em Node (AL1–AL4, AM1–AM8, AN1–AN6, AO1–AO2, O12–O13)
 - **Lote, parte 1 — «Exportar esta página»** *(DEC-032; publicada em `658b9bc`, conferida em 2026-12-25)* — botão na Toolbar que baixa o PNG do que está na tela, com a linha do CSV mostrada: na resolução do documento (documento em px sai 1:1), sem sangria, com a resolução gravada no arquivo. O nome sai do `outputNaming` com os valores formatados, sem o que o Windows recusa; página fixa usa o nome dela. Guia de sangria, área reservada e retângulo de erro não saem; frame que ficou de fora e foto substituída são avisados. O pintor (`export/PagePainter.ts`) não usa o Fabric e roda num Web Worker, para o lote; comparado por pixel com o canvas em todos os tipos de frame. Testado em Node (AG1–AG5, AH1–AH3, AI1–AI6, AJ1–AJ5, AK1–AK2, W8)
 - **Importar o CSV, parte 2 — a página mostra uma linha de verdade** *(DEC-031; publicada em `64801ee`, conferida em 2026-12-23)* — com o CSV lido, o canvas mostra nome, preço formatado e foto da linha escolhida: «Linha 3 de 120» (e o número dela no Excel), anterior e próxima; a caixa «Mostrar os dados na página» volta ao `{nome}`. Mover e editar valem para o template, e nenhum valor do CSV vai para o `.editx`. Formatos: moeda, data, maiúsculas e minúsculas; o que não se lê sai como está escrito, e o painel diz em que linhas. Célula de imagem vazia ou foto que não existe cai no `fallback`; o nome do arquivo não diferencia maiúsculas. O mesmo `renderRow` (`template/TemplateRenderer.ts`) serve ao lote. Testado em Node (AE1–AE7, AF1–AF4, AD8–AD9, O11)
 - **Importar o CSV, parte 1 — ler e ligar as colunas** *(DEC-031; publicada em `048fd9e`, conferida em 2026-12-23)* — a seção «Dados», embaixo das camadas: importar o `.csv` da pasta do projeto (com vários, escolhe), «Atualizar dados», «Trocar arquivo…» e a contagem de linhas e colunas. As colunas ligam-se pelo nome (maiúsculas, acentos e espaços das pontas não contam) quando há um candidato só; as que faltam aparecem com uma lista para escolher; as novas entram na lista do painel. Importar e ligar são entradas de desfazer. O nome do arquivo fica no `.editx` (`csvMapping.sourceFile`) e reabrir o projeto relê os dados. Recusa coluna sem nome, nome repetido e aspas sem par; avisa valor a mais na linha. Testado em Node (AB1–AB9, AC1–AC8, AD1–AD7, O10)
@@ -51,7 +51,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — os 16 itens da F1 estão prontos. Para fechar a fase falta o critério dela: «criar um template simples» pede criar frame (texto, imagem, forma) no editor, e isso não existe.*
+*Nada em progresso — o último item da F1, criar frames, está decidido (DEC-033), em três entregas.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -104,7 +104,9 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Decidir o sentido de `skipRowsWhere` — gera só as linhas que casam (DEC-032)
 - [x] Lote, parte 1 — o pintor e «Exportar esta página» (DEC-032; 2026-12-25)
 - [x] Lote, parte 2 — gerar um PNG por produto (DEC-032; 2026-12-25)
-- [ ] Criar frame no editor (texto, imagem, forma), e apagar — sem isso o usuário só edita template que já existe, e o critério da F1 não fecha; destrava também «Criar projeto novo» (IDEAS). Pede análise ← **próximo**
+- [ ] Criar frames, parte 1 — «Texto» e «Forma» na Toolbar, no centro da página e selecionados; apagar (Delete, Backspace, botão) e duplicar (Ctrl+D) (DEC-033; análise `meta/analises/261225-ANALISE-criar-frames.md`) ← **próximo**
+- [ ] Criar frames, parte 2 — inserir pelas colunas do CSV na seção «Dados»; imagem fixa escolhida da lista de imagens da pasta (DEC-033)
+- [ ] Criar frames, parte 3 — projeto do zero numa pasta sem `.editx`: o formato, uma página em branco e quatro estilos (DEC-033); fecha o critério da F1
 - [ ] Conferir no Chrome do dono um lote de verdade: a pasta `gerados` no Windows e o tempo na máquina dele
 
 ---
@@ -123,10 +125,9 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-25** — o lote completo: a análise (DEC-032, `df34e0c`), «Exportar esta página» (`658b9bc`) e a geração de um PNG
-por produto: 360 testes, lint 0, build verde; conferido num Chrome da nuvem, em desenvolvimento e na versão de produção.
-Detalhe em `logs/2026-12-25.md`. Antes, em 2026-12-23: o CSV completo — `logs/2026-12-23.md`.
+**2026-12-25** — o lote completo (DEC-032; `658b9bc`, `b5cd09d`; 360 testes) e a análise de criar frames, decidida pelo
+dono (DEC-033). Detalhe em `logs/2026-12-25.md`. Antes, em 2026-12-23: o CSV completo — `logs/2026-12-23.md`.
 
 ---
 
-*Próximo passo: análise de criar frame no editor — é o que falta para o critério de conclusão da F1.*
+*Próximo passo: criar frames, parte 1 (texto, forma, apagar e duplicar, DEC-033) — execução, sem análise nova.*
