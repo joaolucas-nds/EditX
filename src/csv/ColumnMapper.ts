@@ -15,7 +15,7 @@ export function columnKey(name: string): string {
 }
 
 /** As colunas que os frames usam, sem repetir, na ordem do documento. */
-function usedColumns(template: EditxTemplate): string[] {
+export function usedColumns(template: EditxTemplate): string[] {
   const names = template.pages.flatMap((page) =>
     page.frames.flatMap((frame) =>
       frame.type !== 'shape' && frame.role === 'data' ? [frame.csvColumn] : [],

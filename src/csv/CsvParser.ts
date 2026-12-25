@@ -14,8 +14,10 @@ export interface CsvTable {
   headers: string[];
   /** As linhas de dados, sem as vazias; cada uma com exatamente `headers.length` valores, como estão no arquivo. */
   rows: string[][];
+  /** O número que o Excel mostra para cada linha de `rows` (o cabeçalho é a 1). */
+  lines: number[];
   /**
-   * Linhas com valor além da última coluna, pelo número que o Excel mostra (o cabeçalho é a 1): costuma ser o separador
+   * Linhas com valor além da última coluna, pelo número do Excel: costuma ser o separador
    * dentro de um valor sem aspas, e aí os valores da linha estão fora do lugar.
    */
   overflowing: number[];
@@ -108,11 +110,13 @@ export function parseCsv(text: string, preferredDelimiter: string): CsvResult {
   }
 
   const rows: string[][] = [];
+  const numbers: number[] = [];
   const overflowing: number[] = [];
   lines.forEach((line, index) => {
     if (line.every(isBlank)) return;
     if (line.slice(names.length).some((value) => !isBlank(value))) overflowing.push(index + 2);
+    numbers.push(index + 2);
     rows.push(kept.map((column) => line[column] ?? ''));
   });
-  return { ok: true, table: { headers, rows, overflowing } };
+  return { ok: true, table: { headers, rows, lines: numbers, overflowing } };
 }

@@ -41,7 +41,14 @@ function importProblem(problem: ImportProblem): string {
 }
 
 /** Quantos números de linha aparecem no aviso antes de «e mais». */
-const LISTED_ROWS = 5;
+const LISTED_LINES = 5;
+
+/** «linhas 5, 8 e mais 3 no Excel». */
+function excelLines(lines: readonly number[]): string {
+  const listed = lines.slice(0, LISTED_LINES).join(', ');
+  const rest = lines.length > LISTED_LINES ? ` e mais ${lines.length - LISTED_LINES}` : '';
+  return `${lines.length === 1 ? 'linha' : 'linhas'} ${listed}${rest} no Excel`;
+}
 
 export const UI_TEXT = {
   toolbar: 'Barra de ferramentas',
@@ -93,11 +100,17 @@ export const UI_TEXT = {
     problem: importProblem,
     kept: 'Os dados anteriores continuam.',
     /** Linhas com valor além da última coluna. */
-    overflowing: (rows: readonly number[]) => {
-      const listed = rows.slice(0, LISTED_ROWS).join(', ');
-      const rest = rows.length > LISTED_ROWS ? ` e mais ${rows.length - LISTED_ROWS}` : '';
-      return `Valores a mais ${rows.length === 1 ? 'na linha' : 'nas linhas'} ${listed}${rest}: um valor pode ter o separador dentro dele, sem aspas.`;
-    },
+    overflowing: (lines: readonly number[]) =>
+      `Valores a mais (${excelLines(lines)}): um valor pode ter o separador dentro dele, sem aspas.`,
+    /** Valores que não se leem no formato da coluna (DEC-031). */
+    unreadable: (label: string, lines: readonly number[]) =>
+      `${label}: ${lines.length === 1 ? 'um valor sai' : `${lines.length} valores saem`} como ${lines.length === 1 ? 'está escrito' : 'estão escritos'}, sem formato (${excelLines(lines)}).`,
+    preview: 'Mostrar os dados na página',
+    row: (row: number, count: number) => `Linha ${row} de ${count}`,
+    /** O número da linha no Excel, que conta o cabeçalho e as linhas vazias. */
+    excelRow: (line: number) => `linha ${line} no Excel`,
+    previous: 'Linha anterior',
+    next: 'Próxima linha',
     missing: (count: number) =>
       count === 1
         ? 'Esta coluna do template não está no CSV. Qual a substitui?'

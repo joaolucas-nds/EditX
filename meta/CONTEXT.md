@@ -3,10 +3,10 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-23, CSV parte 1, DEC-031):** a pasta `csv/` da árvore passa a dizer o que existe (e o
-que é da F3); entram `store/csvStore.ts` e `ui/DataPanel.tsx`; o `CsvMapper.tsx` previsto sai (o `DataPanel` faz o papel
-dele); «Arquitetura» ganha a linha do CSV; entram as armadilhas do CSV e do número de linha. A nota anterior (salvar)
-saiu — está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-23, CSV completo, DEC-031):** a pasta `csv/` da árvore diz o que existe (e o que é da
+F3); entram `csv/CellFormat.ts`, `store/csvStore.ts` e `ui/DataPanel.tsx`; o `TemplateRenderer.ts` deixa de ser previsto; o
+`CsvMapper.tsx` previsto sai (o `DataPanel` faz o papel dele); «Arquitetura» ganha as linhas do CSV; entram as armadilhas
+do CSV e da prévia. A nota anterior (salvar) saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -28,8 +28,8 @@ boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) 
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é
-mostrar uma linha do CSV no canvas (DEC-031, parte 2); abrir e salvar projeto = pasta (DEC-030) e importar o CSV com as
-colunas ligadas (DEC-031, parte 1) estão prontos.
+gerar os PNG em lote; abrir e salvar projeto = pasta (DEC-030) e importar o CSV, com a página mostrando uma linha de
+verdade (DEC-031), estão prontos.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -116,7 +116,8 @@ EditX/
 │   │   ├── ValidationRules.ts     # motor do validador: primitivas, objeto estrito, união discriminada
 │   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma); validateFrame: um frame só, para o setFrameProps
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
-│   │   ├── TemplateRenderer.ts    # Popula template com dados de uma linha CSV
+│   │   ├── TemplateRenderer.ts    # renderRow: o template com os valores de uma linha do CSV, para o canvas e para o lote (puro, DEC-031)
+│   │   ├── TemplateRenderer.test.ts # Testes Vitest (AF1–AF4)
 │   │   ├── StyleRegistry.ts       # resolveStyle / dependentsOf / setStyle / removeStyle — funções puras sobre textStyles (DEC-015)
 │   │   └── StyleRegistry.test.ts  # Testes Vitest da herança de estilos
 │   │
@@ -135,12 +136,14 @@ EditX/
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
 │   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz; `WritableFolder` grava (DEC-030)
 │   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
-│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O10)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O11)
 │   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB, a permissão e o download (sem teste)
 │   │
 │   ├── csv/
 │   │   ├── CsvParser.ts           # bytes → tabela: codificação, separador pelo cabeçalho, recusas e avisos (puro, DEC-031)
 │   │   ├── CsvParser.test.ts      # Testes Vitest (AB1–AB9)
+│   │   ├── CellFormat.ts          # valor da célula → texto mostrado: preço e data em pt-BR, caixa; o que não se lê (puro, DEC-031)
+│   │   ├── CellFormat.test.ts     # Testes Vitest (AE1–AE7)
 │   │   ├── papaparse.d.ts         # tipos mínimos do PapaParse
 │   │   ├── ColumnMapper.ts        # liga as colunas do CSV às do template pelo nome; as que faltam; ligar à mão (puro, DEC-031)
 │   │   ├── ColumnMapper.test.ts   # Testes Vitest (AC1–AC8)
@@ -160,8 +163,8 @@ EditX/
 │   │   ├── saveStore.ts           # salvar: o que já foi salvo, «não salvo» por conteúdo, conflito com o disco, gravar ou baixar (DEC-030)
 │   │   ├── saveStore.test.ts      # Testes Vitest de salvar (AA1–AA9)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
-│   │   ├── csvStore.ts            # os dados do CSV do projeto: importar, atualizar, problemas; fora do .editx e do desfazer (DEC-031)
-│   │   └── csvStore.test.ts       # Testes Vitest (AD1–AD7)
+│   │   ├── csvStore.ts            # os dados do CSV do projeto: importar, atualizar, problemas, a linha mostrada; fora do .editx e do desfazer (DEC-031)
+│   │   └── csvStore.test.ts       # Testes Vitest (AD1–AD9)
 │   │
 │   ├── ui/
 │   │   ├── CanvasView.tsx         # Hospeda o CanvasEngine num <div>: cria o <canvas>, ResizeObserver, dispose; liga a seleção aos stores
@@ -201,7 +204,7 @@ EditX/
 │   │   ├── SaveNotice.module.css  # Estilo do aviso
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
 │   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
-│   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, colunas que faltam — só desenha (DEC-031)
+│   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, a linha mostrada, colunas que faltam — só desenha (DEC-031)
 │   │   ├── DataPanel.module.css   # Estilo da seção
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
 │   │
@@ -354,7 +357,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
-- CSV: mora na pasta do projeto; o `.editx` guarda o nome (`csvMapping.sourceFile`) e a ligação das colunas, nunca os dados; as colunas se ligam pelo nome só quando há um candidato — ver DEC-031.
+- CSV: mora na pasta do projeto; o `.editx` guarda o nome (`csvMapping.sourceFile`) e a ligação das colunas, nunca os dados; o canvas recebe o template preenchido por `renderRow`, e só ele; as colunas se ligam pelo nome só quando há um candidato — ver DEC-031.
 - Salvar: um store por editor aberto (`store/saveStore.ts`); «não salvo» compara o conteúdo com o último salvo; na pasta grava, sem pasta que grave baixa; arquivo mudado fora do editor pede decisão — ver DEC-030.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
@@ -418,6 +421,11 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   Excel em português salva em Windows-1252 com `;`, e a detecção do PapaParse erra o separador. `csvMapping.delimiter` e
   `encoding` não mandam na leitura (o delimitador só desempata). Os dados se leem por `currentCsv(template, estado)`, não
   por `loaded`: depois de um desfazer, `loaded` pode ser de outro arquivo (DEC-031).
+- **O template que o `CanvasView` recebe pode ser o PREENCHIDO** (`previewTemplate`, `ui/Editor.tsx`): frame de dados chega
+  lá como fixo, com o valor da linha. Dele só se usa id, `transform`, `lock` e `visible`; nunca o grave no documento — o
+  valor do CSV viraria texto fixo no `.editx`. Quem muda o documento lê do `documentStore`.
+- **Preço do CSV se lê com `parsePrice`** (`csv/CellFormat.ts`), que aceita milhar e `R$`; o `parseDecimal` dos campos do
+  painel recusa milhar de propósito. Não troque um pelo outro.
 - **Mudança que passa por várias partes do template usa `updateTemplate`** (`documentStore`), que valida o resultado
   inteiro; a receita altera o rascunho no lugar e campo por campo — reatribuir uma lista igual vira entrada de desfazer.
 - **Caminho de imagem passa SEMPRE por `normalizeProjectPath`** (`src/project/ProjectPath.ts`): `./` some, `\` vira
@@ -425,7 +433,8 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   recusa o caso (DEC-019). `src` e `fallback` são relativos ao `.editx`; o valor da coluna de imagem do CSV, a
   `imageBasePath`.
 - **Nome de arquivo pode vir com a caixa trocada** (`Coca.JPG` × `coca.jpg`): o Windows não distingue, o handle de
-  pasta e o mapa de arquivos distinguem. O `ImageResolver.ts` (F3) procura sem diferenciar caixa e avisa.
+  pasta e o mapa de arquivos distinguem. As duas `ProjectFolder` procuram sem diferenciar caixa quando o nome exato falta
+  — na do Chrome isso lista a pasta a cada nome que falta: no lote, liste uma vez só. O aviso é do `ImageResolver.ts` (F3).
 - **Não inicializar o Tauri (src-tauri/) antes da Fase 2.** A pasta existe na estrutura de referência mas não deve ser criada no boilerplate inicial — adiciona complexidade desnecessária.
 - **Não usar Konva.js** — foi avaliado e descartado em favor do Fabric.js (ver DECISIONS.md DEC-003).
 - **Fabric.js v6 quebrou a API de serialização do v5.** Se encontrar tutoriais usando `toJSON()` com estrutura de v5, não seguir cegamente — verificar a documentação da v6.
@@ -587,4 +596,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-23 — CSV, parte 1 (DEC-031). Anterior: 2026-12-22 — salvar (DEC-030). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-23 — CSV completo (DEC-031). Anterior: 2026-12-22 — salvar (DEC-030). Criação original: 2026-05-24.*

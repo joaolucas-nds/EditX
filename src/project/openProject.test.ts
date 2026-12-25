@@ -206,6 +206,28 @@ describe('listCsv', () => {
   });
 });
 
+describe('nome de arquivo com outra caixa', () => {
+  it('O11: vale nas duas pastas, também nas subpastas; o nome exato vem primeiro', async () => {
+    const tree = { Imagens: { 'Coca.JPG': 'C', 'coca.jpg': 'c', 'Pão.png': 'P' } };
+    const files = relFiles({
+      'P/Imagens/Coca.JPG': 'C',
+      'P/Imagens/coca.jpg': 'c',
+      'P/Imagens/Pão.png': 'P',
+    });
+    for (const folder of [
+      new DirectoryProjectFolder(fakeDir('P', tree)),
+      new FileListProjectFolder(files),
+    ]) {
+      const read = async (path: string) => (await folder.read(path))?.text();
+      expect(await read('Imagens/Coca.JPG')).toBe('C');
+      expect(await read('Imagens/coca.jpg')).toBe('c');
+      expect(await read('imagens/PÃO.PNG')).toBe('P');
+      expect(await read('imagens/nao.png')).toBeUndefined();
+      expect(await read('Imagens')).toBeUndefined();
+    }
+  });
+});
+
 describe('initialPageId', () => {
   it('O7: a página pedida, se existe; senão, a primeira', () => {
     const first = catalogoSimplesExample.pages[0].id;

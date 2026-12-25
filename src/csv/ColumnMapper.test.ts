@@ -11,6 +11,7 @@ const copy = (): EditxTemplate => structuredClone(catalogoSimplesExample);
 const csv = (headers: string[], ...rows: string[][]): CsvTable => ({
   headers,
   rows,
+  lines: rows.map((_, index) => index + 2),
   overflowing: [],
 });
 

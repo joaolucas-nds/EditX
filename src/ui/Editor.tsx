@@ -8,12 +8,12 @@
  * embaixo das camadas, da DEC-031. Os stores nascem UMA vez por montagem: abrir outro projeto remonta o Editor (`key`).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import styles from '../App.module.css';
 import { downloadText } from '../project/browserFolders';
 import type { ProjectData } from '../project/ProjectFiles';
-import { createCsvStore } from '../store/csvStore';
+import { createCsvStore, previewTemplate } from '../store/csvStore';
 import { createEditorStores } from '../store/documentStore';
 import { createSaveStore, isDirty } from '../store/saveStore';
 import type { SaveTarget } from '../store/saveStore';
@@ -81,6 +81,15 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
   const template = useStore(stores.document, (state) => state.template);
   const pageId = useStore(stores.document, (state) => state.pageId);
   const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
+  const loaded = useStore(csv, (state) => state.loaded);
+  const preview = useStore(csv, (state) => state.preview);
+  const row = useStore(csv, (state) => state.row);
+  // Só o canvas recebe a linha do CSV (DEC-031); os painéis e o que se salva são do template de verdade. Memorizado: um
+  // objeto novo a cada renderização redesenharia a página.
+  const shown = useMemo(
+    () => previewTemplate(template, { loaded, preview, row }),
+    [template, loaded, preview, row],
+  );
   useEditorShortcuts(stores, actions, saveNow);
 
   // O projeto que já tem CSV reabre com os dados (DEC-031). A leitura em curso ignora a 2ª montagem do StrictMode.
@@ -128,7 +137,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
       </aside>
       <div className={styles.canvas}>
         <CanvasView
-          template={template}
+          template={shown}
           pageId={pageId}
           files={files}
           selectedIds={selectedIds}

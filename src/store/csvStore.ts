@@ -13,6 +13,7 @@ import { decodeCsv, parseCsv } from '../csv/CsvParser';
 import type { CsvProblem, CsvTable } from '../csv/CsvParser';
 import type { ProjectData } from '../project/ProjectFiles';
 import type { EditxTemplate } from '../template/TemplateSchema';
+import { renderRow } from '../template/TemplateRenderer';
 import type { DocumentState } from './documentStore';
 
 /** Um CSV carregado. */
@@ -40,15 +41,26 @@ export interface CsvState {
   choices: string[] | null;
   /** O que deu errado na última tentativa; os dados anteriores continuam. */
   problem: ImportProblem | null;
+  /** O canvas mostra a linha `row` (`true`) ou os nomes das colunas (`false`). */
+  preview: boolean;
+  /** A linha mostrada: posição em `loaded.rows`. */
+  row: number;
   /** Procura os `.csv` da pasta: com um, já o lê; com vários, pede a escolha. */
   browse(): Promise<void>;
   /** Lê o arquivo e liga as colunas dele às do template. */
   load(fileName: string): Promise<void>;
   /** Lê de novo o CSV do template (depois de salvar no Excel, ou ao abrir o projeto); sem CSV, não faz nada. */
   refresh(): Promise<void>;
+  /** Mostra a linha `row`; fora da tabela, a mais próxima. */
+  showRow(row: number): void;
+  setPreview(preview: boolean): void;
   /** Fecha a escolha sem trocar de arquivo. */
   cancelChoice(): void;
 }
+
+/** A posição `row` dentro da tabela (0 se ela não tem linhas). */
+const clampRow = (row: number, table: CsvTable): number =>
+  Math.max(0, Math.min(row, table.rows.length - 1));
 
 /** Os dados do CSV que o template usa agora, ou `null` se ainda não foram lidos. */
 export function currentCsv(
@@ -57,6 +69,15 @@ export function currentCsv(
 ): LoadedCsv | null {
   const { sourceFile } = template.csvMapping;
   return sourceFile !== undefined && state.loaded?.fileName === sourceFile ? state.loaded : null;
+}
+
+/** O template que o canvas mostra: com a linha escolhida, ou ele mesmo (sem dados, ou com a prévia desligada). */
+export function previewTemplate(
+  template: EditxTemplate,
+  state: Pick<CsvState, 'loaded' | 'preview' | 'row'>,
+): EditxTemplate {
+  const data = currentCsv(template, state);
+  return data === null || !state.preview ? template : renderRow(template, data, state.row);
 }
 
 /** Cria o store dos dados do documento aberto, vazio. */
@@ -94,7 +115,12 @@ export function createCsvStore(
       document
         .getState()
         .updateTemplate(`importar ${fileName}`, (draft) => applyCsv(draft, fileName, result.table));
-      set({ loaded: { fileName, ...result.table } });
+      const { loaded, row } = get();
+      set({
+        loaded: { fileName, ...result.table },
+        // Atualizar fica na linha em que se estava; outro arquivo começa do começo.
+        row: loaded?.fileName === fileName ? clampRow(row, result.table) : 0,
+      });
     };
 
     return {
@@ -102,6 +128,8 @@ export function createCsvStore(
       busy: false,
       choices: null,
       problem: null,
+      preview: true,
+      row: 0,
       browse: async () => {
         let only: string | undefined;
         await run({ kind: 'folder' }, async () => {
@@ -117,6 +145,11 @@ export function createCsvStore(
         const { sourceFile } = document.getState().template.csvMapping;
         if (sourceFile !== undefined) await get().load(sourceFile);
       },
+      showRow: (row) => {
+        const { loaded } = get();
+        if (loaded !== null) set({ row: clampRow(row, loaded) });
+      },
+      setPreview: (preview) => set({ preview }),
       cancelChoice: () => set({ choices: null }),
     };
   });

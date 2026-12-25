@@ -40,7 +40,7 @@ export interface ImageDrawing<T> {
   radius: number;
 }
 
-/** Frame de dados sem nada a mostrar (sem CSV ainda e sem `fallback`): área reservada. */
+/** Frame de dados sem nada a mostrar (sem valor do CSV e sem `fallback`): área reservada. */
 export interface ImagePlaceholder {
   kind: 'placeholder';
   frameId: string;
@@ -91,7 +91,7 @@ async function loadImage<T>(
 /**
  * Desenhos de todos os frames de imagem visíveis da página `pageId`, por `zIndex`
  * crescente (empate mantém a ordem dos frames). Frame estático tenta o `src` e depois o
- * `fallback`; frame de dados ainda não tem valor de CSV e tenta só o `fallback`. Sem
+ * `fallback`; frame de dados está sem valor do CSV (com valor, chega aqui já fixo — DEC-031) e tenta só o `fallback`. Sem
  * caminho a tentar → `placeholder`; caminho(s) tentado(s) e nenhum legível → `error`.
  * Um frame que falha não derruba os outros.
  *

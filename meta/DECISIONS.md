@@ -1255,6 +1255,19 @@ onde». As duas entregas não aplicam o filtro; resolver o sentido ANTES do `Bat
   inteiro antes de gravar.
 - **O exemplo** ganha `public/exemplo/produtos.csv` e a coluna `ativo`, que o filtro dele já citava.
 
+### Parte 2 (2026-12-23) — escolhas técnicas do chat
+- **`renderRow` troca frame de dados por frame fixo** e devolve um template comum: quem desenha não sabe que há CSV, e o
+  lote gera a partir do mesmo resultado — o que se vê é o que sai. Só o canvas o recebe; os painéis, o desfazer e o salvar
+  seguem no template de verdade.
+- **O que a linha não resolve** continua frame de dados: coluna ausente mostra `{coluna}`; célula de imagem vazia usa o
+  `fallback`.
+- **Preço:** além da regra da decisão, `0.500` é meio (milhar não começa por zero); `1,234.56`, `5,99 kg` e `consulte` não
+  se leem e saem como estão escritos. Moeda sempre escrita em pt-BR.
+- **Data:** aceita `31/12/2026`, `31/12/26` e `2026-12-31`; a que não existe (31/02) sai como está.
+- **Dois números de linha:** «Linha 3 de 120» conta os produtos; ao lado vai o número do Excel, que conta o cabeçalho e as
+  linhas vazias — é o que os avisos citam.
+- **Nome de arquivo com outra caixa** (`coca.jpg` × `Coca.JPG`) vale na leitura das duas pastas; o nome exato vem primeiro.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

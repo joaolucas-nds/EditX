@@ -176,6 +176,11 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   perder trabalho por esquecer de salvar, mesmo com a marca «não salvo» e o aviso ao fechar a aba.
 - **Abrir a planilha `.xlsx` direto,** sem salvar como CSV — fora da DEC-031: pede biblioteca nova e tratar abas, fórmulas e
   datas. **Volta quando** o passo de «salvar como CSV» for o que mais atrapalha quem usa.
+- **Ir direto a uma linha do CSV** (digitar o número, buscar pelo nome, ou clicar no número que o aviso cita) — sugestão do
+  chat, fora da DEC-031, que decidiu só anterior e próxima. **Volta quando** alguém tiver de achar um produto no meio de
+  uma lista longa.
+- **Avisar quais fotos do CSV faltam na pasta** — sugestão do chat: hoje a foto que falta cai no `fallback` sem aviso no
+  painel. **Volta com** o `ImageResolver.ts` (F3), ou antes, se o lote sair com fotos trocadas pelo substituto.
 
 ---
 

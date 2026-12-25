@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectData } from '../project/ProjectFiles';
 import { catalogoSimplesExample } from '../template/__examples__/catalogo-simples.example';
 import type { EditxTemplate } from '../template/TemplateSchema';
-import { createCsvStore, currentCsv } from './csvStore';
+import { createCsvStore, currentCsv, previewTemplate } from './csvStore';
 import { createEditorStores } from './documentStore';
 
 const GOOD = 'nome;preco;arquivo_imagem;ativo\nCoca;9,99;coca.png;sim\n';
@@ -124,6 +124,48 @@ describe('csvStore', () => {
     vi.spyOn(editor.files, 'listCsv').mockRejectedValue(new Error('sem permissão'));
     await editor.state().browse();
     expect(editor.state().problem).toEqual({ kind: 'folder' });
+  });
+});
+
+describe('a linha mostrada', () => {
+  const rows = (...names: string[]) =>
+    `nome;preco;arquivo_imagem;ativo\n${names.map((name) => `${name};1;;sim\n`).join('')}`;
+
+  it('AD8: começa na primeira, não sai da tabela; atualizar fica na linha, outro arquivo recomeça', async () => {
+    const disk: Record<string, string> = { 'a.csv': rows('A', 'B', 'C'), 'b.csv': rows('X', 'Y') };
+    const editor = open(disk, 'a.csv');
+    editor.state().showRow(2);
+    expect(editor.state().row).toBe(0); // sem dados, nada a mostrar
+    await editor.state().refresh();
+    editor.state().showRow(99);
+    expect(editor.state().row).toBe(2);
+    editor.state().showRow(-1);
+    expect(editor.state().row).toBe(0);
+    editor.state().showRow(2);
+    await editor.state().refresh();
+    expect(editor.state().row).toBe(2);
+    disk['a.csv'] = rows('A', 'B');
+    await editor.state().refresh();
+    expect(editor.state().row).toBe(1);
+    await editor.state().load('b.csv');
+    expect(editor.state().row).toBe(0);
+    disk['b.csv'] = rows();
+    await editor.state().refresh();
+    expect(editor.state().row).toBe(0);
+  });
+
+  it('AD9: o canvas recebe a linha; com a prévia desligada ou sem dados, o template como ele é', async () => {
+    const editor = open({ 'a.csv': rows('A', 'B') }, 'a.csv');
+    const shown = () => previewTemplate(editor.document().template, editor.state());
+    expect(shown()).toBe(editor.document().template);
+    await editor.state().refresh();
+    editor.state().showRow(1);
+    expect(shown().pages[1].frames[0]).toMatchObject({ role: 'static', content: 'B' });
+    editor.state().setPreview(false);
+    expect(shown()).toBe(editor.document().template);
+    // O documento não recebe o valor da linha.
+    expect(editor.document().template.pages[1].frames[0]).toMatchObject({ role: 'data' });
+    expect(editor.past()).toBe(0);
   });
 });
 

@@ -23,7 +23,8 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **Importar o CSV, parte 1 — ler e ligar as colunas** *(DEC-031; escrita e conferida em 2026-12-23)* — a seção «Dados», embaixo das camadas: importar o `.csv` da pasta do projeto (com vários, escolhe), «Atualizar dados», «Trocar arquivo…» e a contagem de linhas e colunas. As colunas ligam-se pelo nome (maiúsculas, acentos e espaços das pontas não contam) quando há um candidato só; as que faltam aparecem com uma lista para escolher; as novas entram na lista do painel. Importar e ligar são entradas de desfazer. O nome do arquivo fica no `.editx` (`csvMapping.sourceFile`) e reabrir o projeto relê os dados. Recusa coluna sem nome, nome repetido e aspas sem par; avisa valor a mais na linha. O canvas ainda mostra `{nome}` (parte 2). Testado em Node (AB1–AB9, AC1–AC8, AD1–AD7, O10)
+- **Importar o CSV, parte 2 — a página mostra uma linha de verdade** *(DEC-031; escrita e conferida em 2026-12-23)* — com o CSV lido, o canvas mostra nome, preço formatado e foto da linha escolhida: «Linha 3 de 120» (e o número dela no Excel), anterior e próxima; a caixa «Mostrar os dados na página» volta ao `{nome}`. Mover e editar valem para o template, e nenhum valor do CSV vai para o `.editx`. Formatos: moeda, data, maiúsculas e minúsculas; o que não se lê sai como está escrito, e o painel diz em que linhas. Célula de imagem vazia ou foto que não existe cai no `fallback`; o nome do arquivo não diferencia maiúsculas. O mesmo `renderRow` (`template/TemplateRenderer.ts`) serve ao lote. Testado em Node (AE1–AE7, AF1–AF4, AD8–AD9, O11)
+- **Importar o CSV, parte 1 — ler e ligar as colunas** *(DEC-031; publicada em `048fd9e`, conferida em 2026-12-23)* — a seção «Dados», embaixo das camadas: importar o `.csv` da pasta do projeto (com vários, escolhe), «Atualizar dados», «Trocar arquivo…» e a contagem de linhas e colunas. As colunas ligam-se pelo nome (maiúsculas, acentos e espaços das pontas não contam) quando há um candidato só; as que faltam aparecem com uma lista para escolher; as novas entram na lista do painel. Importar e ligar são entradas de desfazer. O nome do arquivo fica no `.editx` (`csvMapping.sourceFile`) e reabrir o projeto relê os dados. Recusa coluna sem nome, nome repetido e aspas sem par; avisa valor a mais na linha. Testado em Node (AB1–AB9, AC1–AC8, AD1–AD7, O10)
 - **Abrir e salvar projeto = pasta** *(DEC-030; parte 1 em `e76f98a`, parte 2 em `34472f4`, as duas conferidas em 2026-12-22)* — a tela de entrada abre a pasta (Reabrir, Abrir pasta…, Ver o exemplo). Salvar: botão e Ctrl+S (também com um campo aberto: o digitado entra), o nome do arquivo e «Não salvo» à direita da Toolbar, aviso do navegador ao fechar a aba com mudança. No Chrome/Edge grava na pasta e carimba o `updatedAt`; se o arquivo mudou fora do editor, não grava e pergunta (gravar por cima ou cancelar). No Firefox/Safari e no exemplo, baixa o `.editx`. Regra em `store/saveStore.ts`; aviso em `ui/SaveNotice.tsx`. Testado em Node (O1–O9, AA1–AA9, K9, W7)
 - **LayersList — as camadas da página** *(DEC-028; entregue pelo chat em 2026-12-22, método C; conferido pelo chat no navegador embutido em 2026-12-22)* — coluna da esquerda com os frames da página mostrada, o da frente em cima, cada um com nome derivado do tipo e do conteúdo («Texto · Ofertas de Verão», «Imagem · {arquivo_imagem}») e o `id` embaixo. Clicar seleciona (Shift soma e tira) e a seleção do canvas marca o item; travado e escondido não se selecionam — o clique mostra «destrave/mostre para editar». Olho e cadeado no item (sempre à mostra quando ligados), uma entrada de desfazer cada, sem trocar a seleção dos outros; o frame que deixa de ser selecionável sai da seleção. Arrastar reordena com marcador de onde cai; soltar é UMA entrada e renumera os `zIndex` da página (0 no fundo). Regra em `ui/layersState.ts`, pura; `setFramesProps` no store (vários frames, uma entrada, tudo ou nada); `drawOrder` exportado de `SelectionGeometry`. Testado em Node (Z1–Z6, Y5–Y6)
 - **PropertiesPanel, parte 2 — texto, imagem e forma** *(wo0029, DEC-026; conferido pelo chat no navegador embutido em 2026-12-01)* — abaixo da posição e do tamanho, a seção do tipo do frame. Texto: o estilo (lista dos `textStyles`; família, peso, tamanho e cor do estilo resolvido, só para ler), o texto fixo (várias linhas: Enter quebra a linha, Ctrl+Enter ou sair grava) ou a coluna do CSV (só as de texto; a atual sempre na lista), o modo de ajuste e a letra mínima no «fixo, diminui a letra». Imagem: o arquivo ou a coluna (só as de imagem), ajuste, alinhamento e raio. Forma: preenchimento (nenhum ou cor), cor, espessura e estilo do traço, raio (só no retângulo). Cores pelo seletor do navegador (grava ao fechar), em hexadecimal ou nas amostras da marca. Tudo pela ação `setFrameProps` (valida o frame pelo validador do `.editx`, compara por conteúdo), uma entrada de desfazer por campo; o que mostrar e como gravar em `ui/frameProps.ts`, puro. Campo que se foca e se deixa sem digitar não grava mais (`ui/draftText.ts`). Testado em Node (J1–J3, V1–V2, X1–X9, Y1–Y4, Q7)
@@ -48,7 +49,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em progresso — a parte 1 do CSV está escrita e conferida; o próximo item é a parte 2 (DEC-031).*
+*Nada em progresso — importar o CSV está completo (partes 1 e 2, DEC-031); o próximo item é o lote.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -96,9 +97,9 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [x] Abrir projeto = pasta, parte 2 — salvar (DEC-030): conferida no navegador embutido em 2026-12-22, com uma pasta de verdade do armazenamento privado do navegador
 - [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
 - [x] Importar o CSV, parte 1 — ler e ligar (DEC-031; 2026-12-23)
-- [ ] Importar o CSV, parte 2 — o canvas mostra uma linha de verdade: formatadores, foto pela coluna, «Linha 3 de 120», anterior e próxima (DEC-031) ← **próximo**
+- [x] Importar o CSV, parte 2 — a página mostra uma linha de verdade (DEC-031; 2026-12-23)
 - [ ] Conferir no Chrome do dono: «Atualizar dados» com o CSV aberto no Excel (o Windows pode prender o arquivo; não medido)
-- [ ] Decidir o sentido de `skipRowsWhere` (pular ou manter as linhas que casam) antes do `BatchGenerator.ts` (DEC-031, armadilha)
+- [ ] Decidir o sentido de `skipRowsWhere` (pular ou manter as linhas que casam) antes do `BatchGenerator.ts` (DEC-031, armadilha) — pergunta do dono, junto da análise do lote ← **próximo**
 - [ ] `BatchGenerator.ts` em Web Worker (PNG por enquanto)
 - [ ] Exportação PNG básica por frame
 
@@ -118,10 +119,10 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-23** — a parte 1 do CSV (DEC-031): 302 testes, lint 0, build verde na cópia Linux; roteiro de tela num Chromium
-da VM, porque o `npm run dev` do dono não estava rodando. Detalhe em `logs/2026-12-23.md`. Na véspera: merge do KCM
-v1.173.0, LayersList, abrir e salvar projeto = pasta e a análise do CSV — `logs/2026-12-22.md`.
+**2026-12-23** — o CSV completo (DEC-031): a parte 1 publicada em `048fd9e`; a parte 2 com 316 testes, lint 0, build verde
+na cópia Linux e a tela conferida em imagem num Chrome da nuvem, porque o `npm run dev` do dono não estava rodando.
+Detalhe em `logs/2026-12-23.md`. Na véspera: `logs/2026-12-22.md`.
 
 ---
 
-*Próximo passo: importar o CSV, parte 2 (o canvas mostra uma linha de verdade, DEC-031) — execução, sem análise nova.*
+*Próximo passo: análise do lote (`BatchGenerator.ts` + exportação PNG) — uma página ou um arquivo por linha, onde os PNG são gravados e o sentido do `skipRowsWhere` são perguntas do dono.*

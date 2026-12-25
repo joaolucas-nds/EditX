@@ -1,6 +1,9 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
+import { unreadableCells } from '../csv/CellFormat';
 import { linkColumn, missingColumns } from '../csv/ColumnMapper';
 import { currentCsv } from '../store/csvStore';
 import type { CsvState } from '../store/csvStore';
@@ -18,7 +21,8 @@ const TEXT = UI_TEXT.data;
 
 /**
  * A seção «Dados», embaixo das camadas (DEC-031): importar o CSV da pasta do projeto, relê-lo depois de mudar a planilha
- * e resolver as colunas do template que ele não tem. Só desenha: ler é do `csvStore`, ligar é do `ColumnMapper`.
+ * escolher a linha que a página mostra e resolver as colunas do template que ele não tem. Só desenha: ler e escolher a
+ * linha são do `csvStore`, ligar é do `ColumnMapper`.
  */
 export function DataPanel({ stores, csv }: DataPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
@@ -26,6 +30,11 @@ export function DataPanel({ stores, csv }: DataPanelProps): JSX.Element {
   const { busy, choices, problem } = state;
   const { sourceFile } = template.csvMapping;
   const data = currentCsv(template, state);
+  // Percorre todas as linhas: só quando os dados ou o template mudam, não a cada troca de linha.
+  const unreadable = useMemo(
+    () => (data === null ? [] : unreadableCells(template, data)),
+    [template, data],
+  );
   const missing = data === null ? [] : missingColumns(template, data.headers);
 
   return (
@@ -53,7 +62,57 @@ export function DataPanel({ stores, csv }: DataPanelProps): JSX.Element {
         {data !== null && data.overflowing.length > 0 && (
           <p className={styles.problem}>{TEXT.overflowing(data.overflowing)}</p>
         )}
+        {unreadable.map(({ label, lines }) => (
+          <p key={label} className={styles.problem}>
+            {TEXT.unreadable(label, lines)}
+          </p>
+        ))}
       </div>
+
+      {data !== null && data.rows.length > 0 && (
+        <div className={styles.preview}>
+          <label className={styles.toggle}>
+            <input
+              type="checkbox"
+              checked={state.preview}
+              onChange={(event) => {
+                csv.getState().setPreview(event.target.checked);
+                // O foco volta ao corpo: com a caixa focada, os atalhos do editor não valem (DEC-025).
+                event.currentTarget.blur();
+              }}
+            />
+            {TEXT.preview}
+          </label>
+          {state.preview && (
+            <div className={styles.rows}>
+              <button
+                type="button"
+                className={styles.step}
+                title={TEXT.previous}
+                aria-label={TEXT.previous}
+                disabled={state.row === 0}
+                onClick={() => csv.getState().showRow(state.row - 1)}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <span className={styles.rowText}>
+                {TEXT.row(state.row + 1, data.rows.length)}
+                <span className={styles.excel}>{TEXT.excelRow(data.lines[state.row])}</span>
+              </span>
+              <button
+                type="button"
+                className={styles.step}
+                title={TEXT.next}
+                aria-label={TEXT.next}
+                disabled={state.row === data.rows.length - 1}
+                onClick={() => csv.getState().showRow(state.row + 1)}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {choices === null ? (
         <div className={styles.actions}>

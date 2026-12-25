@@ -68,3 +68,62 @@
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
+
+.preview {
+  margin-bottom: 8px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.rows {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.excel {
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--ui-hover);
+}
+
+.step:disabled {
+  color: var(--ui-disabled);
+  cursor: default;
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}

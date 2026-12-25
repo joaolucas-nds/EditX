@@ -83,6 +83,9 @@ export interface DirectoryLike {
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>;
 }
 
+/** O nome como se compara quando o exato não existe: `Coca.JPG` e `coca.jpg` são o mesmo arquivo para o Windows. */
+const nameKey = (name: string): string => name.normalize('NFC').toLowerCase();
+
 /** «Não existe» ou «é pasta, não arquivo» (e o inverso): o arquivo pedido não está lá — vira `null`, não erro. */
 function isMissing(error: unknown): boolean {
   const name = (error as { name?: unknown } | null)?.name;
@@ -109,13 +112,40 @@ export class DirectoryProjectFolder implements WritableFolder {
     const parts = normalized.split('/');
     const file = parts.pop() as string;
     try {
-      let dir = this.handle;
-      for (const part of parts) dir = await dir.getDirectoryHandle(part);
-      return await (await dir.getFileHandle(file)).getFile();
+      return await this.readExact(parts, file);
     } catch (error) {
-      if (isMissing(error)) return null;
-      throw error;
+      if (!isMissing(error)) throw error;
     }
+    // Só quando o nome exato falta: listar a pasta a cada leitura custaria caro.
+    const found = await this.findIgnoringCase([...parts, file]);
+    if (found === null) return null;
+    return this.readExact(found.slice(0, -1), found[found.length - 1]);
+  }
+
+  private async readExact(folders: readonly string[], file: string): Promise<ProjectFile> {
+    let dir = this.handle;
+    for (const folder of folders) dir = await dir.getDirectoryHandle(folder);
+    return (await dir.getFileHandle(file)).getFile();
+  }
+
+  /** O caminho com os nomes como estão no disco, sem diferenciar maiúsculas; `null` se não existe. */
+  private async findIgnoringCase(parts: readonly string[]): Promise<string[] | null> {
+    const found: string[] = [];
+    let dir = this.handle;
+    for (const [index, part] of parts.entries()) {
+      const kind = index === parts.length - 1 ? 'file' : 'directory';
+      let match: DirectoryLike | FileEntryLike | null = null;
+      for await (const entry of dir.values()) {
+        if (entry.kind === kind && nameKey(entry.name) === nameKey(part)) {
+          match = entry;
+          break;
+        }
+      }
+      if (match === null) return null;
+      found.push(match.name);
+      if (match.kind === 'directory') dir = match;
+    }
+    return found;
   }
 
   async requestWrite(): Promise<boolean> {
@@ -168,6 +198,8 @@ export class FileListProjectFolder implements ProjectFolder {
   readonly writable = false;
   readonly name: string;
   private readonly files = new Map<string, RelativeFile>();
+  /** Os mesmos arquivos pelo `nameKey` do caminho. */
+  private readonly filesByKey = new Map<string, RelativeFile>();
 
   /** @param files - os arquivos do `input.files`, com `webkitRelativePath` como «Pasta/sub/x.png». */
   constructor(files: ArrayLike<RelativeFile>) {
@@ -176,7 +208,9 @@ export class FileListProjectFolder implements ProjectFolder {
       const parts = file.webkitRelativePath.replace(/\\/g, '/').split('/');
       root ||= parts[0];
       const path = normalizeProjectPath(parts.slice(1).join('/'));
-      if (path !== null && path !== '') this.files.set(path, file);
+      if (path === null || path === '') continue;
+      this.files.set(path, file);
+      this.filesByKey.set(nameKey(path), file);
     }
     this.name = root;
   }
@@ -184,7 +218,7 @@ export class FileListProjectFolder implements ProjectFolder {
   async read(path: string): Promise<ProjectFile | null> {
     const normalized = normalizeProjectPath(path);
     if (normalized === null || normalized === '') return null;
-    return this.files.get(normalized) ?? null;
+    return this.files.get(normalized) ?? this.filesByKey.get(nameKey(normalized)) ?? null;
   }
 
   async listEditx(): Promise<string[]> {

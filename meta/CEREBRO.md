@@ -134,6 +134,9 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   armazenamento privado, `dialog` (a pergunta de «sair da página» aparece ali e trava o `goto` se ninguém a responde).
   Navegador e servidor nascem e morrem no MESMO comando. Limite: a captura não sai da VM sem passar pela pasta do dono —
   meça o layout pelo DOM e declare que não viu a imagem.
+  **Para VER a tela, faça na nuvem** (medido na parte 2 do CSV): `git clone --depth 3` do repositório por HTTPS, `npm ci`,
+  os arquivos mudados trazidos por `device_stage_files` e copiados por cima, e o mesmo roteiro com o
+  `/usr/bin/google-chrome` de lá; as capturas se abrem com o `Read`. Nada fica na pasta do dono.
 
 ## Princípios de trabalho
 

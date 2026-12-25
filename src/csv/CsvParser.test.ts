@@ -34,6 +34,7 @@ describe('parseCsv', () => {
     expect(table('nome;preco\r\nCoca;5,99\r\n')).toEqual({
       headers: ['nome', 'preco'],
       rows: [['Coca', '5,99']],
+      lines: [2],
       overflowing: [],
     });
     expect(table('nome;preco\nA, b, c;1,50\nB, d, e;2,50\n').rows[0]).toEqual(['A, b, c', '1,50']);
@@ -52,6 +53,7 @@ describe('parseCsv', () => {
     expect(table('sep=|\nnome|desc\nA|x;y;z\n')).toEqual({
       headers: ['nome', 'desc'],
       rows: [['A', 'x;y;z']],
+      lines: [2],
       overflowing: [],
     });
   });
@@ -70,6 +72,7 @@ describe('parseCsv', () => {
         ['A', '1'],
         ['B', ''],
       ],
+      lines: [2, 5],
       overflowing: [],
     });
   });

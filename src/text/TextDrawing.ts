@@ -46,7 +46,7 @@ export type TextFrameDrawing = TextDrawing | TextDrawingError;
 
 /**
  * Texto que o frame mostra: o conteúdo do estático; do frame de dados, o nome da
- * coluna entre chaves (amostra, até existir CSV importado).
+ * coluna entre chaves (sem CSV, ou com a prévia desligada: com a linha do CSV ele chega aqui já fixo, DEC-031).
  */
 export function frameText(frame: TextFrame): string {
   return frame.role === 'static' ? frame.content : `{${frame.csvColumn}}`;
