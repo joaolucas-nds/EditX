@@ -75,7 +75,12 @@ function pickWithInput(): Promise<ProjectFolder | null> {
 /** Baixa `text` como um arquivo: é como se salva sem pasta que grave (Firefox/Safari, e o exemplo). */
 export function downloadText(fileName: string, text: string): void {
   // Tipo genérico: com `application/json` há navegador que acrescenta «.json» ao nome.
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+  downloadFile(fileName, text, 'application/octet-stream');
+}
+
+/** Entrega `content` ao usuário como o download `fileName`. */
+export function downloadFile(fileName: string, content: BlobPart, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;

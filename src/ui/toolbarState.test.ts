@@ -18,6 +18,7 @@ const input = (selectedIds: string[], over: Partial<ToolbarInput> = {}): Toolbar
   pageId: 'page-produto',
   selectedIds,
   canSave: false,
+  canExport: true,
   canUndo: false,
   canRedo: false,
   ...over,
@@ -25,6 +26,7 @@ const input = (selectedIds: string[], over: Partial<ToolbarInput> = {}): Toolbar
 
 const ALL: readonly ToolbarCommand[] = [
   { kind: 'save' },
+  { kind: 'export' },
   { kind: 'undo' },
   { kind: 'redo' },
   ...ALIGN_COMMANDS,
@@ -78,6 +80,7 @@ describe('toolbarState', () => {
       const calls: string[] = [];
       const deps: ToolbarDeps = {
         save: () => calls.push('save'),
+        exportPage: () => calls.push('export'),
         undo: () => calls.push('undo'),
         redo: () => calls.push('redo'),
         actions: {
@@ -99,5 +102,12 @@ describe('toolbarState', () => {
   it('W7: salvar liga quando há o que salvar', () => {
     expect(isEnabled({ kind: 'save' }, toolbarState(input([])))).toBe(false);
     expect(isEnabled({ kind: 'save' }, toolbarState(input([], { canSave: true })))).toBe(true);
+  });
+
+  it('W8: exportar só desliga enquanto uma exportação está em curso', () => {
+    expect(isEnabled({ kind: 'export' }, toolbarState(input([])))).toBe(true);
+    expect(isEnabled({ kind: 'export' }, toolbarState(input([], { canExport: false })))).toBe(
+      false,
+    );
   });
 });

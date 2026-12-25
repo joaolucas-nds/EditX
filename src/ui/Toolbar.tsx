@@ -8,6 +8,7 @@ import {
   AlignStartVertical,
   AlignVerticalSpaceAround,
   Download,
+  ImageDown,
   Redo2,
   Save,
   Undo2,
@@ -37,6 +38,9 @@ export interface ToolbarProps {
   /** O que já foi salvo e o andamento (DEC-030). */
   save: StoreApi<SaveState>;
   onSave(): void;
+  /** «Exportar esta página» em curso (DEC-032). */
+  exporting: boolean;
+  onExport(): void;
 }
 
 /** Ícone de cada comando (lucide-react, DEC-025). */
@@ -44,6 +48,8 @@ function iconOf(command: ToolbarCommand, downloads: boolean): LucideIcon {
   switch (command.kind) {
     case 'save':
       return downloads ? Download : Save;
+    case 'export':
+      return ImageDown;
     case 'undo':
       return Undo2;
     case 'redo':
@@ -67,6 +73,8 @@ function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolea
   switch (command.kind) {
     case 'save':
       return downloads ? UI_TEXT.save.download : UI_TEXT.save.button;
+    case 'export':
+      return state.canExport ? UI_TEXT.export.button : UI_TEXT.export.working;
     case 'undo':
       return UI_TEXT.undo;
     case 'redo':
@@ -81,11 +89,18 @@ function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolea
 }
 
 /**
- * A barra fixa do topo (DEC-025): salvar, desfazer, refazer, a página mostrada, alinhar e
- * distribuir, e à direita o arquivo aberto com a marca «não salvo» (DEC-030). Lê os stores e
+ * A barra fixa do topo (DEC-025): salvar, exportar a página (DEC-032), desfazer, refazer, a
+ * página mostrada, alinhar e distribuir, e à direita o arquivo aberto com a marca «não salvo» (DEC-030). Lê os stores e
  * desenha; o que cada botão faz e quando está ligado é do `toolbarState.ts`.
  */
-export function Toolbar({ stores, actions, save, onSave }: ToolbarProps): JSX.Element {
+export function Toolbar({
+  stores,
+  actions,
+  save,
+  onSave,
+  exporting,
+  onExport,
+}: ToolbarProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
   const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
@@ -98,6 +113,7 @@ export function Toolbar({ stores, actions, save, onSave }: ToolbarProps): JSX.El
     pageId,
     selectedIds,
     canSave: canSave(template, saveState),
+    canExport: !exporting,
     canUndo,
     canRedo,
   });
@@ -116,6 +132,7 @@ export function Toolbar({ stores, actions, save, onSave }: ToolbarProps): JSX.El
         onClick={() =>
           runCommand(command, {
             save: onSave,
+            exportPage: onExport,
             undo: () => stores.document.getState().undo(),
             redo: () => stores.document.getState().redo(),
             actions,
@@ -131,6 +148,7 @@ export function Toolbar({ stores, actions, save, onSave }: ToolbarProps): JSX.El
     <div className={styles.toolbar} role="toolbar" aria-label={UI_TEXT.toolbar}>
       <div className={styles.group}>
         {button({ kind: 'save' }, 'save')}
+        {button({ kind: 'export' }, 'export')}
         {button({ kind: 'undo' }, 'undo')}
         {button({ kind: 'redo' }, 'redo')}
       </div>

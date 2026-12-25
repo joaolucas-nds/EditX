@@ -15,6 +15,7 @@ import type {
   ShapeKind,
   StrokeStyle,
 } from '../types/frame.types';
+import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
 import type { GeometryKey } from './propertiesState';
 
@@ -82,6 +83,19 @@ export const UI_TEXT = {
     failed: (file: string) => `Não foi possível gravar ${file}. Suas mudanças seguem no editor.`,
     overwrite: 'Gravar por cima',
     cancel: 'Cancelar',
+    close: 'Fechar',
+  },
+  /** Exportar a página mostrada (DEC-032). */
+  export: {
+    button: 'Exportar esta página (PNG)',
+    working: 'Exportando…',
+    done: (file: string) => `${file} foi gerado, mas não como o template pede:`,
+    problems: {
+      'left-out': (frame: string) => `${frame}: não se desenha e ficou de fora.`,
+      fallback: (frame: string) => `${frame}: o arquivo não abriu; saiu a imagem substituta.`,
+    } satisfies Record<PageProblem['kind'], (frame: string) => string>,
+    failed:
+      'Não foi possível exportar a página. Ela pode ser grande demais para o navegador, ou ele não tem o que a exportação usa.',
     close: 'Fechar',
   },
   /** Os dados do CSV (DEC-031). */

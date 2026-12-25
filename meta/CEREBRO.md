@@ -143,6 +143,10 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   **Para VER a tela, faça na nuvem** (medido na parte 2 do CSV): `git clone --depth 3` do repositório por HTTPS, `npm ci`,
   os arquivos mudados trazidos por `device_stage_files` e copiados por cima, e o mesmo roteiro com o
   `/usr/bin/google-chrome` de lá; as capturas se abrem com o `Read`. Nada fica na pasta do dono.
+  **Download de verdade** (medido no lote, parte 1): `Browser.setDownloadBehavior` pelo CDP, e rode com `LC_ALL=C.UTF-8` — sem
+  ele, nome com acento chega como «download». **Comparar a tela com o PNG:** no mesmo script, `CanvasEngine` com
+  `fitMargin: 0` e o viewport na escala da saída, o `paintPage` ao lado, e `getImageData` dos dois; bloco 3×3 inteiro
+  diferente é que merece ser aberto (borda suavizada sempre difere).
 
 ## Princípios de trabalho
 

@@ -3,10 +3,10 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-23, CSV completo, DEC-031):** a pasta `csv/` da árvore diz o que existe (e o que é da
-F3); entram `csv/CellFormat.ts`, `store/csvStore.ts` e `ui/DataPanel.tsx`; o `TemplateRenderer.ts` deixa de ser previsto; o
-`CsvMapper.tsx` previsto sai (o `DataPanel` faz o papel dele); «Arquitetura» ganha as linhas do CSV; entram as armadilhas
-do CSV e da prévia. A nota anterior (salvar) saiu — está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-25, lote parte 1, DEC-032):** a pasta `export/` da árvore passa a dizer o que existe (o
+`ImageExporter.ts` previsto virou `PageExporter.ts` + `PagePainter.ts`); entram `store/exportStore.ts` e
+`ui/ExportNotice.tsx`; «Exportação raster» deixa de citar o `html2canvas`; «Arquitetura» ganha a linha da exportação; entra
+a armadilha dos dois pintores. A nota anterior (CSV) saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -28,8 +28,8 @@ boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) 
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é
-gerar os PNG em lote; abrir e salvar projeto = pasta (DEC-030) e importar o CSV, com a página mostrando uma linha de
-verdade (DEC-031), estão prontos.
+gerar os PNG em lote (DEC-032, parte 2); abrir e salvar projeto = pasta (DEC-030), importar o CSV com a página mostrando
+uma linha de verdade (DEC-031) e exportar essa página (DEC-032, parte 1) estão prontos.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -58,7 +58,7 @@ e metadados de exportação.
 - **Estado global:** Zustand 4.5.7 + Immer 10.2.0 (estado imutável, patches para undo/redo)
 - **Tipografia avançada:** opentype.js 1.3.x (leitura de fontes TTF/OTF/WOFF, métricas precisas — **não lê WOFF2 nem fonte variável**) + `@types/opentype.js`; fontes do app em `public/fonts/` (DEC-017)
 - **Exportação PDF:** pdf-lib 1.17.x (multipáginas, links internos, índice, sangria)
-- **Exportação raster:** html2canvas 1.4.x + Canvas API nativa
+- **Exportação raster:** Canvas API nativa (`OffscreenCanvas`), com pintor próprio (DEC-032); o html2canvas 1.4.x segue instalado e sem uso
 - **Empacotamento em lote:** JSZip 3.10.x
 - **Leitura de CSV:** PapaParse 5.5.x
 - **Desktop (Fase 2):** Tauri 2.x (Rust) — empacota o app web como executável nativo
@@ -152,7 +152,14 @@ EditX/
 │   ├── export/
 │   │   ├── BatchGenerator.ts      # Loop CSV → N arquivos (roda em Web Worker)
 │   │   ├── PdfExporter.ts         # pdf-lib: multipáginas, índice, dobras
-│   │   ├── ImageExporter.ts       # PNG/JPG por frame/página
+│   │   ├── PageExporter.ts        # renderPagePng: uma página → bytes do PNG e o que não saiu; roda também no Worker (DEC-032)
+│   │   ├── PageExporter.test.ts   # Testes Vitest dos avisos (AK1–AK2)
+│   │   ├── PagePainter.ts         # pinta os desenhos do canvas num contexto 2D, na resolução de saída, sem Fabric (DEC-032)
+│   │   ├── PagePainter.test.ts    # Testes Vitest com contexto falso (AG1–AG5)
+│   │   ├── PngDensity.ts          # grava a resolução no PNG (bloco pHYs) (puro)
+│   │   ├── PngDensity.test.ts     # Testes Vitest (AH1–AH3)
+│   │   ├── OutputName.ts          # nome dos arquivos gerados e quais páginas se repetem por linha (puro)
+│   │   ├── OutputName.test.ts     # Testes Vitest (AI1–AI6)
 │   │   └── ZipPacker.ts           # Empacota lote em ZIP nomeado
 │   │
 │   ├── store/
@@ -162,6 +169,8 @@ EditX/
 │   │   ├── historyStore.ts        # pilhas de desfazer/refazer com os patches de cada mudança, com limite (DEC-021)
 │   │   ├── saveStore.ts           # salvar: o que já foi salvo, «não salvo» por conteúdo, conflito com o disco, gravar ou baixar (DEC-030)
 │   │   ├── saveStore.test.ts      # Testes Vitest de salvar (AA1–AA9)
+│   │   ├── exportStore.ts         # andamento de «Exportar esta página» (DEC-032)
+│   │   ├── exportStore.test.ts    # Testes Vitest (AJ1–AJ5)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
 │   │   ├── csvStore.ts            # os dados do CSV do projeto: importar, atualizar, problemas, a linha mostrada; fora do .editx e do desfazer (DEC-031)
 │   │   └── csvStore.test.ts       # Testes Vitest (AD1–AD9)
@@ -172,10 +181,10 @@ EditX/
 │   │   ├── EditorShortcuts.test.ts # Testes Vitest dos atalhos
 │   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar → uma entrada de desfazer (DEC-024; sem atalho de alinhar até a Toolbar)
 │   │   ├── EditorActions.test.ts  # Testes Vitest das ações (stores em Node, relógio falso)
-│   │   ├── Toolbar.tsx            # Barra fixa do topo: salvar, desfazer, refazer, página, alinhar, distribuir, arquivo e «não salvo» — só desenha (DEC-025, DEC-030)
+│   │   ├── Toolbar.tsx            # Barra fixa do topo: salvar, exportar a página, desfazer, refazer, página, alinhar, distribuir, arquivo e «não salvo» — só desenha (DEC-025, DEC-030)
 │   │   ├── Toolbar.module.css     # Estilo da barra (CSS Modules; cores pelas variáveis do index.css)
 │   │   ├── toolbarState.ts        # O que cada botão faz, quando está ligado e quem chama — puro, UMA ação por comando (DEC-025)
-│   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W7)
+│   │   ├── toolbarState.test.ts   # Testes Vitest da Toolbar sem React (W1–W8)
 │   │   ├── uiText.ts              # Os textos da interface em pt-BR, num lugar só
 │   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026)
 │   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
@@ -200,6 +209,7 @@ EditX/
 │   │   ├── Editor.tsx             # O editor de um projeto aberto: stores por montagem, Toolbar, LayersList, CanvasView, PropertiesPanel
 │   │   ├── StartScreen.tsx        # A tela de entrada: Reabrir, Abrir pasta…, Ver o exemplo; escolha, aviso e erros (DEC-030)
 │   │   ├── StartScreen.module.css # Estilo da tela de entrada
+│   │   ├── ExportNotice.tsx       # O aviso do que não saiu no PNG, junto do de salvar (DEC-032)
 │   │   ├── SaveNotice.tsx         # O aviso de que salvar não gravou, por cima do canvas (DEC-030)
 │   │   ├── SaveNotice.module.css  # Estilo do aviso
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
@@ -357,6 +367,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
+- Exportar: os desenhos são os mesmos do canvas (`prepare…Drawings`), pintados por um pintor próprio sem Fabric, na resolução do documento e sem sangria; o que é ajuda de edição nunca sai — ver DEC-032.
 - CSV: mora na pasta do projeto; o `.editx` guarda o nome (`csvMapping.sourceFile`) e a ligação das colunas, nunca os dados; o canvas recebe o template preenchido por `renderRow`, e só ele; as colunas se ligam pelo nome só quando há um candidato — ver DEC-031.
 - Salvar: um store por editor aberto (`store/saveStore.ts`); «não salvo» compara o conteúdo com o último salvo; na pasta grava, sem pasta que grave baixa; arquivo mudado fora do editor pede decisão — ver DEC-030.
 - Fabric.js é o motor de canvas (não Konva.js) — ver DEC-003.
@@ -424,6 +435,10 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **O template que o `CanvasView` recebe pode ser o PREENCHIDO** (`previewTemplate`, `ui/Editor.tsx`): frame de dados chega
   lá como fixo, com o valor da linha. Dele só se usa id, `transform`, `lock` e `visible`; nunca o grave no documento — o
   valor do CSV viraria texto fixo no `.editx`. Quem muda o documento lê do `documentStore`.
+- **Há DOIS pintores dos mesmos desenhos:** o Fabric na tela (`canvas/FrameObjects.ts`, `CanvasEngine.ts`) e o
+  `export/PagePainter.ts` no arquivo (DEC-032). Desenho novo, ou propriedade nova num desenho, entra nos DOIS, e a ordem de
+  empilhamento é a mesma. Depois de mexer, compare por pixel (como: CEREBRO, «Técnicas específicas»); diferença só de
+  borda é normal.
 - **Preço do CSV se lê com `parsePrice`** (`csv/CellFormat.ts`), que aceita milhar e `R$`; o `parseDecimal` dos campos do
   painel recusa milhar de propósito. Não troque um pelo outro.
 - **Mudança que passa por várias partes do template usa `updateTemplate`** (`documentStore`), que valida o resultado
@@ -596,4 +611,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-23 — CSV completo (DEC-031). Anterior: 2026-12-22 — salvar (DEC-030). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-25 — exportar a página (DEC-032). Anterior: 2026-12-23 — CSV completo (DEC-031). Criação original: 2026-05-24.*

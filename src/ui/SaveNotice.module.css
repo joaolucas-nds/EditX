@@ -1,17 +1,12 @@
-/* SaveNotice.module.css — o aviso de salvar, por cima do canvas (DEC-030): na mesma célula da grade, sem mudar o tamanho
-   do canvas (mudar reenquadraria a página). */
+/* SaveNotice.module.css — os avisos de salvar e de exportar (DEC-030, DEC-032). Onde eles ficam é do App.module.css. */
 
 .notice {
-  grid-area: canvas;
-  z-index: 1;
-  align-self: start;
-  justify-self: center;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   max-width: 560px;
-  margin: 12px;
+  box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid var(--ui-border);
   border-radius: 6px;
@@ -24,6 +19,18 @@
 .notice p {
   flex: 1 1 240px;
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  flex: 1 1 240px;
+}
+
+.list {
+  max-height: 30vh;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  overflow-y: auto;
   overflow-wrap: anywhere;
 }
 

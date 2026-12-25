@@ -1311,6 +1311,19 @@ o formato já tem `outputNaming`; faltava o comportamento. Análise, com as medi
 - **Riscos:** a tela (Fabric) e o PNG (pintor do lote) podem divergir — a entrega 1 compara os dois por pixel; peça com aviso
   publicada sem ninguém ler a lista.
 
+### Parte 1 (2026-12-25) — escolhas técnicas do chat
+- **«Exportar esta página» baixa o arquivo** em qualquer navegador: a pasta `gerados/` é do lote; um arquivo só se espera nos
+  downloads.
+- **Sai o que está na tela no clique:** a linha mostrada, ou `{coluna}` com a prévia desligada. A foto é lida de novo da
+  pasta, sem o cache do canvas: foto trocada no disco sai nova.
+- **Aviso só quando há o que avisar:** frame que não se desenha, imagem sem nada a mostrar (a área reservada é ajuda de
+  edição e não sai) e substituta no lugar de um arquivo que não abriu. Célula de foto VAZIA não avisa: ninguém pediu arquivo.
+- **Nome:** `/`, `\`, `|` e `:` viram traço, o resto que o Windows recusa some, 100 caracteres no máximo; com mais de uma
+  página de dados, o nome da página vai no fim.
+- **Comparação com o canvas** (página com todos os tipos de frame, 150 e 300 dpi): posição, forma e cor coincidem; as
+  diferenças são de suavização de borda. A única visível é a favor do arquivo: imagem recortada sai nítida, e na tela o
+  Fabric a tira de um cache borrado na borda.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

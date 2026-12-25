@@ -27,6 +27,19 @@
   background: var(--ui-surface);
 }
 
+/* Os avisos ficam por cima do canvas, na mesma célula da grade: mudar o tamanho dele reenquadraria a página. */
+.notices {
+  grid-area: canvas;
+  z-index: 1;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 12px;
+}
+
 /* As camadas rolam; os dados ficam sempre à vista embaixo delas. */
 .layersList {
   flex: 1 1 0;

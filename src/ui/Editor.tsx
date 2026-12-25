@@ -11,19 +11,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import styles from '../App.module.css';
-import { downloadText } from '../project/browserFolders';
+import { decodeImageInBrowser } from '../canvas/FrameImage';
+import { renderPagePng } from '../export/PageExporter';
+import { downloadFile, downloadText } from '../project/browserFolders';
 import type { ProjectData } from '../project/ProjectFiles';
 import { createCsvStore, previewTemplate } from '../store/csvStore';
 import { createEditorStores } from '../store/documentStore';
+import { createExportStore } from '../store/exportStore';
 import { createSaveStore, isDirty } from '../store/saveStore';
 import type { SaveTarget } from '../store/saveStore';
 import type { EditxTemplate } from '../template/TemplateSchema';
+import { FontRegistry } from '../text/FontRegistry';
 import type { Transform } from '../types/frame.types';
 import { CanvasView } from './CanvasView';
 import { DataPanel } from './DataPanel';
 import { createEditorActions } from './EditorActions';
 import type { FrameBoxes } from './EditorActions';
 import { commitFocusedField, useEditorShortcuts } from './EditorShortcuts';
+import { ExportNotice } from './ExportNotice';
 import { LayersList } from './LayersList';
 import { PropertiesPanel } from './PropertiesPanel';
 import { SaveNotice } from './SaveNotice';
@@ -41,6 +46,9 @@ interface EditorProps {
   pageId: string;
 }
 
+/** As fontes da exportação, carregadas na primeira vez que se exporta. */
+const exportFonts = new FontRegistry();
+
 /** Tudo o que o editor cria uma vez: stores, ações e os callbacks do canvas (as mesmas funções sempre). */
 function createEditor(
   template: EditxTemplate,
@@ -51,6 +59,12 @@ function createEditor(
   const stores = createEditorStores(template, { pageId });
   const save = createSaveStore(stores.document, target, { download: downloadText });
   const csv = createCsvStore(stores.document, files);
+  const exporter = createExportStore(stores.document, csv, {
+    // Sem o cache de imagens do canvas: o arquivo sai com a foto que está na pasta agora.
+    render: (shown, page) =>
+      renderPagePng(shown, page, { files, fonts: exportFonts, decode: decodeImageInBrowser }),
+    download: (fileName, bytes) => downloadFile(fileName, bytes, 'image/png'),
+  });
   /** Quem fornece as caixas desenhadas: o `CanvasView` preenche enquanto o canvas existe. */
   const boxes: { current: FrameBoxes | null } = { current: null };
   /** Selecionar tudo, alinhar, distribuir e empurrar (DEC-024). */
@@ -60,6 +74,12 @@ function createEditor(
     actions,
     save,
     csv,
+    exporter,
+    /** Exporta a página da tela, com o que está digitado num campo ainda aberto. */
+    exportNow: (): void => {
+      commitFocusedField();
+      void exporter.getState().exportPage();
+    },
     /** Salva com o que está digitado num campo ainda aberto. */
     saveNow: (): void => {
       commitFocusedField();
@@ -77,10 +97,11 @@ function createEditor(
 /** O editor do projeto aberto (ver o cabeçalho do arquivo). */
 export function Editor({ template: initial, files, target, pageId: initialPage }: EditorProps) {
   const [editor] = useState(() => createEditor(initial, initialPage, target, files));
-  const { stores, actions, save, csv, saveNow } = editor;
+  const { stores, actions, save, csv, exporter, saveNow, exportNow } = editor;
   const template = useStore(stores.document, (state) => state.template);
   const pageId = useStore(stores.document, (state) => state.pageId);
   const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
+  const exporting = useStore(exporter, (state) => state.status.kind === 'working');
   const loaded = useStore(csv, (state) => state.loaded);
   const preview = useStore(csv, (state) => state.preview);
   const row = useStore(csv, (state) => state.row);
@@ -125,7 +146,14 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
   return (
     <div className={styles.app}>
       <div className={styles.toolbar}>
-        <Toolbar stores={stores} actions={actions} save={save} onSave={saveNow} />
+        <Toolbar
+          stores={stores}
+          actions={actions}
+          save={save}
+          onSave={saveNow}
+          exporting={exporting}
+          onExport={exportNow}
+        />
       </div>
       <aside className={styles.layers}>
         <section className={styles.layersList} aria-label={UI_TEXT.layers.panel}>
@@ -146,7 +174,10 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
           boxes={editor.boxes}
         />
       </div>
-      <SaveNotice save={save} />
+      <div className={styles.notices}>
+        <SaveNotice save={save} />
+        <ExportNotice stores={stores} exporter={exporter} />
+      </div>
       <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
         <PropertiesPanel stores={stores} />
       </aside>
