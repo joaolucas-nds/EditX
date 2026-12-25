@@ -1324,6 +1324,20 @@ o formato já tem `outputNaming`; faltava o comportamento. Análise, com as medi
   diferenças são de suavização de borda. A única visível é a favor do arquivo: imagem recortada sai nítida, e na tela o
   Fabric a tira de um cache borrado na borda.
 
+### Parte 2 (2026-12-25) — escolhas técnicas do chat
+- **O Worker só desenha;** organizar (filtro, nomes, avisos, cancelar) e gravar ficam na thread da tela, onde são leves e se
+  testam em Node. Um arquivo por vez. Página com imagem SVG é desenhada na thread da tela: `createImageBitmap` não abre SVG.
+- **`{preco}` nunca sai num arquivo:** o texto de um frame cuja coluna o CSV não tem (ou que está numa página fixa) fica de
+  fora e é avisado. Célula vazia não é problema.
+- **Filtro:** compara sem diferenciar maiúsculas, acentos e espaços; maior e menor comparam preços em pt-BR. Se o CSV não tem a
+  coluna do filtro, TODAS as linhas entram e o painel avisa antes — a tela ainda não edita o filtro, e não gerar nada
+  deixaria o usuário sem saída.
+- **Nomes:** repetido, sem diferenciar maiúsculas como o Windows, ganha «(2)»; o separador do padrão não sobra na ponta quando
+  a coluna está vazia.
+- **Problema num frame não para o lote; falha ao desenhar ou gravar para,** porque falharia igual nos seguintes. Na pasta, o
+  que ficou pronto fica; no ZIP cancelado, nada é entregue.
+- **Avisos iguais se juntam** num item com as linhas; `avisos.txt` traz arquivo por arquivo, e só existe quando há aviso.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

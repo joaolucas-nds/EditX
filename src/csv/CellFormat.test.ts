@@ -73,6 +73,8 @@ describe('unreadableCells', () => {
       lines: [2, 4, 5, 6],
       overflowing: [],
     };
-    expect(unreadableCells(template, table)).toEqual([{ label: 'Preço', lines: [4, 6] }]);
+    expect(unreadableCells(template, table)).toEqual([
+      { csvName: 'preco', label: 'Preço', lines: [4, 6] },
+    ]);
   });
 });

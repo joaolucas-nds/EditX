@@ -27,7 +27,7 @@ function fakeDir(name: string, tree: Record<string, unknown>): DirectoryLike {
       return {
         write: async (text) => {
           if (text === '!erro') throw domError('QuotaExceededError');
-          pending = text;
+          pending = typeof text === 'string' ? text : new TextDecoder().decode(text);
         },
         close: async () => {
           tree[fileName] = pending;
@@ -40,7 +40,8 @@ function fakeDir(name: string, tree: Record<string, unknown>): DirectoryLike {
   const dir: DirectoryLike = {
     kind: 'directory',
     name,
-    getDirectoryHandle: async (child) => {
+    getDirectoryHandle: async (child, options) => {
+      if (tree[child] === undefined && options?.create === true) tree[child] = {};
       const value = tree[child];
       if (value === undefined) throw domError('NotFoundError');
       if (typeof value === 'string') throw domError('TypeMismatchError');
@@ -203,6 +204,47 @@ describe('listCsv', () => {
     ]);
     const files = relFiles({ 'P/z.csv': '', 'P/A.CSV': '', 'P/cat.editx': '', 'P/v/x.csv': '' });
     expect(await new FileListProjectFolder(files).listCsv()).toEqual(['A.CSV', 'z.csv']);
+  });
+});
+
+describe('a pasta dos arquivos gerados', () => {
+  it('O12: cria as subpastas que faltam e grava texto e bytes nelas', async () => {
+    const tree: Record<string, unknown> = {};
+    const folder = new DirectoryProjectFolder(fakeDir('P', tree));
+    const output = await folder.createOutput(['gerados', 'hoje']);
+    await output.write('a.png', new TextEncoder().encode('bytes'));
+    await output.write('avisos.txt', 'texto');
+    const again = await folder.createOutput(['gerados', 'hoje']);
+    await again.write('b.png', 'B');
+    expect(tree).toEqual({
+      gerados: { hoje: { 'a.png': 'bytes', 'avisos.txt': 'texto', 'b.png': 'B' } },
+    });
+  });
+});
+
+describe('leitor do lote', () => {
+  it('O13: lista cada pasta uma vez só, por mais arquivos que faltem', async () => {
+    const dir = fakeDir('P', {});
+    let listings = 0;
+    const images = fakeDir('imagens', { 'Coca.JPG': 'C' });
+    const counted = (target: DirectoryLike): DirectoryLike => ({
+      ...target,
+      getDirectoryHandle: async (name) => {
+        if (name !== 'imagens') throw domError('NotFoundError');
+        return counted(images);
+      },
+      values: () => {
+        listings += 1;
+        return target === dir ? listOf(counted(images)) : images.values();
+      },
+    });
+    const listOf = async function* (entry: DirectoryLike) {
+      yield entry;
+    };
+    const reader = new DirectoryProjectFolder(counted(dir)).batchReader();
+    expect(await (await reader.read('imagens/coca.jpg'))?.text()).toBe('C');
+    for (const name of ['a', 'b', 'c']) expect(await reader.read(`imagens/${name}.jpg`)).toBeNull();
+    expect(listings).toBe(2); // a raiz e a de imagens
   });
 });
 

@@ -33,6 +33,8 @@ export interface ExportDeps<T extends CanvasImageSource> {
   files: ProjectFiles;
   fonts: FontRegistry;
   decode: ImageDecoder<T>;
+  /** Solta uma imagem já pintada (o `ImageBitmap` do Worker). */
+  release?(source: T): void;
 }
 
 /** A imagem desenhada é a substituta porque o arquivo pedido não abriu? */
@@ -69,7 +71,7 @@ export function pageProblems(page: Page, drawings: PageDrawings<CanvasImageSourc
 export async function renderPagePng<T extends CanvasImageSource>(
   template: EditxTemplate,
   pageId: string,
-  { files, fonts, decode }: ExportDeps<T>,
+  { files, fonts, decode, release }: ExportDeps<T>,
 ): Promise<PagePng> {
   const page = template.pages.find((candidate) => candidate.id === pageId);
   if (page === undefined) throw new Error(`A página "${pageId}" não existe no template.`);
@@ -86,6 +88,7 @@ export async function renderPagePng<T extends CanvasImageSource>(
   const context = canvas.getContext('2d', { alpha: false });
   if (context === null) throw new Error('O navegador não criou o canvas da página.');
   paintPage(context, template.document, raster, drawings);
+  for (const drawing of images) if (drawing.kind === 'image') release?.(drawing.image.source);
 
   // Página grande demais para o navegador: a codificação rejeita, e o erro sobe.
   const blob = await canvas.convertToBlob({ type: 'image/png' });

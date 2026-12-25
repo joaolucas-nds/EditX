@@ -182,6 +182,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Avisar quais fotos do CSV faltam na pasta** — sugestão do chat: hoje a foto que falta cai no `fallback` sem aviso no
   painel. **Volta com** o `ImageResolver.ts` (F3), ou antes, se o lote sair com fotos trocadas pelo substituto. (O lote já
   lista as fotos que faltam: DEC-032.)
+- **Editar o filtro do lote na tela** (coluna, operador, valor, ou nenhum) — sugestão do chat: hoje o filtro só muda no
+  JSON, e o painel só o mostra. **Volta com** a F3, ou antes, se alguém importar um CSV em que ele atrapalha.
 - **O documento inteiro por linha** (frente e verso, com as páginas fixas repetidas) — fora da DEC-032: num catálogo daria uma
   capa por produto. **Volta quando** alguém fizer peça de frente e verso, como cartão de produto.
 - **Escolher JPG ou uma resolução menor ao gerar** — sugestão do chat, fora da DEC-032: 500 páginas A4 a 300 dpi dão cerca de

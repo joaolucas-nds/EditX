@@ -12,7 +12,7 @@ function open(disk: Record<string, string | Error>, sourceFile?: string) {
   const template: EditxTemplate = structuredClone(catalogoSimplesExample);
   delete template.csvMapping.sourceFile;
   if (sourceFile !== undefined) template.csvMapping.sourceFile = sourceFile;
-  const files: ProjectData = {
+  const files: Pick<ProjectData, 'read' | 'listCsv'> = {
     listCsv: async () => Object.keys(disk).sort(),
     read: async (path) => {
       const content = disk[path];

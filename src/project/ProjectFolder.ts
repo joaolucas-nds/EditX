@@ -9,7 +9,7 @@
  */
 
 import { normalizeProjectPath } from './ProjectPath';
-import type { ProjectData } from './ProjectFiles';
+import type { ProjectData, ProjectFiles } from './ProjectFiles';
 
 /** Um arquivo da pasta: os bytes e quando mudou no disco (o `File` do navegador). */
 export interface ProjectFile extends Blob {
@@ -45,7 +45,22 @@ export interface WritableFolder extends ProjectFolder {
    * @throws Error (promessa rejeitada) se a gravação falha — e aí o arquivo antigo fica como estava.
    */
   write(fileName: string, text: string): Promise<number>;
+  /**
+   * Cria (ou abre) uma subpasta e devolve quem grava nela.
+   *
+   * @param path - os nomes, da raiz para dentro: `['gerados', '2026-12-25 13-25-07']`
+   */
+  createOutput(path: readonly string[]): Promise<OutputFolder>;
 }
+
+/** Uma subpasta onde se gravam arquivos gerados. */
+export interface OutputFolder {
+  /** Grava um arquivo, por cima se já existe. Tudo ou nada, como o `write` da pasta. */
+  write(fileName: string, content: FileContent): Promise<void>;
+}
+
+/** O que se grava num arquivo. */
+export type FileContent = string | Uint8Array<ArrayBuffer>;
 
 /** Esta pasta grava? */
 export const isWritable = (folder: ProjectFolder): folder is WritableFolder => folder.writable;
@@ -66,7 +81,7 @@ export interface FileEntryLike {
 
 /** O mínimo da gravação de um arquivo: o navegador escreve à parte e só troca o arquivo no `close`. */
 export interface FileWriterLike {
-  write(text: string): Promise<void>;
+  write(content: FileContent): Promise<void>;
   close(): Promise<void>;
   /** Desiste: o arquivo fica como estava. */
   abort(): Promise<void>;
@@ -76,7 +91,7 @@ export interface FileWriterLike {
 export interface DirectoryLike {
   readonly kind: 'directory';
   readonly name: string;
-  getDirectoryHandle(name: string): Promise<DirectoryLike>;
+  getDirectoryHandle(name: string, options?: { create: boolean }): Promise<DirectoryLike>;
   getFileHandle(name: string, options?: { create: boolean }): Promise<FileEntryLike>;
   values(): AsyncIterable<DirectoryLike | FileEntryLike>;
   /** O pedido de permissão do Chrome/Edge; já dada, responde sem perguntar. */
@@ -92,6 +107,27 @@ function isMissing(error: unknown): boolean {
   return name === 'NotFoundError' || name === 'TypeMismatchError';
 }
 
+/** Grava `content` no arquivo `fileName` de `dir`, criando-o se não existe, e o devolve. */
+async function writeFile(
+  dir: DirectoryLike,
+  fileName: string,
+  content: FileContent,
+): Promise<FileEntryLike> {
+  const entry = await dir.getFileHandle(fileName, { create: true });
+  const writer = await entry.createWritable();
+  try {
+    await writer.write(content);
+    await writer.close();
+  } catch (error) {
+    await writer.abort().catch(() => undefined); // o erro que interessa é o da gravação
+    throw error;
+  }
+  return entry;
+}
+
+/** O que há em cada pasta já listada, pelo `nameKey`; a chave é o caminho dela. */
+type Listings = Map<string, Promise<Map<string, DirectoryLike | FileEntryLike>>>;
+
 /** Pasta aberta pelo `showDirectoryPicker` (Chrome/Edge): lê descendo pasta a pasta, e grava (DEC-019). */
 export class DirectoryProjectFolder implements WritableFolder {
   readonly writable = true;
@@ -106,7 +142,16 @@ export class DirectoryProjectFolder implements WritableFolder {
     return this.handle.name;
   }
 
-  async read(path: string): Promise<ProjectFile | null> {
+  read(path: string): Promise<ProjectFile | null> {
+    return this.readWith(new Map(), path);
+  }
+
+  batchReader(): ProjectFiles {
+    const listings: Listings = new Map();
+    return { read: (path) => this.readWith(listings, path) };
+  }
+
+  private async readWith(listings: Listings, path: string): Promise<ProjectFile | null> {
     const normalized = normalizeProjectPath(path);
     if (normalized === null || normalized === '') return null;
     const parts = normalized.split('/');
@@ -117,7 +162,7 @@ export class DirectoryProjectFolder implements WritableFolder {
       if (!isMissing(error)) throw error;
     }
     // Só quando o nome exato falta: listar a pasta a cada leitura custaria caro.
-    const found = await this.findIgnoringCase([...parts, file]);
+    const found = await this.findIgnoringCase(listings, [...parts, file]);
     if (found === null) return null;
     return this.readExact(found.slice(0, -1), found[found.length - 1]);
   }
@@ -129,23 +174,34 @@ export class DirectoryProjectFolder implements WritableFolder {
   }
 
   /** O caminho com os nomes como estão no disco, sem diferenciar maiúsculas; `null` se não existe. */
-  private async findIgnoringCase(parts: readonly string[]): Promise<string[] | null> {
+  private async findIgnoringCase(
+    listings: Listings,
+    parts: readonly string[],
+  ): Promise<string[] | null> {
     const found: string[] = [];
     let dir = this.handle;
     for (const [index, part] of parts.entries()) {
-      const kind = index === parts.length - 1 ? 'file' : 'directory';
-      let match: DirectoryLike | FileEntryLike | null = null;
-      for await (const entry of dir.values()) {
-        if (entry.kind === kind && nameKey(entry.name) === nameKey(part)) {
-          match = entry;
-          break;
-        }
-      }
-      if (match === null) return null;
+      const place = found.join('/');
+      const listing = listings.get(place) ?? this.entriesByKey(dir);
+      listings.set(place, listing);
+      const match = (await listing).get(nameKey(part));
+      if (match?.kind !== (index === parts.length - 1 ? 'file' : 'directory')) return null;
       found.push(match.name);
       if (match.kind === 'directory') dir = match;
     }
     return found;
+  }
+
+  /** O que há em `dir`, pelo `nameKey`; de nomes que só diferem na caixa, fica o primeiro. */
+  private async entriesByKey(
+    dir: DirectoryLike,
+  ): Promise<Map<string, DirectoryLike | FileEntryLike>> {
+    const entries = new Map<string, DirectoryLike | FileEntryLike>();
+    for await (const entry of dir.values()) {
+      const key = nameKey(entry.name);
+      if (!entries.has(key)) entries.set(key, entry);
+    }
+    return entries;
   }
 
   async requestWrite(): Promise<boolean> {
@@ -154,16 +210,18 @@ export class DirectoryProjectFolder implements WritableFolder {
   }
 
   async write(fileName: string, text: string): Promise<number> {
-    const entry = await this.handle.getFileHandle(fileName, { create: true });
-    const writer = await entry.createWritable();
-    try {
-      await writer.write(text);
-      await writer.close();
-    } catch (error) {
-      await writer.abort().catch(() => undefined); // o erro que interessa é o da gravação
-      throw error;
-    }
+    const entry = await writeFile(this.handle, fileName, text);
     return (await entry.getFile()).lastModified;
+  }
+
+  async createOutput(path: readonly string[]): Promise<OutputFolder> {
+    let dir = this.handle;
+    for (const name of path) dir = await dir.getDirectoryHandle(name, { create: true });
+    return {
+      write: async (fileName, content) => {
+        await writeFile(dir, fileName, content);
+      },
+    };
   }
 
   listEditx(): Promise<string[]> {
@@ -219,6 +277,10 @@ export class FileListProjectFolder implements ProjectFolder {
     const normalized = normalizeProjectPath(path);
     if (normalized === null || normalized === '') return null;
     return this.files.get(normalized) ?? this.filesByKey.get(nameKey(normalized)) ?? null;
+  }
+
+  batchReader(): ProjectFiles {
+    return this; // os nomes já estão todos aqui
   }
 
   async listEditx(): Promise<string[]> {

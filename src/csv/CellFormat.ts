@@ -99,6 +99,7 @@ export function formatCell(value: string, format: ColumnFormat): string {
 
 /** Uma coluna com valores que não se leem no formato dela. */
 export interface UnreadableColumn {
+  csvName: string;
   label: string;
   /** Os números das linhas no Excel. */
   lines: number[];
@@ -113,6 +114,6 @@ export function unreadableCells(template: EditxTemplate, table: CsvTable): Unrea
     const lines = table.lines.filter(
       (_, index) => tryFormat(table.rows[index][column], format) === null,
     );
-    return lines.length === 0 ? [] : [{ label, lines }];
+    return lines.length === 0 ? [] : [{ csvName, label, lines }];
   });
 }

@@ -147,6 +147,8 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   ele, nome com acento chega como «download». **Comparar a tela com o PNG:** no mesmo script, `CanvasEngine` com
   `fitMargin: 0` e o viewport na escala da saída, o `paintPage` ao lado, e `getImageData` dos dois; bloco 3×3 inteiro
   diferente é que merece ser aberto (borda suavizada sempre difere).
+  **Mudou o que o Worker usa: confira também a produção** — `vite build` + `preview` do Vite no mesmo script, com o `.editx`
+  serializado pelo `ssrLoadModule` do servidor de desenvolvimento (na produção não há módulo para importar pelo console).
 
 ## Princípios de trabalho
 

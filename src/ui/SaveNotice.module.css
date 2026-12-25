@@ -1,4 +1,4 @@
-/* SaveNotice.module.css — os avisos de salvar e de exportar (DEC-030, DEC-032). Onde eles ficam é do App.module.css. */
+/* SaveNotice.module.css — os avisos de salvar, de exportar e do lote (DEC-030, DEC-032). Onde eles ficam é do App.module.css. */
 
 .notice {
   display: flex;
@@ -44,7 +44,19 @@
   cursor: pointer;
 }
 
-.button:hover {
+.button:disabled {
+  color: var(--ui-disabled);
+  cursor: default;
+}
+
+.progress {
+  width: 100%;
+  min-width: 260px;
+  margin-top: 6px;
+  accent-color: var(--ui-accent);
+}
+
+.button:hover:not(:disabled) {
   background: var(--ui-hover);
 }
 

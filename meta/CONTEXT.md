@@ -3,10 +3,11 @@
 > Este arquivo é lido pelo Claude no início de cada nova conversa.
 > Atualize quando o que o projeto É mudar (stack, estrutura, armadilha nova) — não a cada turno.
 
-**Mudanças nesta revisão (2026-12-25, lote parte 1, DEC-032):** a pasta `export/` da árvore passa a dizer o que existe (o
-`ImageExporter.ts` previsto virou `PageExporter.ts` + `PagePainter.ts`); entram `store/exportStore.ts` e
-`ui/ExportNotice.tsx`; «Exportação raster» deixa de citar o `html2canvas`; «Arquitetura» ganha a linha da exportação; entra
-a armadilha dos dois pintores. A nota anterior (CSV) saiu — está na árvore e nas armadilhas.
+**Mudanças nesta revisão (2026-12-25, lote completo, DEC-032):** a pasta `export/` da árvore diz o que existe (o
+`ImageExporter.ts` previsto virou `PageExporter.ts` + `PagePainter.ts`; o `ZipPacker.ts`, `ZipOutput.ts`); entram
+`csv/RowFilter.ts`, `store/exportStore.ts`, `store/batchStore.ts` e os avisos em `ui/`; «Exportação raster» deixa de citar o
+`html2canvas`; «Arquitetura» ganha as linhas da exportação e do lote; entram as armadilhas dos dois pintores e do Worker. A
+nota anterior (CSV) saiu — está na árvore e nas armadilhas.
 
 ---
 
@@ -27,9 +28,9 @@ serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
-imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. O objetivo imediato é
-gerar os PNG em lote (DEC-032, parte 2); abrir e salvar projeto = pasta (DEC-030), importar o CSV com a página mostrando
-uma linha de verdade (DEC-031) e exportar essa página (DEC-032, parte 1) estão prontos.
+imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. Abrir e salvar
+projeto = pasta (DEC-030), importar o CSV com a página mostrando uma linha de verdade (DEC-031) e gerar os PNG em lote
+(DEC-032) estão prontos. O objetivo imediato é criar frame no editor, que é o que falta ao critério da F1.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -136,7 +137,7 @@ EditX/
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
 │   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz; `WritableFolder` grava (DEC-030)
 │   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
-│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O11)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O13)
 │   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB, a permissão e o download (sem teste)
 │   │
 │   ├── csv/
@@ -144,13 +145,18 @@ EditX/
 │   │   ├── CsvParser.test.ts      # Testes Vitest (AB1–AB9)
 │   │   ├── CellFormat.ts          # valor da célula → texto mostrado: preço e data em pt-BR, caixa; o que não se lê (puro, DEC-031)
 │   │   ├── CellFormat.test.ts     # Testes Vitest (AE1–AE7)
+│   │   ├── RowFilter.ts           # quais linhas entram no lote: `skipRowsWhere` gera SÓ as que casam (puro, DEC-032)
+│   │   ├── RowFilter.test.ts      # Testes Vitest (AL1–AL4)
 │   │   ├── papaparse.d.ts         # tipos mínimos do PapaParse
 │   │   ├── ColumnMapper.ts        # liga as colunas do CSV às do template pelo nome; as que faltam; ligar à mão (puro, DEC-031)
 │   │   ├── ColumnMapper.test.ts   # Testes Vitest (AC1–AC8)
 │   │   └── ImageResolver.ts       # (F3) Resolve nome de arquivo da coluna → objeto de imagem
 │   │
 │   ├── export/
-│   │   ├── BatchGenerator.ts      # Loop CSV → N arquivos (roda em Web Worker)
+│   │   ├── BatchGenerator.ts      # o lote: arquivos, nomes, ordem, avisos e cancelar; não desenha nem grava (puro, DEC-032)
+│   │   ├── BatchGenerator.test.ts # Testes Vitest (AM1–AM8)
+│   │   ├── BatchRenderer.ts       # a ponte com o Worker: lê as imagens da página e pede o PNG (sem teste)
+│   │   ├── render.worker.ts       # o Web Worker que desenha (DEC-007)
 │   │   ├── PdfExporter.ts         # pdf-lib: multipáginas, índice, dobras
 │   │   ├── PageExporter.ts        # renderPagePng: uma página → bytes do PNG e o que não saiu; roda também no Worker (DEC-032)
 │   │   ├── PageExporter.test.ts   # Testes Vitest dos avisos (AK1–AK2)
@@ -160,7 +166,8 @@ EditX/
 │   │   ├── PngDensity.test.ts     # Testes Vitest (AH1–AH3)
 │   │   ├── OutputName.ts          # nome dos arquivos gerados e quais páginas se repetem por linha (puro)
 │   │   ├── OutputName.test.ts     # Testes Vitest (AI1–AI6)
-│   │   └── ZipPacker.ts           # Empacota lote em ZIP nomeado
+│   │   ├── ZipOutput.ts           # o lote num ZIP baixado, em partes, sem pasta que grave (DEC-032)
+│   │   └── ZipOutput.test.ts      # Testes Vitest (AO1–AO2)
 │   │
 │   ├── store/
 │   │   ├── documentStore.ts       # createEditorStores: template aberto + página ativa; toda mudança passa por `edit` (patches do Immer) (DEC-021); setFrameProps valida o frame e compara por conteúdo (DEC-026); setFramesProps: vários frames numa entrada (DEC-028)
@@ -169,6 +176,8 @@ EditX/
 │   │   ├── historyStore.ts        # pilhas de desfazer/refazer com os patches de cada mudança, com limite (DEC-021)
 │   │   ├── saveStore.ts           # salvar: o que já foi salvo, «não salvo» por conteúdo, conflito com o disco, gravar ou baixar (DEC-030)
 │   │   ├── saveStore.test.ts      # Testes Vitest de salvar (AA1–AA9)
+│   │   ├── batchStore.ts          # andamento do lote: começar, cancelar, resultado, avisos.txt (DEC-032)
+│   │   ├── batchStore.test.ts     # Testes Vitest (AN1–AN6)
 │   │   ├── exportStore.ts         # andamento de «Exportar esta página» (DEC-032)
 │   │   ├── exportStore.test.ts    # Testes Vitest (AJ1–AJ5)
 │   │   ├── selectionStore.ts      # ids dos frames selecionados (DEC-021)
@@ -214,6 +223,9 @@ EditX/
 │   │   ├── SaveNotice.module.css  # Estilo do aviso
 │   │   ├── layersState.ts         # Nome derivado, ordem da lista, reordenar renumerando, clique, olho e cadeado — puro (DEC-028)
 │   │   ├── layersState.test.ts    # Testes Vitest do LayersList sem React (Z1–Z6)
+│   │   ├── BatchPanel.tsx         # O fim da seção «Dados»: o filtro e o botão de gerar (DEC-032)
+│   │   ├── BatchNotice.tsx        # O andamento e o resultado do lote, por cima do canvas (DEC-032)
+│   │   ├── batchText.ts           # O aviso do lote em uma frase, para a tela e o avisos.txt (puro)
 │   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, a linha mostrada, colunas que faltam — só desenha (DEC-031)
 │   │   ├── DataPanel.module.css   # Estilo da seção
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
@@ -367,6 +379,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
 - PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
+- Lote: a organização (`BatchGenerator.ts`) é pura e roda na thread da tela; o Web Worker só desenha uma página por vez; o destino é uma pasta nova em `gerados/`, ou um ZIP sem pasta que grave — ver DEC-032.
 - Exportar: os desenhos são os mesmos do canvas (`prepare…Drawings`), pintados por um pintor próprio sem Fabric, na resolução do documento e sem sangria; o que é ajuda de edição nunca sai — ver DEC-032.
 - CSV: mora na pasta do projeto; o `.editx` guarda o nome (`csvMapping.sourceFile`) e a ligação das colunas, nunca os dados; o canvas recebe o template preenchido por `renderRow`, e só ele; as colunas se ligam pelo nome só quando há um candidato — ver DEC-031.
 - Salvar: um store por editor aberto (`store/saveStore.ts`); «não salvo» compara o conteúdo com o último salvo; na pasta grava, sem pasta que grave baixa; arquivo mudado fora do editor pede decisão — ver DEC-030.
@@ -374,7 +387,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - Zustand + Immer para todo o estado global (não Redux/Context) — ver DEC-004.
 - Tauri para desktop na Fase 2 (não Electron) — ver DEC-005.
 - Motor de overflow de texto é 100% implementação própria — ver DEC-006.
-- `BatchGenerator.ts` roda exclusivamente em Web Worker — ver DEC-007.
+- O desenho do lote roda em Web Worker (`export/render.worker.ts`) — ver DEC-007 e DEC-032.
 - `pdf-lib` para toda geração de PDF (não jsPDF) — ver DEC-008.
 - `TemplateSchema.ts` é a fonte única de tipos; nenhum módulo define tipos de frame próprios — ver DEC-009.
 - Versões de dependências seguem o que o npm serve no momento da instalação, não datas fixas documentadas; ESLint+Prettier são o padrão de lint/format do projeto (ESLint fixo em 9.x, não 10.x), não o default do scaffold — ver DEC-011.
@@ -413,7 +426,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 
 - **Não implementar o motor de canvas antes do TemplateSchema.ts estar completo.** A tipagem do schema é a fonte da verdade. Canvas que não respeita os tipos vai exigir reescrita.
 - **Não usar `any` em TemplateSchema.ts.** Cada campo deve ser tipado explicitamente — esse arquivo é o contrato entre todos os módulos.
-- **Não rodar geração em massa no thread principal.** Com 500+ linhas no CSV, a UI trava. BatchGenerator.ts deve sempre rodar em Web Worker.
+- **Não desenhar o lote no thread principal.** Codificar um A4 a 300 dpi trava a tela por mais de 100 ms por arquivo (medido); quem desenha é o `render.worker.ts`. A exceção é a página com SVG, que o Worker não abre.
 - **Não embutir imagens em base64 no `.editx` por padrão.** O arquivo fica imenso e não é versionável. Referências por caminho relativo são o padrão; base64 é opção de "empacotar".
 - **No navegador, abrir um arquivo NÃO dá acesso à pasta dele** — por isso o projeto é uma PASTA escolhida pelo usuário
   (DEC-019). `showDirectoryPicker` só existe no Chrome/Edge (Firefox: posição negativa; Safari: se opõe); no
@@ -455,7 +468,10 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **Fabric.js v6 quebrou a API de serialização do v5.** Se encontrar tutoriais usando `toJSON()` com estrutura de v5, não seguir cegamente — verificar a documentação da v6.
 - **Evitar gradients radiais e multi-stop em SVG de preview** — causam artefatos na exportação PNG via html2canvas.
 - **`ctx.measureText()` não retorna altura real da linha.** Só retorna `width`. Para altura, usar `opentype.js` (ascender + descender da fonte real) — não depender de `actualBoundingBoxAscent` isoladamente (ver DEC-006).
-- **`OffscreenCanvas` tem suporte limitado no Safari.** Verificar compatibilidade antes de finalizar o `BatchGenerator.ts`; pode exigir fallback para thread principal em Safari antigo (ver DEC-007).
+- **`OffscreenCanvas` tem suporte limitado no Safari.** Exportar e gerar o lote dependem dele: num Safari antigo, os dois avisam que não deu. Não medido (ver DEC-007).
+- **O que o Worker importa não pode tocar no DOM** (`document`, `window`, `Image`): o `render.worker.ts` puxa `PageExporter`,
+  `FrameText`, `FrameImage` e `FrameShape`. Um uso desses no topo de um deles só quebra na geração do lote, e o
+  desenvolvimento e a produção empacotam o Worker de jeitos diferentes: confira os dois (DEC-032).
 - **Não confiar cegamente na tabela de versões deste documento.** Ela reflete o estado em que foi escrita; o npm segue evoluindo (React 19/Vite 8/TS 6 já divergem do que foi documentado em maio — ver DEC-011). Antes de instalar ou depender de uma versão específica, rode `npm list` / confira o `package.json` real em vez de copiar o número daqui.
 - **`npm audit` vai sempre mostrar vulnerabilidades mesmo num projeto saudável** (11 no sandbox de 2026-07-24; 6 — 5 altas, 1 crítica — no `npm install` da máquina do dono em 2026-09-03 [relatado pelo dono]). A maior cadeia é `fabric` → `canvas`/`jsdom` (optionalDependencies, só para renderização server-side em Node) → `@mapbox/node-pre-gyp` → `tar` vulnerável. Nosso app é 100% client-side e nunca executa esse caminho — ver DEC-011. Não tentar "corrigir" com `npm audit fix --force` (forçaria fabric v7, breaking change não avaliado).
 - **`eslint@^10.0.0` resolveria a vulnerabilidade do `minimatch`, mas quebra a instalação.** `eslint-plugin-react-hooks@5.2.0` trava o peer dependency em `eslint <= ^9.0.0` — confirmado por tentativa real, não suposição. Manter ESLint em `^9.0.0` até esse plugin liberar suporte à v10 (ver DEC-011).
@@ -611,4 +627,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-25 — exportar a página (DEC-032). Anterior: 2026-12-23 — CSV completo (DEC-031). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-25 — lote completo (DEC-032). Anterior: 2026-12-23 — CSV completo (DEC-031). Criação original: 2026-05-24.*

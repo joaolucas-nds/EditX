@@ -61,6 +61,10 @@ describe('pageFileName', () => {
     const product = template.pages[1];
     expect(pageFileName(template, product, { table, row: 1 })).toBe('linha 7');
     expect(pageFileName(template, product, { table, row: 0 })).toBe('Refrigerante 1-2 L- light');
+    // O separador do padrão não sobra na ponta quando a coluna está vazia.
+    template.csvMapping.outputNaming = '{ean}-{nome}_{ean}';
+    expect(pageFileName(template, product, { table, row: 0 })).toBe('Refrigerante 1-2 L- light');
+    expect(pageFileName(template, product, { table, row: 1 })).toBe('linha 7');
   });
 
   it('AI6: com duas páginas de dados, o nome da página distingue os arquivos', () => {

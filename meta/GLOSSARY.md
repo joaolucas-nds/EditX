@@ -51,8 +51,8 @@ entra **Método C** (DEC-027). A nota anterior (wo0020, a Alça de seleção) sa
   devolvem um mapa novo sem quebrar a herança. Não guarda estado: o mapa vive no `documentStore`
   (Zustand + Immer), e «alterar o pai muda os filhos» acontece porque o estilo final é sempre
   resolvido do mapa atual.
-- **`BatchGenerator.ts`** — motor de geração em massa (CSV → N arquivos), roda
-  exclusivamente em Web Worker para não travar a UI. Ver DEC-007.
+- **`BatchGenerator.ts`** — organiza a geração em massa (CSV → N arquivos): quais linhas, que
+  nomes, os avisos; quem desenha é um Web Worker, para não travar a UI. Ver DEC-007 e DEC-032.
 - **`TemplateSchema.ts`** — fonte única de tipos TypeScript do `.editx`. Todos os outros
   módulos importam daqui; nenhum define tipos de frame próprios. Ver DEC-009.
 - **`ImageResolver.ts`** — resolve o nome de arquivo de uma célula do CSV para o objeto de

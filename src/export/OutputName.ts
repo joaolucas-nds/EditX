@@ -48,7 +48,8 @@ function rowName(template: EditxTemplate, table: CsvTable, index: number): strin
     const format = columns.find((candidate) => candidate.csvName === name)?.format ?? null;
     return formatCell(table.rows[index][column], format);
   });
-  return safeFileName(filled);
+  // Coluna vazia deixa o separador do padrão sobrando na ponta: «Coca-».
+  return safeFileName(filled).replace(/^[-_ ]+|[-_ ]+$/g, '');
 }
 
 /**

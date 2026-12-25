@@ -129,8 +129,8 @@ export type FilterOperator = 'equals' | 'not-equals' | 'contains' | 'greater-tha
 
 /**
  * Filtro de linhas do CSV aplicado ANTES da geração em massa — evita que o
- * usuário precise limpar o CSV manualmente (ex.: gerar só produtos com
- * `ativo = "sim"`).
+ * usuário precise limpar o CSV manualmente. Gera SÓ as linhas que casam (ex.: só
+ * os produtos com `ativo = "sim"`), apesar do «skip» do nome — ver DEC-032.
  */
 export interface SkipRowsWhereFilter {
   column: string;
@@ -160,13 +160,12 @@ export interface CsvMapping {
   columns: ColumnDef[];
   /**
    * Padrão de nomenclatura dos arquivos gerados em lote, com variáveis do
-   * CSV entre chaves (ex.: `"{nome}-{preco}"` → `"coca-cola-5,99.pdf"`).
-   * As variáveis devem corresponder a um `ColumnDef.csvName` existente —
-   * validado em runtime pelo `BatchGenerator.ts`, não em nível de tipo
-   * (string de template livre demais para tipar com segurança).
+   * CSV entre chaves (ex.: `"{nome}-{preco}"` → `"Coca-Cola-R$ 5,99.png"`).
+   * As variáveis devem corresponder a um `ColumnDef.csvName` existente; a que
+   * o CSV não tem some do nome (`export/OutputName.ts`).
    */
   outputNaming: string;
-  /** Se `true`, linhas com todas as colunas mapeadas vazias são ignoradas silenciosamente. */
+  /** Se `true`, linhas com todas as colunas que os frames usam vazias ficam fora do lote, sem aviso. */
   skipEmptyRows: boolean;
   skipRowsWhere?: SkipRowsWhereFilter;
 }

@@ -5,9 +5,11 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import { unreadableCells } from '../csv/CellFormat';
 import { linkColumn, missingColumns } from '../csv/ColumnMapper';
+import type { BatchState } from '../store/batchStore';
 import { currentCsv } from '../store/csvStore';
 import type { CsvState } from '../store/csvStore';
 import type { EditorStores } from '../store/documentStore';
+import { BatchPanel } from './BatchPanel';
 import { ChoiceField } from './ChoiceField';
 import styles from './DataPanel.module.css';
 import { UI_TEXT } from './uiText';
@@ -15,16 +17,18 @@ import { UI_TEXT } from './uiText';
 export interface DataPanelProps {
   stores: EditorStores;
   csv: StoreApi<CsvState>;
+  batch: StoreApi<BatchState>;
+  onStartBatch(): void;
 }
 
 const TEXT = UI_TEXT.data;
 
 /**
  * A seção «Dados», embaixo das camadas (DEC-031): importar o CSV da pasta do projeto, relê-lo depois de mudar a planilha
- * escolher a linha que a página mostra e resolver as colunas do template que ele não tem. Só desenha: ler e escolher a
+ * escolher a linha que a página mostra, resolver as colunas do template que ele não tem e gerar o lote. Só desenha: ler e escolher a
  * linha são do `csvStore`, ligar é do `ColumnMapper`.
  */
-export function DataPanel({ stores, csv }: DataPanelProps): JSX.Element {
+export function DataPanel({ stores, csv, batch, onStartBatch }: DataPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const state = useStore(csv);
   const { busy, choices, problem } = state;
@@ -181,6 +185,9 @@ export function DataPanel({ stores, csv }: DataPanelProps): JSX.Element {
             />
           ))}
         </div>
+      )}
+      {data !== null && (
+        <BatchPanel template={template} data={data} batch={batch} onStart={onStartBatch} />
       )}
     </section>
   );

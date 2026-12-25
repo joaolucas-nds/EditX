@@ -15,8 +15,10 @@ import type {
   ShapeKind,
   StrokeStyle,
 } from '../types/frame.types';
+import type { BatchWarning } from '../export/BatchGenerator';
 import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
+import type { FilterOperator, SkipRowsWhereFilter } from '../template/TemplateSchema';
 import type { GeometryKey } from './propertiesState';
 
 /** O motivo de o CSV não ter sido lido, para o usuário (DEC-031). */
@@ -50,6 +52,15 @@ function excelLines(lines: readonly number[]): string {
   const rest = lines.length > LISTED_LINES ? ` e mais ${lines.length - LISTED_LINES}` : '';
   return `${lines.length === 1 ? 'linha' : 'linhas'} ${listed}${rest} no Excel`;
 }
+
+/** Os operadores do filtro, no meio da frase «Gera só onde…». */
+const OPERATORS: Record<FilterOperator, string> = {
+  equals: 'é',
+  'not-equals': 'não é',
+  contains: 'contém',
+  'greater-than': 'é maior que',
+  'less-than': 'é menor que',
+};
 
 export const UI_TEXT = {
   toolbar: 'Barra de ferramentas',
@@ -96,6 +107,37 @@ export const UI_TEXT = {
     } satisfies Record<PageProblem['kind'], (frame: string) => string>,
     failed:
       'Não foi possível exportar a página. Ela pode ser grande demais para o navegador, ou ele não tem o que a exportação usa.',
+    close: 'Fechar',
+  },
+  /** Gerar os PNG de todas as linhas (DEC-032). */
+  batch: {
+    start: (count: number) => (count === 0 ? 'Gerar os PNG' : `Gerar ${count} PNG`),
+    /** O nome do campo no arquivo diz «skip»; o sentido é o contrário (DEC-032). */
+    filter: ({ column, operator, value }: SkipRowsWhereFilter, rows: number, total: number) =>
+      `Gera só onde ${column} ${OPERATORS[operator]} «${value}»: ${rows} de ${total} linhas.`,
+    filterMissing: (column: string) =>
+      `O filtro do template usa a coluna ${column}, que o CSV não tem: todas as linhas entram.`,
+    nothing: 'Nenhuma linha a gerar.',
+    progress: (done: number, total: number) => `Gerando os PNG: ${done} de ${total}`,
+    cancelling: 'Cancelando…',
+    cancel: 'Cancelar',
+    done: (count: number, where: string) => `${count} PNG em ${where}.`,
+    cancelled: (kept: number, where: string) =>
+      kept === 0 ? 'Geração cancelada.' : `Geração cancelada. ${kept} PNG prontos em ${where}.`,
+    failed: (kept: number, where: string) =>
+      `A geração parou: o navegador não conseguiu desenhar ou gravar um arquivo. ${
+        kept === 0 ? 'Nenhum PNG ficou pronto.' : `${kept} PNG prontos em ${where}.`
+      }`,
+    denied: 'O navegador não deixou gravar na pasta do projeto. Gere de novo e permita a edição.',
+    /** A lista também está em `avisos.txt`, junto dos PNG. */
+    warnings: 'Confira antes de usar (a lista está em avisos.txt):',
+    unlinked: (frame: string) => `${frame}: não há valor do CSV para ele nesta página.`,
+    unreadable: (column: string) => `${column}: o valor saiu como está escrito, sem formato.`,
+    /** Em que linhas: as do Excel, ou quantos arquivos se é página fixa. */
+    where: (files: BatchWarning['files']) => {
+      const lines = files.flatMap(({ line }) => (line === null ? [] : [line]));
+      return `(${lines.length === 0 ? files[0].fileName : excelLines(lines)})`;
+    },
     close: 'Fechar',
   },
   /** Os dados do CSV (DEC-031). */

@@ -83,7 +83,7 @@ export function previewTemplate(
 /** Cria o store dos dados do documento aberto, vazio. */
 export function createCsvStore(
   document: StoreApi<DocumentState>,
-  files: ProjectData,
+  files: Pick<ProjectData, 'read' | 'listCsv'>,
 ): StoreApi<CsvState> {
   return createStore<CsvState>()((set, get) => {
     /** Uma leitura por vez; falha inesperada vira o problema `failure`. */

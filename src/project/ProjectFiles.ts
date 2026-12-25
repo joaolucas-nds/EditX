@@ -24,6 +24,11 @@ export interface ProjectFiles {
 export interface ProjectData extends ProjectFiles {
   /** Os `.csv` da raiz do projeto, em ordem alfabética. */
   listCsv(): Promise<string[]>;
+  /**
+   * Um leitor para muitas leituras seguidas (o lote): o que ele souber da pasta — a lista de nomes, para achar `coca.jpg`
+   * em `Coca.JPG` — vale até o fim, em vez de ser refeito a cada arquivo que falta.
+   */
+  batchReader(): ProjectFiles;
 }
 
 /** O `fetch` mínimo que o `UrlProjectFiles` usa — injetável para teste. */
@@ -56,6 +61,10 @@ export class UrlProjectFiles implements ProjectData {
 
   async listCsv(): Promise<string[]> {
     return [...this.csvFiles];
+  }
+
+  batchReader(): ProjectFiles {
+    return this;
   }
 
   async read(path: string): Promise<Blob | null> {

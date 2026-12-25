@@ -43,7 +43,8 @@ CSV pequeno, mapear colunas e gerar N arquivos PNG sem travar a UI.
 - [x] UI mínima: Toolbar (wo0025, DEC-025) + PropertiesPanel (wo0027 + wo0029, DEC-026) + LayersList (2026-12-22, DEC-028)
 - [x] Abrir e salvar projeto = pasta (Chrome/Edge grava na pasta; Firefox/Safari lê e baixa — DEC-019, DEC-030; 2026-12-22)
 - [x] `CsvParser.ts` + `ColumnMapper.ts` básico (com o painel «Dados»: DEC-031, 2026-12-23; a página mostrando uma linha de verdade, parte 2, no mesmo dia)
-- [ ] `BatchGenerator.ts` em Web Worker (PNG) — DEC-032, parte 2; traz da F3 o progresso, o filtro e o ZIP do Firefox/Safari
+- [x] `BatchGenerator.ts` em Web Worker (PNG) — DEC-032, parte 2 (2026-12-25); trouxe da F3 o progresso e o ZIP do Firefox/Safari
+- **Os itens acima estão prontos, o critério não:** «criar um template simples» pede criar frame no editor, que nenhum item previa — a decidir com o dono (visto em 2026-12-25)
 - [x] Exportação PNG da página (era «por frame»: DEC-032, parte 1; 2026-12-25)
 
 ---
@@ -65,9 +66,7 @@ tipografia e paleta ao usuário.
 com boa experiência de preview/erro.
 - `ImageResolver.ts` com busca por nome exato + fallback
 - `BatchPreview.tsx` — preview dos N primeiros antes de gerar
-- `ZipPacker.ts` — exportação ZIP com nomes personalizados (`outputNaming`)
-- Filtro de linhas do CSV na UI (`skipRowsWhere`)
-- Progresso de geração em tempo real via `postMessage` do Worker
+- Editar o filtro de linhas na UI (`skipRowsWhere`; o lote já o aplica — DEC-032)
 
 ---
 

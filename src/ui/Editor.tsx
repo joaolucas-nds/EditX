@@ -12,9 +12,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import styles from '../App.module.css';
 import { decodeImageInBrowser } from '../canvas/FrameImage';
+import { openBatchRenderer } from '../export/BatchRenderer';
+import { openZipOutput } from '../export/ZipOutput';
 import { renderPagePng } from '../export/PageExporter';
 import { downloadFile, downloadText } from '../project/browserFolders';
 import type { ProjectData } from '../project/ProjectFiles';
+import { createBatchStore } from '../store/batchStore';
+import type { BatchStoreDeps } from '../store/batchStore';
 import { createCsvStore, previewTemplate } from '../store/csvStore';
 import { createEditorStores } from '../store/documentStore';
 import { createExportStore } from '../store/exportStore';
@@ -23,6 +27,8 @@ import type { SaveTarget } from '../store/saveStore';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import { FontRegistry } from '../text/FontRegistry';
 import type { Transform } from '../types/frame.types';
+import { BatchNotice } from './BatchNotice';
+import { describeWarning } from './batchText';
 import { CanvasView } from './CanvasView';
 import { DataPanel } from './DataPanel';
 import { createEditorActions } from './EditorActions';
@@ -49,6 +55,36 @@ interface EditorProps {
 /** As fontes da exportação, carregadas na primeira vez que se exporta. */
 const exportFonts = new FontRegistry();
 
+/** A pasta dos arquivos gerados, dentro da do projeto. */
+const OUTPUT_FOLDER = 'gerados';
+
+/** `2026-12-25 13-25-07`: a hora local, sem os dois-pontos, que o Windows recusa em nome de pasta. */
+function timestamp(date: Date): string {
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  const day = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-');
+  return `${day} ${[date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join('-')}`;
+}
+
+/** Abre o destino do lote (DEC-032): uma pasta nova dentro do projeto ou, sem pasta que grave, um ZIP baixado. */
+function batchOutput({ folder, fileName }: SaveTarget): BatchStoreDeps['openOutput'] {
+  return async () => {
+    const name = timestamp(new Date());
+    if (folder === null) {
+      return openZipOutput(`${fileName.replace(/\.editx$/i, '')} ${name}`, (file, content) =>
+        downloadFile(file, content, 'application/zip'),
+      );
+    }
+    if (!(await folder.requestWrite())) return null;
+    const output = await folder.createOutput([OUTPUT_FOLDER, name]);
+    return {
+      label: `${OUTPUT_FOLDER}\\${name}`,
+      keepsPartial: true,
+      write: (file, content) => output.write(file, content),
+      close: async () => undefined, // cada arquivo já está no lugar
+    };
+  };
+}
+
 /** Tudo o que o editor cria uma vez: stores, ações e os callbacks do canvas (as mesmas funções sempre). */
 function createEditor(
   template: EditxTemplate,
@@ -65,6 +101,11 @@ function createEditor(
       renderPagePng(shown, page, { files, fonts: exportFonts, decode: decodeImageInBrowser }),
     download: (fileName, bytes) => downloadFile(fileName, bytes, 'image/png'),
   });
+  const batch = createBatchStore(stores.document, csv, {
+    openOutput: batchOutput(target),
+    openRenderer: () => openBatchRenderer(files.batchReader()),
+    describe: describeWarning,
+  });
   /** Quem fornece as caixas desenhadas: o `CanvasView` preenche enquanto o canvas existe. */
   const boxes: { current: FrameBoxes | null } = { current: null };
   /** Selecionar tudo, alinhar, distribuir e empurrar (DEC-024). */
@@ -75,6 +116,12 @@ function createEditor(
     save,
     csv,
     exporter,
+    batch,
+    /** Gera o lote, com o que está digitado num campo ainda aberto. */
+    startBatch: (): void => {
+      commitFocusedField();
+      void batch.getState().start();
+    },
     /** Exporta a página da tela, com o que está digitado num campo ainda aberto. */
     exportNow: (): void => {
       commitFocusedField();
@@ -97,7 +144,7 @@ function createEditor(
 /** O editor do projeto aberto (ver o cabeçalho do arquivo). */
 export function Editor({ template: initial, files, target, pageId: initialPage }: EditorProps) {
   const [editor] = useState(() => createEditor(initial, initialPage, target, files));
-  const { stores, actions, save, csv, exporter, saveNow, exportNow } = editor;
+  const { stores, actions, save, csv, exporter, batch, saveNow, exportNow } = editor;
   const template = useStore(stores.document, (state) => state.template);
   const pageId = useStore(stores.document, (state) => state.pageId);
   const selectedIds = useStore(stores.selection, (state) => state.selectedIds);
@@ -118,17 +165,18 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
     void csv.getState().refresh();
   }, [csv]);
 
-  // Fechar ou recarregar a aba com mudança não salva: o navegador pergunta antes.
+  // Fechar ou recarregar a aba com mudança não salva, ou no meio do lote: o navegador pergunta antes.
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent): void => {
       commitFocusedField();
-      if (!isDirty(stores.document.getState().template, save.getState())) return;
+      const dirty = isDirty(stores.document.getState().template, save.getState());
+      if (!dirty && batch.getState().status.kind !== 'running') return;
       event.preventDefault();
       event.returnValue = true; // navegadores antigos ignoram o preventDefault
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [stores, save]);
+  }, [stores, save, batch]);
 
   // Só no `npm run dev`: o console alcança os stores e as ações do projeto aberto (ex.:
   // `__editx.document.getState().undo()`, `__editx.actions.align('left')`).
@@ -160,7 +208,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
           <LayersList stores={stores} />
         </section>
         <div className={styles.data}>
-          <DataPanel stores={stores} csv={csv} />
+          <DataPanel stores={stores} csv={csv} batch={batch} onStartBatch={editor.startBatch} />
         </div>
       </aside>
       <div className={styles.canvas}>
@@ -177,6 +225,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
       <div className={styles.notices}>
         <SaveNotice save={save} />
         <ExportNotice stores={stores} exporter={exporter} />
+        <BatchNotice stores={stores} batch={batch} />
       </div>
       <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
         <PropertiesPanel stores={stores} />
