@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent } from 'react';
+import type { JSX, KeyboardEvent, Ref } from 'react';
 import styles from './PropertiesPanel.module.css';
 import { useDraft } from './useDraft';
 
@@ -13,6 +13,8 @@ export interface TextFieldProps {
   showLabel?: boolean;
   /** Várias linhas (`<textarea>`): Enter quebra a linha e Ctrl+Enter confirma. */
   multiline?: boolean;
+  /** O `<textarea>`, para quem precisa pôr o foco nele (só com `multiline`). */
+  areaRef?: Ref<HTMLTextAreaElement>;
   /** Grava o texto — a função de QUANDO o campo ganhou o foco (como no `NumberField`). */
   onCommit(text: string): void;
 }
@@ -29,6 +31,7 @@ export function TextField({
   value,
   showLabel = true,
   multiline = false,
+  areaRef,
   onCommit,
 }: TextFieldProps): JSX.Element {
   const draft = useDraft();
@@ -56,7 +59,7 @@ export function TextField({
     <label className={styles.stack} title={title}>
       {showLabel && <span className={styles.fieldLabel}>{label}</span>}
       {multiline ? (
-        <textarea className={styles.textarea} rows={3} {...common} />
+        <textarea ref={areaRef} className={styles.textarea} rows={3} {...common} />
       ) : (
         <input className={styles.textInput} type="text" {...common} />
       )}

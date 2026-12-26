@@ -7,10 +7,14 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalSpaceAround,
+  Circle,
   Download,
   ImageDown,
+  Minus,
   Redo2,
   Save,
+  Square,
+  Type,
   Undo2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -20,11 +24,13 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { EditorStores } from '../store/documentStore';
 import { canSave, isDirty } from '../store/saveStore';
 import type { SaveState } from '../store/saveStore';
+import type { NewFrameKind } from '../template/FrameFactory';
 import type { EditorActions } from './EditorActions';
 import styles from './Toolbar.module.css';
 import {
   ALIGN_COMMANDS,
   DISTRIBUTE_COMMANDS,
+  INSERT_COMMANDS,
   isEnabled,
   runCommand,
   toolbarState,
@@ -41,6 +47,8 @@ export interface ToolbarProps {
   /** «Exportar esta página» em curso (DEC-032). */
   exporting: boolean;
   onExport(): void;
+  /** Insere um frame no centro da página (DEC-033). */
+  onInsert(kind: NewFrameKind): void;
 }
 
 /** Ícone de cada comando (lucide-react, DEC-025). */
@@ -54,6 +62,8 @@ function iconOf(command: ToolbarCommand, downloads: boolean): LucideIcon {
       return Undo2;
     case 'redo':
       return Redo2;
+    case 'insert':
+      return { text: Type, rect: Square, ellipse: Circle, line: Minus }[command.frame];
     case 'align':
       return {
         left: AlignStartVertical,
@@ -79,6 +89,10 @@ function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolea
       return UI_TEXT.undo;
     case 'redo':
       return UI_TEXT.redo;
+    case 'insert':
+      return command.frame === 'text' && !state.canInsertText
+        ? UI_TEXT.insert.noStyle
+        : UI_TEXT.insert[command.frame];
     case 'align': {
       const target = state.alignTarget === null ? '' : ` ${UI_TEXT.alignTarget[state.alignTarget]}`;
       return `${UI_TEXT.align[command.edge]}${target}`;
@@ -90,7 +104,7 @@ function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolea
 
 /**
  * A barra fixa do topo (DEC-025): salvar, exportar a página (DEC-032), desfazer, refazer, a
- * página mostrada, alinhar e distribuir, e à direita o arquivo aberto com a marca «não salvo» (DEC-030). Lê os stores e
+ * página mostrada, inserir (DEC-033), alinhar e distribuir, e à direita o arquivo aberto com a marca «não salvo» (DEC-030). Lê os stores e
  * desenha; o que cada botão faz e quando está ligado é do `toolbarState.ts`.
  */
 export function Toolbar({
@@ -100,6 +114,7 @@ export function Toolbar({
   onSave,
   exporting,
   onExport,
+  onInsert,
 }: ToolbarProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
@@ -135,6 +150,7 @@ export function Toolbar({
             exportPage: onExport,
             undo: () => stores.document.getState().undo(),
             redo: () => stores.document.getState().redo(),
+            insert: onInsert,
             actions,
           })
         }
@@ -171,6 +187,10 @@ export function Toolbar({
           ))}
         </select>
       </label>
+      <div className={styles.separator} />
+      <div className={styles.group}>
+        {INSERT_COMMANDS.map((command, index) => button(command, `insert-${index}`))}
+      </div>
       <div className={styles.separator} />
       <div className={styles.group}>
         {ALIGN_COMMANDS.map((command, index) => button(command, `align-${index}`))}

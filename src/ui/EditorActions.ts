@@ -1,10 +1,11 @@
 /**
  * EditorActions.ts
  *
- * As ações do editor sobre a seleção que não são um gesto no canvas (DEC-024): selecionar tudo,
- * alinhar, distribuir e empurrar com as setas. Cada ação lê a seleção e as caixas DESENHADAS dos
- * frames (o canvas as fornece; sem canvas, usa as do `transform`), calcula com o
- * `SelectionLayout.ts` e grava o resultado numa entrada de desfazer (`setFrameTransforms`).
+ * As ações do editor que não são um gesto no canvas: selecionar tudo, alinhar, distribuir e
+ * empurrar com as setas (DEC-024); inserir, apagar e duplicar frames (DEC-033). As de posição leem
+ * a seleção e as caixas DESENHADAS dos frames (o canvas as fornece; sem canvas, usam as do
+ * `transform`), calculam com o `SelectionLayout.ts` e gravam o resultado numa entrada de desfazer
+ * (`setFrameTransforms`); as outras mudam a lista de frames da página, também numa entrada.
  * Sem React e sem Fabric: testável em Node. Alinhar e distribuir não têm atalho até a Toolbar;
  * no `npm run dev` ficam em `__editx.actions`.
  */
@@ -24,11 +25,17 @@ import {
 } from '../canvas/SelectionLayout';
 import type { AlignEdge, DistributeAxis } from '../canvas/SelectionLayout';
 import type { EditorStores } from '../store/documentStore';
+import { duplicateFrames, newFrame } from '../template/FrameFactory';
+import type { NewFrameKind } from '../template/FrameFactory';
 import type { DrawRect } from '../text/TextDrawing';
-import type { Transform } from '../types/frame.types';
+import type { Frame, Transform } from '../types/frame.types';
 
 /** As caixas desenhadas destes frames (px CSS do mundo); frame sem caixa conhecida fica de fora. */
 export type FrameBoxes = (frameIds: readonly string[]) => ReadonlyMap<string, DrawRect>;
+
+/** Rótulo do histórico: «apagar frame-x», ou «apagar 3 frames». */
+const countLabel = (verb: string, ids: readonly string[]): string =>
+  ids.length === 1 ? `${verb} ${ids[0]}` : `${verb} ${ids.length} frames`;
 
 export interface EditorActions {
   /** Seleciona os frames destravados e visíveis da página mostrada (Ctrl+A). */
@@ -45,6 +52,18 @@ export interface EditorActions {
    * na mesma seleção viram uma entrada de desfazer. @returns `false` se não havia o que empurrar.
    */
   nudge(dx: number, dy: number, big: boolean): boolean;
+  /**
+   * Põe um frame novo no centro da página mostrada e o seleciona (DEC-033).
+   * @returns o id dele, ou `null` se é texto e o documento não tem estilo.
+   */
+  insert(kind: NewFrameKind): string | null;
+  /** Apaga os frames selecionados, numa entrada só (DEC-033). @returns `false` se não havia o que apagar. */
+  remove(): boolean;
+  /**
+   * Copia os frames selecionados, deslocados, e seleciona as cópias (DEC-033).
+   * @returns `false` se não havia o que copiar.
+   */
+  duplicate(): boolean;
 }
 
 /**
@@ -92,6 +111,15 @@ export function createEditorActions(
     return true;
   };
 
+  /** Acrescenta frames à página mostrada, numa entrada, e os seleciona. */
+  const addFrames = (label: string, frames: Frame[]): void => {
+    const { pageId, updateTemplate } = stores.document.getState();
+    updateTemplate(label, (draft) => {
+      draft.pages.find((candidate) => candidate.id === pageId)?.frames.push(...frames);
+    });
+    stores.selection.getState().select(frames.map((frame) => frame.id));
+  };
+
   return {
     selectAll: () => {
       const { template, pageId } = stores.document.getState();
@@ -117,6 +145,33 @@ export function createEditorActions(
       // Mesma chave = mesma seleção: os toques seguidos juntam numa entrada (DEC-024).
       const key = `empurrar ${[...ids].sort().join(',')}`;
       return apply(ids, rects, moved, key, key);
+    },
+    insert: (kind) => {
+      const { template, pageId } = stores.document.getState();
+      const frame = newFrame(template, pageId, kind);
+      if (frame === null) return null;
+      addFrames(`inserir ${frame.id}`, [frame]);
+      return frame.id;
+    },
+    remove: () => {
+      const { ids } = selection();
+      if (ids.length === 0) return false;
+      const { pageId } = stores.document.getState();
+      stores.document.getState().updateTemplate(countLabel('apagar', ids), (draft) => {
+        const page = draft.pages.find((candidate) => candidate.id === pageId);
+        if (page === undefined) return;
+        page.frames = page.frames.filter((frame) => !ids.includes(frame.id));
+      });
+      // O id apagado não pode ficar na seleção.
+      stores.selection.getState().clear();
+      return true;
+    },
+    duplicate: () => {
+      const { ids } = selection();
+      if (ids.length === 0) return false;
+      const { template, pageId } = stores.document.getState();
+      addFrames(countLabel('duplicar', ids), duplicateFrames(template, pageId, ids));
+      return true;
     },
   };
 }

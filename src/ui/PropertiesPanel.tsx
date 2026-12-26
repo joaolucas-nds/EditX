@@ -1,6 +1,8 @@
-import type { JSX } from 'react';
+import { Copy, Trash2 } from 'lucide-react';
+import type { JSX, Ref } from 'react';
 import { useStore } from 'zustand';
 import type { EditorStores } from '../store/documentStore';
+import type { EditorActions } from './EditorActions';
 import { NumberField } from './NumberField';
 import styles from './PropertiesPanel.module.css';
 import { commitGeometry, propertiesState } from './propertiesState';
@@ -9,6 +11,9 @@ import { UI_TEXT } from './uiText';
 
 export interface PropertiesPanelProps {
   stores: EditorStores;
+  actions: Pick<EditorActions, 'duplicate' | 'remove'>;
+  /** O campo do texto fixo, que ganha o foco quando um texto é inserido (DEC-033). */
+  contentRef?: Ref<HTMLTextAreaElement>;
 }
 
 const TEXT = UI_TEXT.properties;
@@ -16,9 +21,14 @@ const TEXT = UI_TEXT.properties;
 /**
  * O painel da direita (DEC-026): as propriedades do frame selecionado. Lê os stores e desenha; o
  * que mostrar e como gravar é do `propertiesState.ts` e do `frameProps.ts`: posição e tamanho,
- * e a seção do tipo do frame (texto, imagem, forma — wo0029).
+ * e a seção do tipo do frame (texto, imagem, forma — wo0029). No fim, duplicar e apagar (DEC-033),
+ * que valem também para vários frames.
  */
-export function PropertiesPanel({ stores }: PropertiesPanelProps): JSX.Element {
+export function PropertiesPanel({
+  stores,
+  actions,
+  contentRef,
+}: PropertiesPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
   const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
@@ -67,8 +77,31 @@ export function PropertiesPanel({ stores }: PropertiesPanelProps): JSX.Element {
             frameId={state.frameId}
             section={state.section}
             brand={state.brand}
+            contentRef={contentRef}
           />
         </>
+      )}
+      {state.kind !== 'none' && (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.action}
+            title={TEXT.duplicateHint}
+            onClick={() => actions.duplicate()}
+          >
+            <Copy size={14} aria-hidden="true" />
+            {TEXT.duplicate}
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            title={TEXT.removeHint}
+            onClick={() => actions.remove()}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            {TEXT.remove}
+          </button>
+        </div>
       )}
     </div>
   );

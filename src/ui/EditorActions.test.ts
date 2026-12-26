@@ -7,6 +7,7 @@ import { catalogoSimplesExample } from '../template/__examples__/catalogo-simple
 import type { DrawRect } from '../text/TextDrawing';
 import { createEditorActions } from './EditorActions';
 import type { FrameBoxes } from './EditorActions';
+import { propertiesState } from './propertiesState';
 
 const FOTO = 'frame-foto-produto';
 const NOME = 'frame-nome-produto';
@@ -23,6 +24,11 @@ const x = (stores: EditorStores, id: string): number | undefined =>
   findFrame(stores.document.getState().template, id)?.transform.x;
 const y = (stores: EditorStores, id: string): number | undefined =>
   findFrame(stores.document.getState().template, id)?.transform.y;
+const frameIds = (stores: EditorStores, pageId: string): string[] | undefined =>
+  stores.document
+    .getState()
+    .template.pages.find((page) => page.id === pageId)
+    ?.frames.map((frame) => frame.id);
 const labels = (stores: EditorStores): string[] =>
   stores.history.getState().past.map((entry) => entry.label);
 
@@ -139,5 +145,62 @@ describe('createEditorActions', () => {
     stores.selection.getState().select(['frame-fundo-capa']);
     expect(actions.align('left')).toBe(false);
     expect(actions.nudge(1, 0, false)).toBe(false);
+  });
+
+  it('E12: inserir põe o frame na página mostrada e o seleciona; desfazer o tira', () => {
+    const { stores, actions } = open();
+    const id = actions.insert('text');
+    expect(id).toBe('frame-texto-1');
+    expect(stores.selection.getState().selectedIds).toEqual([id]);
+    expect(frameIds(stores, 'page-produto')).toEqual([NOME, PRECO, FOTO, id]);
+    expect(frameIds(stores, 'page-capa')).toHaveLength(2);
+    expect(labels(stores)).toEqual(['inserir frame-texto-1']);
+    stores.document.getState().undo();
+    expect(frameIds(stores, 'page-produto')).toEqual([NOME, PRECO, FOTO]);
+    // O id que sobra na seleção não conta para ninguém.
+    const { template, pageId } = stores.document.getState();
+    expect(propertiesState(template, pageId, [String(id)])).toEqual({ kind: 'none' });
+    expect(actions.remove()).toBe(false);
+  });
+
+  it('E13: apagar tira todos os selecionados numa entrada, limpa a seleção, e desfazer os devolve', () => {
+    const { stores, actions } = open();
+    stores.selection.getState().select([FOTO, PRECO]);
+    expect(actions.remove()).toBe(true);
+    expect(frameIds(stores, 'page-produto')).toEqual([NOME]);
+    expect(stores.selection.getState().selectedIds).toEqual([]);
+    expect(labels(stores)).toEqual(['apagar 2 frames']);
+    stores.document.getState().undo();
+    expect(stores.document.getState().template).toEqual(catalogoSimplesExample);
+  });
+
+  it('E14: frame travado não se apaga nem se duplica; sem seleção, nada', () => {
+    const { stores, actions } = open('page-capa');
+    expect([actions.remove(), actions.duplicate()]).toEqual([false, false]);
+    stores.selection.getState().select(['frame-fundo-capa']);
+    expect([actions.remove(), actions.duplicate()]).toEqual([false, false]);
+    expect(labels(stores)).toEqual([]);
+  });
+
+  it('E15: duplicar seleciona as cópias, numa entrada só; duplicar de novo parte delas', () => {
+    const { stores, actions } = open();
+    stores.selection.getState().select([NOME, PRECO]);
+    expect(actions.duplicate()).toBe(true);
+    expect(stores.selection.getState().selectedIds).toEqual([`${NOME}-2`, `${PRECO}-2`]);
+    expect(labels(stores)).toEqual(['duplicar 2 frames']);
+    actions.duplicate();
+    expect(stores.selection.getState().selectedIds).toEqual([`${NOME}-3`, `${PRECO}-3`]);
+    expect([x(stores, NOME), x(stores, `${NOME}-2`), x(stores, `${NOME}-3`)]).toEqual([10, 15, 20]);
+  });
+
+  it('E16: sem estilo no documento, texto não entra e nada muda', () => {
+    const template = structuredClone(catalogoSimplesExample);
+    template.pages = [{ id: 'vazia', label: 'Vazia', frames: [] }];
+    template.textStyles = {};
+    const stores = createEditorStores(template);
+    const actions = createEditorActions(stores, () => null);
+    expect(actions.insert('text')).toBeNull();
+    expect(labels(stores)).toEqual([]);
+    expect(actions.insert('rect')).toBe('frame-retangulo-1');
   });
 });

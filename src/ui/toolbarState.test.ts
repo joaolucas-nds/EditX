@@ -3,6 +3,7 @@ import { catalogoSimplesExample } from '../template/__examples__/catalogo-simple
 import {
   ALIGN_COMMANDS,
   DISTRIBUTE_COMMANDS,
+  INSERT_COMMANDS,
   isEnabled,
   runCommand,
   toolbarState,
@@ -29,6 +30,7 @@ const ALL: readonly ToolbarCommand[] = [
   { kind: 'export' },
   { kind: 'undo' },
   { kind: 'redo' },
+  ...INSERT_COMMANDS,
   ...ALIGN_COMMANDS,
   ...DISTRIBUTE_COMMANDS,
 ];
@@ -83,6 +85,7 @@ describe('toolbarState', () => {
         exportPage: () => calls.push('export'),
         undo: () => calls.push('undo'),
         redo: () => calls.push('redo'),
+        insert: (kind) => calls.push(`insert:${kind}`),
         actions: {
           align: (edge) => calls.push(`align:${edge}`) > 0,
           distribute: (axis) => calls.push(`distribute:${axis}`) > 0,
@@ -94,7 +97,9 @@ describe('toolbarState', () => {
           ? `align:${command.edge}`
           : command.kind === 'distribute'
             ? `distribute:${command.axis}`
-            : command.kind;
+            : command.kind === 'insert'
+              ? `insert:${command.frame}`
+              : command.kind;
       expect(calls).toEqual([expected]);
     }
   });
@@ -109,5 +114,13 @@ describe('toolbarState', () => {
     expect(isEnabled({ kind: 'export' }, toolbarState(input([], { canExport: false })))).toBe(
       false,
     );
+  });
+
+  it('W9: inserir está sempre ligado; o texto desliga sem estilo no documento', () => {
+    const enabled = (over: Partial<ToolbarInput>): boolean[] =>
+      INSERT_COMMANDS.map((command) => isEnabled(command, toolbarState(input([], over))));
+    expect(enabled({})).toEqual([true, true, true, true]);
+    const template = { ...catalogoSimplesExample, textStyles: {} };
+    expect(enabled({ template })).toEqual([false, true, true, true]);
   });
 });

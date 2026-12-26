@@ -115,6 +115,8 @@ EditX/
 │   │   ├── TemplateSerializer.ts  # serializeTemplate / parseTemplate — salvar e carregar .editx (DEC-013)
 │   │   ├── TemplateValidator.ts   # validateTemplate — contrato público, raiz e estilos de texto (raiz × derivado, DEC-014)
 │   │   ├── ValidationRules.ts     # motor do validador: primitivas, objeto estrito, união discriminada
+│   │   ├── FrameFactory.ts        # frame novo (texto, forma) no centro da página e cópia de frames: id livre, na frente, deslocado (puro, DEC-033)
+│   │   ├── FrameFactory.test.ts   # Testes Vitest dos frames novos e das cópias
 │   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma); validateFrame: um frame só, para o setFrameProps
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
 │   │   ├── TemplateRenderer.ts    # renderRow: o template com os valores de uma linha do CSV, para o canvas e para o lote (puro, DEC-031)
@@ -188,7 +190,7 @@ EditX/
 │   │   ├── CanvasView.tsx         # Hospeda o CanvasEngine num <div>: cria o <canvas>, ResizeObserver, dispose; liga a seleção aos stores
 │   │   ├── EditorShortcuts.ts     # Ctrl+S, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Esc (shortcutFor puro + gancho na janela, DEC-023)
 │   │   ├── EditorShortcuts.test.ts # Testes Vitest dos atalhos
-│   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar → uma entrada de desfazer (DEC-024; sem atalho de alinhar até a Toolbar)
+│   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar (DEC-024); inserir, apagar, duplicar (DEC-033) → uma entrada de desfazer cada
 │   │   ├── EditorActions.test.ts  # Testes Vitest das ações (stores em Node, relógio falso)
 │   │   ├── Toolbar.tsx            # Barra fixa do topo: salvar, exportar a página, desfazer, refazer, página, alinhar, distribuir, arquivo e «não salvo» — só desenha (DEC-025, DEC-030)
 │   │   ├── Toolbar.module.css     # Estilo da barra (CSS Modules; cores pelas variáveis do index.css)

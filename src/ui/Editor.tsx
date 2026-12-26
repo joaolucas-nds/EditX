@@ -4,11 +4,12 @@
  * O editor de um projeto aberto: a Toolbar em cima (desfazer, refazer, página, alinhar, distribuir — DEC-025) e a
  * página ativa no canvas, com seleção (um ou vários frames), mover, redimensionar, setas e os atalhos de desfazer; à
  * esquerda, o LayersList (as camadas da página — DEC-028); à direita, o PropertiesPanel (as propriedades do frame
- * selecionado — DEC-026). Salvar (botão e Ctrl+S) e o aviso ao fechar a aba com mudança são da DEC-030; os dados do CSV,
+ * selecionado — DEC-026). Inserir, apagar e duplicar são da DEC-033. Salvar (botão e Ctrl+S) e o aviso ao fechar a aba com mudança são da DEC-030; os dados do CSV,
  * embaixo das camadas, da DEC-031. Os stores nascem UMA vez por montagem: abrir outro projeto remonta o Editor (`key`).
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useStore } from 'zustand';
 import styles from '../App.module.css';
 import { decodeImageInBrowser } from '../canvas/FrameImage';
@@ -24,6 +25,7 @@ import { createEditorStores } from '../store/documentStore';
 import { createExportStore } from '../store/exportStore';
 import { createSaveStore, isDirty } from '../store/saveStore';
 import type { SaveTarget } from '../store/saveStore';
+import type { NewFrameKind } from '../template/FrameFactory';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import { FontRegistry } from '../text/FontRegistry';
 import type { Transform } from '../types/frame.types';
@@ -160,6 +162,17 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
   );
   useEditorShortcuts(stores, actions, saveNow);
 
+  /** O campo do texto fixo no painel (só existe com um texto fixo selecionado). */
+  const contentField = useRef<HTMLTextAreaElement>(null);
+  /** Insere um frame; o texto novo abre o campo do conteúdo, com tudo marcado: digitar já o substitui (DEC-033). */
+  const insertFrame = (kind: NewFrameKind): void => {
+    // O painel tem de mostrar o frame novo ANTES do foco: o campo guarda, no foco, em que frame gravar.
+    flushSync(() => actions.insert(kind));
+    if (kind !== 'text') return;
+    contentField.current?.focus();
+    contentField.current?.select();
+  };
+
   // O projeto que já tem CSV reabre com os dados (DEC-031). A leitura em curso ignora a 2ª montagem do StrictMode.
   useEffect(() => {
     void csv.getState().refresh();
@@ -201,6 +214,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
           onSave={saveNow}
           exporting={exporting}
           onExport={exportNow}
+          onInsert={insertFrame}
         />
       </div>
       <aside className={styles.layers}>
@@ -228,7 +242,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
         <BatchNotice stores={stores} batch={batch} />
       </div>
       <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
-        <PropertiesPanel stores={stores} />
+        <PropertiesPanel stores={stores} actions={actions} contentRef={contentField} />
       </aside>
     </div>
   );

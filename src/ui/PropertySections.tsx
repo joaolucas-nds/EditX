@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import type { EditorStores } from '../store/documentStore';
 import { ChoiceField } from './ChoiceField';
 import { ColorField } from './ColorField';
@@ -24,6 +24,8 @@ export interface FrameSectionViewProps {
   section: FrameSection;
   /** As cores da marca, para as amostras dos campos de cor. */
   brand: readonly { name: string; hex: string }[];
+  /** O campo do texto fixo, que ganha o foco quando um texto é inserido (DEC-033). */
+  contentRef?: Ref<HTMLTextAreaElement>;
 }
 
 /** As opções de uma lista, com os nomes em pt-BR. */
@@ -40,6 +42,7 @@ export function FrameSectionView({
   frameId,
   section,
   brand,
+  contentRef,
 }: FrameSectionViewProps): JSX.Element {
   /** Quem grava o campo `key` — presa ao frame de AGORA; o campo a guarda no foco. */
   const commit = (key: PropKey) => (text: string) => {
@@ -65,6 +68,7 @@ export function FrameSectionView({
         label={staticKey === 'content' ? TEXT.content : TEXT.src}
         title={staticKey === 'content' ? TEXT.contentHint : TEXT.srcHint}
         multiline={staticKey === 'content'}
+        areaRef={contentRef}
         value={state.value}
         onCommit={commit(staticKey)}
       />

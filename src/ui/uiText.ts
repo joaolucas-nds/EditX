@@ -18,6 +18,7 @@ import type {
 import type { BatchWarning } from '../export/BatchGenerator';
 import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
+import type { NewFrameKind } from '../template/FrameFactory';
 import type { FilterOperator, SkipRowsWhereFilter } from '../template/TemplateSchema';
 import type { GeometryKey } from './propertiesState';
 
@@ -67,6 +68,14 @@ export const UI_TEXT = {
   undo: 'Desfazer (Ctrl+Z)',
   redo: 'Refazer (Ctrl+Shift+Z)',
   page: 'Página',
+  /** Inserir um frame no centro da página (DEC-033). */
+  insert: {
+    text: 'Inserir texto',
+    rect: 'Inserir retângulo',
+    ellipse: 'Inserir elipse',
+    line: 'Inserir linha',
+    noStyle: 'Inserir texto (o documento não tem estilo de texto)',
+  } satisfies Record<NewFrameKind | 'noStyle', string>,
   align: {
     left: 'Alinhar à esquerda',
     hcenter: 'Centralizar na horizontal',
@@ -218,6 +227,11 @@ export const UI_TEXT = {
     /** Com vários frames o painel não edita (DEC-026). */
     many: (count: number): string => `${count} frames selecionados`,
     manyHint: 'Alinhar e distribuir estão na barra de cima.',
+    /** Os botões do que está selecionado (DEC-033). */
+    duplicate: 'Duplicar',
+    duplicateHint: 'Duplicar (Ctrl+D)',
+    remove: 'Apagar',
+    removeHint: 'Apagar (Delete)',
     types: { text: 'Texto', image: 'Imagem', shape: 'Forma' } satisfies Record<
       Frame['type'],
       string

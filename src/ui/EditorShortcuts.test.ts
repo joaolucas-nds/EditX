@@ -50,6 +50,24 @@ describe('shortcutFor', () => {
   });
 });
 
+describe('shortcutFor — apagar e duplicar (DEC-033)', () => {
+  it('K10: Delete e Backspace apagam; com Ctrl, Shift ou Alt, não', () => {
+    for (const key of ['Delete', 'Backspace']) {
+      expect(shortcutFor(press(key))).toBe('remove');
+      expect(shortcutFor(press(key, { ctrlKey: true }))).toBeNull();
+      expect(shortcutFor(press(key, { shiftKey: true }))).toBeNull();
+      expect(shortcutFor(press(key, { altKey: true }))).toBeNull();
+    }
+  });
+
+  it('K11: Ctrl+D (ou Cmd+D) duplica; Ctrl+Shift+D e D sozinho, não', () => {
+    expect(shortcutFor(press('d', { ctrlKey: true }))).toBe('duplicate');
+    expect(shortcutFor(press('d', { metaKey: true }))).toBe('duplicate');
+    expect(shortcutFor(press('D', { ctrlKey: true, shiftKey: true }))).toBeNull();
+    expect(shortcutFor(press('d'))).toBeNull();
+  });
+});
+
 describe('nudgeFor', () => {
   it('K7: cada seta dá a sua direção; com Shift, o passo grande', () => {
     expect(nudgeFor(press('ArrowLeft'))).toEqual({ dx: -1, dy: 0, big: false });

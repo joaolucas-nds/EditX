@@ -1,8 +1,8 @@
 /**
  * EditorShortcuts.ts
  *
- * Atalhos de teclado do editor (DEC-021, DEC-023, DEC-024, DEC-030): salvar, desfazer, refazer,
- * limpar e selecionar tudo, e as setas para empurrar. Ficam no host, não no canvas: valem para a janela
+ * Atalhos de teclado do editor (DEC-021, DEC-023, DEC-024, DEC-030, DEC-033): salvar, desfazer, refazer,
+ * limpar e selecionar tudo, apagar, duplicar, e as setas para empurrar. Ficam no host, não no canvas: valem para a janela
  * inteira, e o canvas não tem foco de teclado. `shortcutFor` e `nudgeFor` são puras (testadas em
  * Node); `useEditorShortcuts` só as liga ao `keydown`. Alinhar e distribuir NÃO têm atalho até a
  * Toolbar (DEC-024).
@@ -13,7 +13,8 @@ import type { EditorStores } from '../store/documentStore';
 import type { EditorActions } from './EditorActions';
 
 /** O que uma tecla faz no editor. */
-export type EditorShortcut = 'save' | 'undo' | 'redo' | 'deselect' | 'selectAll';
+export type EditorShortcut =
+  'save' | 'undo' | 'redo' | 'deselect' | 'selectAll' | 'remove' | 'duplicate';
 
 /** O que interessa de um `KeyboardEvent` para decidir o atalho. */
 export interface ShortcutKey {
@@ -26,20 +27,23 @@ export interface ShortcutKey {
 
 /**
  * O atalho desta tecla, ou `null`. Ctrl (ou Cmd no Mac) + Z desfaz; + Shift + Z refaz, e
- * Ctrl + Y também (o atalho do Windows); Ctrl + A seleciona tudo; Ctrl + S salva; Esc limpa a
- * seleção. Com Alt, nada.
+ * Ctrl + Y também (o atalho do Windows); Ctrl + A seleciona tudo; Ctrl + S salva; Ctrl + D
+ * duplica; Esc limpa a seleção; Delete e Backspace apagam. Com Alt, nada.
  */
 export function shortcutFor(event: ShortcutKey): EditorShortcut | null {
   if (event.altKey) return null;
   const key = event.key.toLowerCase();
   const command = event.ctrlKey || event.metaKey;
   if (!command) {
-    return key === 'escape' && !event.shiftKey ? 'deselect' : null;
+    if (event.shiftKey) return null;
+    if (key === 'escape') return 'deselect';
+    return key === 'delete' || key === 'backspace' ? 'remove' : null;
   }
   if (key === 'z') return event.shiftKey ? 'redo' : 'undo';
   if (key === 'y' && !event.shiftKey) return 'redo';
   if (key === 'a' && !event.shiftKey) return 'selectAll';
   if (key === 's' && !event.shiftKey) return 'save';
+  if (key === 'd' && !event.shiftKey) return 'duplicate';
   return null;
 }
 
@@ -101,6 +105,14 @@ export function useEditorShortcuts(
         if (!event.repeat) save();
         return;
       }
+      // Duplicar também: num campo, o Ctrl+D abriria os favoritos. O digitado entra na cópia.
+      if (shortcut === 'duplicate') {
+        event.preventDefault();
+        if (event.repeat) return; // tecla presa não enche a página de cópias
+        commitFocusedField();
+        actions.duplicate();
+        return;
+      }
       if (isTypingTarget(event.target)) return;
       const nudge = nudgeFor(event);
       if (nudge !== null) {
@@ -113,6 +125,7 @@ export function useEditorShortcuts(
       if (shortcut === 'undo') stores.document.getState().undo();
       else if (shortcut === 'redo') stores.document.getState().redo();
       else if (shortcut === 'selectAll') actions.selectAll();
+      else if (shortcut === 'remove') actions.remove();
       else stores.selection.getState().clear();
     };
     window.addEventListener('keydown', onKeyDown);

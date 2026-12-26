@@ -9,6 +9,8 @@
 
 import { selectableFrames } from '../canvas/SelectionGeometry';
 import type { AlignEdge, DistributeAxis } from '../canvas/SelectionLayout';
+import { newTextStyle } from '../template/FrameFactory';
+import type { NewFrameKind } from '../template/FrameFactory';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { EditorActions } from './EditorActions';
 
@@ -18,8 +20,14 @@ export type ToolbarCommand =
   | { kind: 'export' }
   | { kind: 'undo' }
   | { kind: 'redo' }
+  | { kind: 'insert'; frame: NewFrameKind }
   | { kind: 'align'; edge: AlignEdge }
   | { kind: 'distribute'; axis: DistributeAxis };
+
+/** Os botões de inserir, na ordem da barra (DEC-033). */
+export const INSERT_COMMANDS: readonly ToolbarCommand[] = (
+  ['text', 'rect', 'ellipse', 'line'] as const
+).map((frame) => ({ kind: 'insert', frame }));
 
 /** Os botões de alinhar, na ordem da barra: três no eixo horizontal, três no vertical. */
 export const ALIGN_COMMANDS: readonly ToolbarCommand[] = (
@@ -51,6 +59,8 @@ export interface ToolbarState {
   canExport: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  /** Texto pede um estilo, e o editor ainda não os cria (DEC-033). */
+  canInsertText: boolean;
   /**
    * A que o alinhamento se refere (DEC-024): um frame selecionável, à página; dois ou mais, à
    * seleção; nenhum, `null` (os botões de alinhar ficam desligados).
@@ -77,6 +87,7 @@ export function toolbarState(input: ToolbarInput): ToolbarState {
     canExport: input.canExport,
     canUndo: input.canUndo,
     canRedo: input.canRedo,
+    canInsertText: newTextStyle(input.template) !== undefined,
     alignTarget: count === 0 ? null : count === 1 ? 'page' : 'selection',
     canDistribute: count >= 3,
     pages: input.template.pages.map((page) => ({ id: page.id, label: page.label })),
@@ -95,6 +106,8 @@ export function isEnabled(command: ToolbarCommand, state: ToolbarState): boolean
       return state.canUndo;
     case 'redo':
       return state.canRedo;
+    case 'insert':
+      return command.frame !== 'text' || state.canInsertText;
     case 'align':
       return state.alignTarget !== null;
     case 'distribute':
@@ -108,6 +121,7 @@ export interface ToolbarDeps {
   exportPage(): unknown;
   undo(): unknown;
   redo(): unknown;
+  insert(kind: NewFrameKind): unknown;
   actions: Pick<EditorActions, 'align' | 'distribute'>;
 }
 
@@ -125,6 +139,9 @@ export function runCommand(command: ToolbarCommand, deps: ToolbarDeps): void {
       return;
     case 'redo':
       deps.redo();
+      return;
+    case 'insert':
+      deps.insert(command.frame);
       return;
     case 'align':
       deps.actions.align(command.edge);

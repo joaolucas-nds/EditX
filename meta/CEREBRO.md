@@ -115,12 +115,19 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
   v1.173.0 em 2026-12-22: as três skills gravadas no lugar, `sha1` igual ao do pacote), embora o kit diga que ela recusa.
   Vale a regra das «Regras de higiene»: uma tentativa por conversa, relendo o `sha1`; se um dia recusar, pasta-pai e
   `copy /Y`, sem contornar.
-- **Passo manual do dono vem com o comando pronto** (circular do KCM de 2026-12-25, a pedido do dono): caminho completo, num
-  bloco só dele, que rode no PowerShell e no CMD. Abrir arquivo: `notepad "<caminho>"`. Abrir pasta, página ou visor HTML:
-  `explorer "<caminho ou URL>"`. Copiar um texto para colar em outro lugar: `powershell -NoProfile -Command "Get-Content -Raw
-  -Encoding UTF8 -LiteralPath '<caminho>' | Set-Clipboard"` (numa linha só). Programa com caminho entre aspas: `powershell
-  -NoProfile -Command "& '<programa>' <argumentos>"`. Só o de copiar foi testado no Windows do dono; se outro falhar,
-  ajuste aqui.
+- **Entrega ao dono — chat primeiro, comando por último** (circular do KCM de 2026-12-25, que substitui a do mesmo dia):
+  1. **O que ele vai ver ou ler vai no chat, como arquivo enviado na resposta** (a ferramenta de enviar arquivo, com
+     exibição): imagem, GIF, página HTML, rascunho em `.md`. Sem comando ao lado, sem colar o texto inteiro, sem mandar só o
+     caminho. A cópia fica no lugar de sempre. Só se a conversa não tiver como mostrar, diga isso e dê o comando. Página da
+     web vai como link.
+  2. **O que você consegue gravar, você grava.** Carta vai para a pasta-pai do destino, conferida com `ls`. Sem acesso,
+     peça-o; se não vier, dê um comando que copie o arquivo para lá.
+  3. **Comando pronto só para o que depende da mão dele:** git, colar as Instruções no painel, abrir um programa ou uma
+     pasta. Caminho completo, num bloco só dele, que rode no PowerShell e no CMD. Pasta: `explorer "<caminho>"`. Instruções:
+     `powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath '<caminho>' | Set-Clipboard"` (numa linha
+     só). Programa: `powershell -NoProfile -Command "& '<programa>' <argumentos>"`. Só o de copiar foi testado no Windows do
+     dono; se outro falhar, ajuste aqui.
+  4. **Regra nova não troca prática que já é melhor:** antes de aplicar uma, compare com o que você já faz.
 - **Conferir a abertura de pasta no navegador embutido** (medido em 2026-12-22, parte 1 da DEC-030): o painel é o
   app Claude (Chromium 156) SEM `showDirectoryPicker` — a tela mostra o caminho do Firefox/Safari (`<input
   webkitdirectory>`, aviso «só para leitura», sem «Reabrir»). O caminho do Chrome/Edge (seletor, «Reabrir», permissão,
