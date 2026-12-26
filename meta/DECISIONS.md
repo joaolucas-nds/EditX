@@ -1375,6 +1375,23 @@ cria estilos (F2).
 - **Negativas:** posicionar e dimensionar é um passo a mais por frame; o projeto novo tem uma página só.
 - **Riscos:** quatro estilos podem não bastar até a F2; lista de imagens numa pasta grande (não medido).
 
+### Parte 3 (2026-12-26) — moeda (dono) e escolhas técnicas do chat
+- **Como uma coluna vira moeda (dono):** escolhe-se no painel do frame, em «Formato da coluna»; nada é adivinhado ao
+  importar, porque um palpite errado sairia em todos os PNG. O formato é da coluna: vale para todos os frames dela e para o
+  nome dos arquivos.
+- **Estilo «preço» (dono):** só ao inserir uma coluna que já é moeda. Mudar o formato não troca a letra nem o ajuste de um
+  frame que já existe. O estilo se acha pelo nome, sem diferenciar acento e maiúsculas; sem ele, vale o primeiro.
+- **O `.editx` nasce gravado,** com o nome da pasta: um projeto só na memória nasceria «salvo», sem ter o que salvar até a
+  primeira mudança. Se apareceu um `.editx` desde a abertura, abre o que está lá; nunca grava por cima.
+- **Formatos:** A4 a 300 dpi, sangria de 3 mm, CMYK, tipo `poster`; story (`story`) e post (`poster`) em px, sem sangria,
+  RGB. **Estilos:** Montserrat; título 40, subtítulo 24, texto 14 e preço 48 pt no papel; 60, 38, 26 e 64 na tela; preço em
+  vermelho, o resto quase preto. Nenhum herda de outro. O teste AR5 garante que «R$ 1.234,56» cabe inteiro nos quatro.
+- **Pasta das fotos** (`imageBasePath`): a subpasta com mais imagens na hora de criar; no empate ou sem imagens, a raiz. O
+  CSV costuma trazer só o nome do arquivo, e a tela não tem onde escolher a pasta. Palpite que erra quando o CSV já traz a
+  pasta no valor (`fotos/coca.png`) ou as fotos chegam depois, noutra subpasta.
+- **A página não nasce como de dados,** e o nome dos arquivos é `{nome}`; sem essa coluna, «linha N».
+- **Paleta vazia:** o projeto não tem marca ainda, e a tela não edita a paleta (F2); forma nova sai cinza.
+
 ---
 
 ## Template para novo ADR (copie e preencha)

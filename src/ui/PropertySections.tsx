@@ -1,8 +1,11 @@
 import type { JSX, Ref } from 'react';
 import type { EditorStores } from '../store/documentStore';
+import type { ColumnFormat } from '../template/TemplateSchema';
 import { ChoiceField } from './ChoiceField';
 import { ColorField } from './ColorField';
 import {
+  COLUMN_FORMATS,
+  commitColumnFormat,
   commitProp,
   FILL_TYPES,
   IMAGE_ALIGNS,
@@ -33,6 +36,17 @@ export interface FrameSectionViewProps {
 /** As opções de uma lista, com os nomes em pt-BR. */
 const choices = <T extends string>(values: readonly T[], names: Record<T, string>) =>
   values.map((value) => ({ value, label: names[value] }));
+
+/** Os formatos da lista; o da coluna entra no topo se não for um deles (um `.editx` com dólar, por exemplo). */
+function formatChoices(current: ColumnFormat) {
+  const known = COLUMN_FORMATS.map((format) => ({
+    value: format ?? '',
+    label: TEXT.formats[format ?? 'none'],
+  }));
+  return known.some(({ value }) => value === (current ?? ''))
+    ? known
+    : [{ value: current ?? '', label: current ?? '' }, ...known];
+}
 
 /**
  * A seção do tipo do frame no PropertiesPanel (DEC-026, wo0029): texto, imagem ou forma. Só
@@ -104,6 +118,19 @@ export function FrameSectionView({
               </p>
             )}
             {source(section.source, 'content')}
+            {section.source.role === 'data' && section.source.format !== undefined && (
+              <ChoiceField
+                key="columnFormat"
+                label={TEXT.format}
+                value={section.source.format ?? ''}
+                choices={formatChoices(section.source.format)}
+                onChoose={(value) => {
+                  if (section.source.role !== 'data') return;
+                  const format = value === '' ? null : (value as ColumnFormat);
+                  commitColumnFormat(stores, section.source.column, format);
+                }}
+              />
+            )}
             <ChoiceField
               key="overflowMode"
               label={TEXT.overflow}

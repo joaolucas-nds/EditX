@@ -95,10 +95,6 @@ Em catálogos, a página de produto se repete por linha do CSV; a capa é estát
 flag o sistema não sabe qual página repetir. **Prioridade:** alta — sem isso, catálogos
 multipágina não funcionam.
 
-### 2026-05-24 — Formatadores nativos de coluna CSV
-`currency:BRL`, `date:DD/MM/YYYY`, `uppercase` — evita o usuário formatar dados antes de
-importar. **Prioridade:** média — já está no schema (`columns[].format`).
-
 ### 2026-05-24 — `fallback` em frames de imagem
 Em lotes de 500 produtos, é provável que alguns não tenham imagem. Sem fallback, o frame
 quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.fallback`).
@@ -168,7 +164,7 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   tipo ficarem difíceis de distinguir na lista, ou quando o usuário pedir para nomear um frame.
 - **Destacar o frame no canvas ao passar o mouse na lista** (como o Canva) — fora da DEC-028: pede um desenho novo no
   canvas. **Volta quando** achar um frame pequeno ou coberto pela lista ficar difícil.
-- **Criar projeto novo a partir de um modelo** (cartaz de oferta, catálogo com capa) — a pasta sem `.editx` vai oferecer um
+- **Criar projeto novo a partir de um modelo** (cartaz de oferta, catálogo com capa) — a pasta sem `.editx` oferece um
   projeto em branco (DEC-033, parte 3); os modelos prontos seguem aqui. **Volta com** a «Biblioteca de templates».
 - **Salvar sozinho** (um instante depois de cada mudança, como Canva e Figma) — fora da DEC-030: o `.editx` no disco é o
   que o lote lê e o que vai para a gráfica, e passaria por todos os estados intermediários. **Volta quando** alguém
@@ -185,6 +181,11 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   arraste no vazio com a seleção. **Volta quando** posicionar e dimensionar depois do clique cansar.
 - **Miniaturas na lista de imagens** — sugestão do chat (parte 2 da DEC-033): a lista mostra só o nome e a pasta; abrir
   centenas de fotos para desenhar miniaturas custaria tempo e memória. **Volta quando** o nome não bastar para escolher.
+- **Sugerir a moeda ao importar** («a coluna Preço parece dinheiro; mostrar como R$?») — sugestão do chat: o dono preferiu
+  escolher no painel a adivinhar (DEC-033, parte 3); perguntar não erra sozinho. **Volta quando** esquecer de escolher o
+  formato virar erro repetido.
+- **Escolher na tela a pasta das fotos do CSV** (`imageBasePath`) — sugestão do chat: o projeto novo a adivinha (DEC-033,
+  parte 3). **Volta quando** o palpite errar num projeto de verdade, ou com o `ImageResolver.ts` (F3).
 - **Trazer uma imagem de qualquer lugar do computador,** copiada para a pasta do projeto — fora da DEC-033: só no Chrome e no
   Edge. **Volta quando** pôr o logo na pasta à mão for o que atrapalha.
 - **Criar, duplicar e apagar páginas** — fora da DEC-033: o projeto do zero tem uma página. **Volta quando** alguém quiser
@@ -209,6 +210,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 *Uma ideia só migra para cá quando o código correspondente estiver de fato funcionando, não quando apenas
 especificado no schema ou decidido em DECISIONS.md.*
 
+- **Formatadores nativos de coluna CSV** (2026-05-24: `currency:BRL`, `date:DD/MM/YYYY`, `uppercase`) — **feitos:** aplicados na
+  parte 2 da DEC-031 e escolhidos na tela desde a parte 3 da DEC-033.
 - **`CanvasEngine.ts` acima das ~300 linhas** (adiada na wo0020) — **feita na wo0022:** a conversão de desenho em
   objeto do Fabric foi para `canvas/FrameObjects.ts`; o engine foi de 388 para 294 linhas, sem mudança de
   comportamento.

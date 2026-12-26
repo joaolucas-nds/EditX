@@ -11,7 +11,7 @@ import type { EditorStores, FrameProps } from '../store/documentStore';
 import { DEFAULT_MIN_FONT_SIZE } from '../template/FrameFactory';
 import { validateFrame } from '../template/FrameValidator';
 import { resolveStyle } from '../template/StyleRegistry';
-import type { EditxTemplate } from '../template/TemplateSchema';
+import type { ColumnFormat, EditxTemplate } from '../template/TemplateSchema';
 import type {
   Frame,
   ImageFit,
@@ -38,6 +38,15 @@ export const IMAGE_ALIGNS: readonly ImageHorizontalAlign[] = ['left', 'center', 
 export const FILL_TYPES: readonly ShapeFill['type'][] = ['none', 'solid'];
 export const STROKE_STYLES: readonly StrokeStyle[] = ['solid', 'dashed', 'dotted'];
 
+/** Os formatos de coluna que a tela oferece (DEC-033, parte 3); o `.editx` aceita outras moedas e datas. */
+export const COLUMN_FORMATS = [
+  null,
+  'currency:BRL',
+  'date:DD/MM/YYYY',
+  'uppercase',
+  'lowercase',
+] as const satisfies readonly ColumnFormat[];
+
 /** Os valores do estilo resolvido, mostrados só para ler: o estilo se escolhe, não se edita. */
 export interface StyleSummary {
   fontFamily: string;
@@ -58,7 +67,14 @@ export interface ColumnOption {
 
 /** De onde vem o conteúdo: fixo (o texto ou o caminho) ou uma coluna do CSV. */
 export type SourceState =
-  { role: 'static'; value: string } | { role: 'data'; column: string; columns: ColumnOption[] };
+  | { role: 'static'; value: string }
+  | {
+      role: 'data';
+      column: string;
+      columns: ColumnOption[];
+      /** O formato da coluna; `undefined` = não se escolhe (coluna de imagem, ou fora do mapeamento). */
+      format?: ColumnFormat;
+    };
 
 /** O que a seção do tipo do frame mostra. */
 export type FrameSection =
@@ -120,10 +136,12 @@ function columnsFor(template: EditxTemplate, frame: TextFrame | ImageFrame, curr
 
 function sourceOf(template: EditxTemplate, frame: TextFrame | ImageFrame): SourceState {
   if (frame.role === 'data') {
+    const definition = template.csvMapping.columns.find((c) => c.csvName === frame.csvColumn);
     return {
       role: 'data',
       column: frame.csvColumn,
       columns: columnsFor(template, frame, frame.csvColumn),
+      ...(frame.type === 'text' && definition?.type === 'text' && { format: definition.format }),
     };
   }
   return { role: 'static', value: frame.type === 'text' ? frame.content : frame.src };
@@ -274,4 +292,22 @@ export function commitProp(
     return false;
   }
   return stores.document.getState().setFrameProps(frameId, change, { label: `${key} ${frameId}` });
+}
+
+/**
+ * Muda o formato da coluna `csvName` (DEC-033, parte 3). É da COLUNA, não do frame: vale para todos os frames ligados a
+ * ela e para o nome dos arquivos gerados. O estilo e o ajuste do texto dos frames que já existem ficam como estão. Uma
+ * entrada de desfazer.
+ *
+ * @returns se o documento mudou.
+ */
+export function commitColumnFormat(
+  stores: EditorStores,
+  csvName: string,
+  format: ColumnFormat,
+): boolean {
+  return stores.document.getState().updateTemplate(`formato de ${csvName}`, (draft) => {
+    const column = draft.csvMapping.columns.find((candidate) => candidate.csvName === csvName);
+    if (column !== undefined) column.format = format;
+  });
 }

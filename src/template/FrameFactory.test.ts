@@ -197,6 +197,15 @@ describe('newColumnFrame', () => {
     expect(fontSize).toBe(style.fontSize);
   });
 
+  it('AP18: só a coluna de moeda nasce com o estilo «preço», e só se o documento tem um', () => {
+    const template = structuredClone(catalogoSimplesExample);
+    template.textStyles = { ...template.textStyles, Preço: { basedOn: 'titulo-produto' } };
+    const price = { csvName: 'preco', format: 'currency:BRL' } as const;
+    expect(make(price, template)).toMatchObject({ textStyle: 'Preço' });
+    expect(make({ csvName: 'preco' }, template)).toMatchObject({ textStyle: 'titulo-produto' });
+    expect(make(price)).toMatchObject({ textStyle: 'titulo-produto' });
+  });
+
   it('AP13: o id sai do nome da coluna, sem acento nem espaço, e não repete', () => {
     expect(make({ csvName: ' Preço de Venda (R$)' }).id).toBe('frame-preco-de-venda-r');
     expect(make({ csvName: '価格' }).id).toBe('frame-coluna');

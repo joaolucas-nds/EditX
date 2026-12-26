@@ -30,7 +30,7 @@ mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com 
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. Abrir e salvar
 projeto = pasta (DEC-030), importar o CSV com a página mostrando uma linha de verdade (DEC-031) e gerar os PNG em lote
-(DEC-032) estão prontos. O objetivo imediato é criar frame no editor, que é o que falta ao critério da F1.
+(DEC-032) estão prontos. Criar frames e projeto do zero (DEC-033) fecha o critério da F1; a versão v0.1.0 espera o dono.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -117,6 +117,8 @@ EditX/
 │   │   ├── ValidationRules.ts     # motor do validador: primitivas, objeto estrito, união discriminada
 │   │   ├── FrameFactory.ts        # frame novo (texto, forma, coluna do CSV, imagem da pasta) no centro da página, e cópia de frames (puro, DEC-033)
 │   │   ├── FrameFactory.test.ts   # Testes Vitest dos frames novos e das cópias
+│   │   ├── NewProject.ts          # projeto do zero: os formatos, a página em branco e os quatro estilos (puro, DEC-033)
+│   │   ├── NewProject.test.ts     # Testes Vitest (AR1–AR6)
 │   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma); validateFrame: um frame só, para o setFrameProps
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
 │   │   ├── TemplateRenderer.ts    # renderRow: o template com os valores de uma linha do CSV, para o canvas e para o lote (puro, DEC-031)
@@ -138,8 +140,8 @@ EditX/
 │   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» (`ProjectFiles`), com a lista de CSV (`ProjectData`), + UrlProjectFiles (fetch; desenvolvimento) (DEC-019, DEC-031)
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
 │   │   ├── ProjectFolder.ts       # a pasta aberta: pelo handle do Chrome/Edge (grava) ou pela lista do webkitdirectory (só lê); lista os .editx da raiz; `WritableFolder` grava (DEC-030)
-│   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial (puro, DEC-030)
-│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O13)
+│   │   ├── openProject.ts         # abrir a pasta: nenhum / vários / um .editx, inválido com os erros; a página inicial; `createProject`: o projeto do zero (puro, DEC-030, DEC-033)
+│   │   ├── openProject.test.ts    # Testes Vitest com pastas falsas (O1–O20)
 │   │   └── browserFolders.ts      # a ponte com o navegador: seletor de pasta, webkitdirectory, pasta recente no IndexedDB, a permissão e o download (sem teste)
 │   │
 │   ├── csv/
@@ -210,7 +212,7 @@ EditX/
 │   │   ├── propertiesState.ts     # O que o painel mostra e como o digitado vira `transform` — puro (DEC-026)
 │   │   ├── propertiesState.test.ts # Testes Vitest do painel sem React (Q1–Q7)
 │   │   ├── frameProps.ts          # As seções por tipo: o que mostram e como o escolhido vira setFrameProps — puro (wo0029)
-│   │   ├── frameProps.test.ts     # Testes Vitest das seções (X1–X9)
+│   │   ├── frameProps.test.ts     # Testes Vitest das seções (X1–X11)
 │   │   ├── decimalText.ts         # Número digitado ↔ texto mostrado em pt-BR (vírgula ou ponto; nada de parseFloat)
 │   │   ├── decimalText.test.ts    # Testes Vitest do leitor de número (N1–N3)
 │   │   ├── colorText.ts           # Cor digitada → #RRGGBB em maiúsculas (com ou sem #, 3 ou 6 dígitos)
@@ -603,6 +605,12 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **Caixa de texto de tamanho FIXO não se dimensiona por `fontSize × lineHeight`.** A linha desenhada conta também a altura
   da fonte (1,22 na Montserrat, `TextLayout.ts`): uma caixa justa por essa conta faz o `fixed-shrink` diminuir a letra
   de um texto que caberia. O `FrameFactory.ts` dá 50% de folga, e o teste AP12 confere com a fonte real.
+- **O projeto novo depende do NOME de dois estilos e da ordem deles** (`NewProject.ts`, DEC-033): o texto novo usa o primeiro do
+  mapa, e a coluna de moeda usa o que se chama «preço». Reordenar ou renomear muda como os frames nascem, sem erro.
+- **O formato é da COLUNA (`csvMapping.columns[].format`), não do frame:** grava-se por `commitColumnFormat`, não pelo
+  `commitProp`, e muda todos os frames ligados a ela.
+- **`imageBasePath` não se escolhe na tela:** `createProject` a adivinha pela subpasta com mais imagens. Foto que não aparece
+  num projeto novo: olhe esse campo primeiro.
 - **Janela por cima do editor é `<dialog>` com `showModal`.** Os atalhos ouvem a `window`, e o `EditorShortcuts.ts` os ignora
   enquanto houver `dialog[open]`; uma janela feita com `<div>` deixaria o Delete apagar a seleção atrás dela. Desligar o
   botão focado joga o foco para o `body`: por isso a guarda é na janela inteira, não no alvo da tecla (medido em 2026-12-26).
@@ -639,4 +647,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-25 — lote completo (DEC-032). Anterior: 2026-12-23 — CSV completo (DEC-031). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-26 — projeto do zero (DEC-033). Anterior: 2026-12-25 — lote completo (DEC-032). Criação original: 2026-05-24.*

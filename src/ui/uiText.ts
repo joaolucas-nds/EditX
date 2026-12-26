@@ -19,6 +19,7 @@ import type { BatchWarning } from '../export/BatchGenerator';
 import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
 import type { ColumnBlock, NewFrameKind } from '../template/FrameFactory';
+import type { ProjectFormat } from '../template/NewProject';
 import type { FilterOperator, SkipRowsWhereFilter } from '../template/TemplateSchema';
 import type { GeometryKey } from './propertiesState';
 
@@ -210,10 +211,23 @@ export const UI_TEXT = {
     open: 'Abrir pasta…',
     example: 'Ver o exemplo',
     /** Firefox e Safari: a pasta abre só para ler (DEC-019). */
-    readOnly: 'Neste navegador a pasta abre só para leitura; salvar vai baixar o arquivo.',
+    readOnly:
+      'Neste navegador a pasta abre só para leitura; salvar vai baixar o arquivo. Pasta vazia não abre: ponha o CSV nela antes.',
     opening: 'Abrindo…',
     choose: (folder: string) => `A pasta ${folder} tem mais de um projeto. Qual abrir?`,
-    none: (folder: string) => `A pasta ${folder} não tem arquivo .editx na raiz.`,
+    /** A pasta sem `.editx` oferece criar um (DEC-033). */
+    none: (folder: string) =>
+      `A pasta ${folder} não tem projeto. Para criar um aqui, escolha o formato:`,
+    formats: {
+      'a4-portrait': { name: 'A4 em pé', size: '210 × 297 mm' },
+      'a4-landscape': { name: 'A4 deitado', size: '297 × 210 mm' },
+      story: { name: 'Story', size: '1080 × 1920 px' },
+      post: { name: 'Post quadrado', size: '1080 × 1080 px' },
+    } satisfies Record<ProjectFormat, { name: string; size: string }>,
+    filesHint: 'O CSV e as fotos também ficam nesta pasta.',
+    creating: 'Criando…',
+    createDenied: 'O navegador não deixou gravar na pasta. Abra-a de novo e permita a edição.',
+    createFailed: 'Não foi possível criar o projeto na pasta.',
     invalid: (file: string) => `O arquivo ${file} não abre:`,
     denied: 'O navegador não deu acesso à pasta. Abra-a de novo.',
     failed: 'Não foi possível ler a pasta.',
@@ -280,6 +294,15 @@ export const UI_TEXT = {
     column: 'Coluna do CSV',
     /** Sufixo da coluna do frame que não está no mapeamento com o tipo dele. */
     unmapped: 'fora do mapeamento',
+    /** «Da coluna»: vale para todos os frames ligados a ela (DEC-033). */
+    format: 'Formato da coluna',
+    formats: {
+      none: 'Como está no CSV',
+      'currency:BRL': 'Moeda (R$ 9,99)',
+      'date:DD/MM/YYYY': 'Data (31/12/2026)',
+      uppercase: 'MAIÚSCULAS',
+      lowercase: 'minúsculas',
+    },
     overflow: 'Ajuste do texto',
     overflowModes: {
       'grow-vertical': 'Cresce para baixo',

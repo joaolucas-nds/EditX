@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { serializeTemplate } from '../template/TemplateSerializer';
 import { catalogoSimplesExample } from '../template/__examples__/catalogo-simples.example';
-import { initialPageId, openFromFolder } from './openProject';
+import { createProject, guessImageFolder, initialPageId, openFromFolder } from './openProject';
 import { DirectoryProjectFolder, FileListProjectFolder } from './ProjectFolder';
 import type { DirectoryLike, FileEntryLike, RelativeFile } from './ProjectFolder';
 
@@ -192,6 +192,70 @@ describe('openFromFolder', () => {
       new DirectoryProjectFolder(fakeDir('P', { 'x.editx': wrong })),
     );
     expect(invalid.kind === 'invalid' && invalid.errors.map((e) => e.path)).toEqual(['$.type']);
+  });
+});
+
+describe('createProject', () => {
+  const now = new Date('2026-12-26T12:00:00Z');
+
+  it('O16: grava um .editx com o nome da pasta, e abrir a pasta de novo devolve o mesmo projeto', async () => {
+    const tree: Record<string, unknown> = { 'produtos.csv': 'nome', fotos: { 'a.png': 'A' } };
+    const folder = new DirectoryProjectFolder(fakeDir('Ofertas da Semana', tree));
+    const created = await createProject(folder, 'story', now);
+    if (created.kind !== 'opened') throw new Error(created.kind);
+    expect(created).toMatchObject({
+      fileName: 'Ofertas da Semana.editx',
+      modifiedAt: OPENED_AT + 1, // a data da gravação: salvar em seguida não acusa conflito
+      template: {
+        name: 'Ofertas da Semana',
+        type: 'story',
+        csvMapping: { imageBasePath: 'fotos' },
+      },
+    });
+    expect(Object.keys(tree)).toEqual(['produtos.csv', 'fotos', 'Ofertas da Semana.editx']);
+    expect(await openFromFolder(folder)).toMatchObject({
+      kind: 'opened',
+      template: created.template,
+    });
+  });
+
+  it('O17: não grava por cima: se apareceu um .editx, abre o que está lá', async () => {
+    const tree: Record<string, unknown> = { 'P.editx': EDITX };
+    const result = await createProject(new DirectoryProjectFolder(fakeDir('P', tree)), 'post', now);
+    expect(result).toMatchObject({ kind: 'opened', template: { id: catalogoSimplesExample.id } });
+    expect(tree).toEqual({ 'P.editx': EDITX });
+  });
+
+  it('O18: permissão negada não cria nada; falha na gravação lança', async () => {
+    const tree: Record<string, unknown> = {};
+    const dir = { ...fakeDir('P', tree), requestPermission: async () => 'denied' as const };
+    expect(await createProject(new DirectoryProjectFolder(dir), 'post', now)).toEqual({
+      kind: 'denied',
+    });
+    expect(tree).toEqual({});
+    const broken = new DirectoryProjectFolder(fakeDir('P', {}));
+    broken.write = async () => {
+      throw domError('QuotaExceededError');
+    };
+    await expect(createProject(broken, 'post', now)).rejects.toThrow('QuotaExceededError');
+  });
+
+  it('O19: na pasta que só lê, abre sem gravar; nome de pasta que não serve de arquivo é trocado', async () => {
+    const folder = new FileListProjectFolder(relFiles({ 'Loja/produtos.csv': '' }));
+    expect(await createProject(folder, 'a4-portrait', now)).toMatchObject({
+      kind: 'opened',
+      fileName: 'Loja.editx',
+      modifiedAt: now.getTime(),
+    });
+    const root = new DirectoryProjectFolder(fakeDir('', {}));
+    expect(await createProject(root, 'post', now)).toMatchObject({ fileName: 'projeto.editx' });
+  });
+
+  it('O20: as fotos: a pasta com mais imagens; no empate, a raiz', () => {
+    expect(guessImageFolder([])).toBe('.');
+    expect(guessImageFolder(['logo.png', 'fotos/a.jpg', 'fotos/b.jpg'])).toBe('fotos');
+    expect(guessImageFolder(['fotos/a.jpg', 'logo.png'])).toBe('.');
+    expect(guessImageFolder(['img/2026/a.jpg'])).toBe('img/2026');
   });
 });
 

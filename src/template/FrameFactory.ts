@@ -136,9 +136,18 @@ function centered(template: EditxTemplate, page: Page, width: number, height: nu
 /** O que todo frame novo tem: na frente dos outros, destravado e visível. */
 const baseOf = (page: Page) => ({ zIndex: frontZ(page), lock: false, visible: true });
 
+/** O estilo «preço» do documento, como o projeto novo o traz (`NewProject.ts`); `undefined` se ele não tem um. */
+const priceStyle = (template: EditxTemplate): string | undefined =>
+  Object.keys(template.textStyles).find((name) => columnKey(name) === 'preco');
+
 /** O que um texto novo tem, fixo ou de coluna, com a caixa de uma linha vezes `slack`; `null` sem estilo no documento. */
-function textBase(template: EditxTemplate, page: Page, overflow: OverflowConfig, slack: number) {
-  const textStyle = newTextStyle(template);
+function textBase(
+  template: EditxTemplate,
+  page: Page,
+  overflow: OverflowConfig,
+  slack: number,
+  textStyle = newTextStyle(template),
+) {
   if (textStyle === undefined) return null;
   const { fontSize, lineHeight } = resolveStyle(template.textStyles, textStyle);
   const height = fromPx(ptToPx(fontSize * lineHeight * slack), template.document.unit);
@@ -209,7 +218,8 @@ export function columnBlock(
 
 /**
  * Um frame novo ligado à coluna do CSV (DEC-033): texto ou imagem, pelo tipo dela. Moeda nasce no modo que diminui a
- * letra — preço comprido não quebra em duas linhas nem invade o que está embaixo; o resto do texto cresce para baixo.
+ * letra — preço comprido não quebra em duas linhas nem invade o que está embaixo — e com o estilo «preço», se o documento
+ * tem um; o resto do texto usa o primeiro estilo e cresce para baixo.
  *
  * @returns o frame, ou `null` se `columnBlock` o impede.
  * @throws Error se a página não existe.
@@ -246,6 +256,7 @@ export function newColumnFrame(
       ? { mode: 'fixed-shrink', anchor: 'top-left', minFontSize: DEFAULT_MIN_FONT_SIZE }
       : { mode: 'grow-vertical', anchor: 'top-left' },
     shrinks ? FIXED_TEXT_SLACK : 1,
+    shrinks ? priceStyle(template) : undefined,
   );
   return base === null ? null : { ...base, ...data };
 }

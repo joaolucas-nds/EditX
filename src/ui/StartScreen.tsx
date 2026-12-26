@@ -2,8 +2,8 @@
  * StartScreen.tsx
  *
  * A tela de entrada (DEC-030): «Reabrir <última pasta>» (Chrome/Edge — o clique dispara o pedido de permissão do
- * navegador), «Abrir pasta…» e «Ver o exemplo». Ao abrir: vários `.editx` na raiz pedem a escolha; nenhum avisa; um
- * inválido mostra os erros do validador e não abre.
+ * navegador), «Abrir pasta…» e «Ver o exemplo». Ao abrir: vários `.editx` na raiz pedem a escolha; nenhum oferece criar
+ * um projeto, com o formato (DEC-033); um inválido mostra os erros do validador e não abre.
  */
 
 import { useEffect, useState } from 'react';
@@ -13,8 +13,11 @@ import {
   recentFolderName,
   reopenRecent,
 } from '../project/browserFolders';
-import { openFromFolder } from '../project/openProject';
+import { createProject, openFromFolder } from '../project/openProject';
+import type { CreateResult } from '../project/openProject';
 import type { ProjectFolder } from '../project/ProjectFolder';
+import { PROJECT_FORMATS } from '../template/NewProject';
+import type { ProjectFormat } from '../template/NewProject';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { ValidationError } from '../template/TemplateValidator';
 import styles from './StartScreen.module.css';
@@ -37,8 +40,9 @@ interface StartScreenProps {
 /** O que a tela mostra abaixo dos botões. */
 type Notice =
   | { kind: 'idle' }
-  | { kind: 'busy' }
+  | { kind: 'busy'; text: string }
   | { kind: 'choose'; folder: ProjectFolder; fileNames: string[] }
+  | { kind: 'create'; folder: ProjectFolder }
   | { kind: 'message'; text: string }
   | { kind: 'invalid'; fileName: string; errors: ValidationError[] };
 
@@ -59,12 +63,48 @@ export function StartScreen({ onOpen, onExample }: StartScreenProps) {
     };
   }, []);
 
+  /** Leva o resultado de abrir ou criar para a tela. */
+  const show = (folder: ProjectFolder, result: CreateResult): void => {
+    switch (result.kind) {
+      case 'opened':
+        onOpen({
+          folder,
+          fileName: result.fileName,
+          template: result.template,
+          modifiedAt: result.modifiedAt,
+        });
+        return;
+      case 'choose':
+        setNotice({ kind: 'choose', folder, fileNames: result.fileNames });
+        return;
+      case 'none':
+        setNotice({ kind: 'create', folder });
+        return;
+      case 'denied':
+        setNotice({ kind: 'message', text: text.createDenied });
+        return;
+      case 'invalid':
+        setNotice({ kind: 'invalid', fileName: result.fileName, errors: result.errors });
+    }
+  };
+
+  /** Cria o projeto do zero na pasta aberta (DEC-033). */
+  const create = async (folder: ProjectFolder, format: ProjectFormat): Promise<void> => {
+    setNotice({ kind: 'busy', text: text.creating });
+    try {
+      show(folder, await createProject(folder, format));
+    } catch (error) {
+      console.error(error);
+      setNotice({ kind: 'message', text: text.createFailed });
+    }
+  };
+
   /** Abre a pasta (e o `.editx` escolhido, se já há escolha) e traduz o resultado para a tela. */
   const open = async (
     getFolder: () => Promise<ProjectFolder | null>,
     fileName?: string,
   ): Promise<void> => {
-    setNotice({ kind: 'busy' });
+    setNotice({ kind: 'busy', text: text.opening });
     try {
       const folder = await getFolder();
       if (folder === null) {
@@ -75,18 +115,7 @@ export function StartScreen({ onOpen, onExample }: StartScreenProps) {
         return;
       }
       setRecent(canPickDirectory() ? folder.name : null);
-      const result = await openFromFolder(folder, fileName);
-      if (result.kind === 'opened')
-        onOpen({
-          folder,
-          fileName: result.fileName,
-          template: result.template,
-          modifiedAt: result.modifiedAt,
-        });
-      else if (result.kind === 'choose')
-        setNotice({ kind: 'choose', folder, fileNames: result.fileNames });
-      else if (result.kind === 'none') setNotice({ kind: 'message', text: text.none(folder.name) });
-      else setNotice({ kind: 'invalid', fileName: result.fileName, errors: result.errors });
+      show(folder, await openFromFolder(folder, fileName));
     } catch (error) {
       console.error(error);
       setNotice({ kind: 'message', text: text.failed });
@@ -123,8 +152,37 @@ export function StartScreen({ onOpen, onExample }: StartScreenProps) {
       {!canPickDirectory() && <p className={styles.hint}>{text.readOnly}</p>}
 
       <div className={styles.notice} role="status">
-        {notice.kind === 'busy' && <p>{text.opening}</p>}
+        {notice.kind === 'busy' && <p>{notice.text}</p>}
         {notice.kind === 'message' && <p>{notice.text}</p>}
+        {notice.kind === 'create' && (
+          <>
+            <p>{text.none(notice.folder.name)}</p>
+            <ul className={styles.formats}>
+              {PROJECT_FORMATS.map(({ id, width, height }) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className={`${styles.button} ${styles.format}`}
+                    onClick={() => void create(notice.folder, id)}
+                  >
+                    {/* A folha na proporção do formato, com o maior lado igual em todas. */}
+                    <span className={styles.sheet} aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${(100 * width) / Math.max(width, height)}%`,
+                          height: `${(100 * height) / Math.max(width, height)}%`,
+                        }}
+                      />
+                    </span>
+                    <span>{text.formats[id].name}</span>
+                    <span className={styles.size}>{text.formats[id].size}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.filesHint}>{text.filesHint}</p>
+          </>
+        )}
         {notice.kind === 'choose' && (
           <>
             <p>{text.choose(notice.folder.name)}</p>

@@ -3,9 +3,9 @@
 Editor editorial para produção em massa: um template `.editx` (páginas, frames de texto, imagem e forma, estilos
 herdados) é preenchido com dados para gerar catálogos e peças em lote.
 
-**Estado:** em desenvolvimento, uso privado. Já funciona: leitura e validação do template, herança de estilos, canvas
-nítido em qualquer zoom, texto com fontes reais e quebra de linha, frames de imagem (caminho relativo à pasta do
-projeto) e de forma, e os stores do editor com desfazer/refazer. Próximo: seleção e arraste no canvas.
+**Estado:** em desenvolvimento, uso privado. Já funciona, de ponta a ponta: criar um projeto numa pasta
+(A4, story ou post), inserir textos, formas, imagens e colunas de um CSV, ver cada linha na página e gerar um PNG por
+produto. No Chrome e no Edge tudo é gravado na pasta; no Firefox e no Safari, baixado.
 
 ## Stack
 Vite + React + TypeScript, Fabric.js (canvas), Zustand + Immer (estado), opentype.js (métrica de fonte), Vitest.

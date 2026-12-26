@@ -6,7 +6,13 @@ import { catalogoSimplesExample } from '../template/__examples__/catalogo-simple
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { Frame } from '../types/frame.types';
 import { DEFAULT_MIN_FONT_SIZE } from '../template/FrameFactory';
-import { commitProp, frameSection, propChange } from './frameProps';
+import {
+  COLUMN_FORMATS,
+  commitColumnFormat,
+  commitProp,
+  frameSection,
+  propChange,
+} from './frameProps';
 
 const FOTO = 'frame-foto-produto';
 const NOME = 'frame-nome-produto';
@@ -37,6 +43,7 @@ describe('frameSection', () => {
           { csvName: 'preco', label: 'Preço', mapped: true },
           { csvName: 'ativo', label: 'Ativo', mapped: true },
         ],
+        format: 'currency:BRL',
       },
       mode: 'fixed-shrink',
       minFontSize: 12,
@@ -161,5 +168,37 @@ describe('commitProp', () => {
     expect(commitProp(stores, FOTO, 'borderRadius', '8')).toBe(true);
     expect(now(stores, FOTO)).toMatchObject({ borderRadius: 8 });
     expect(now(stores, PRECO)).toEqual(frame(PRECO));
+  });
+});
+
+describe('formato da coluna', () => {
+  it('X10: muda a coluna numa entrada de desfazer, e nada no frame; igual não grava', () => {
+    const stores = open();
+    const format = () =>
+      stores.document.getState().template.csvMapping.columns.find((c) => c.csvName === 'nome')
+        ?.format;
+    expect(commitColumnFormat(stores, 'nome', 'currency:BRL')).toBe(true);
+    expect(format()).toBe('currency:BRL');
+    expect(now(stores, NOME)).toEqual(frame(NOME));
+    expect(commitColumnFormat(stores, 'nome', 'currency:BRL')).toBe(false);
+    expect(commitColumnFormat(stores, 'nao-existe', 'uppercase')).toBe(false);
+    expect(stores.history.getState().past).toHaveLength(1);
+    stores.document.getState().undo();
+    expect(format()).toBeNull();
+    for (const option of COLUMN_FORMATS) commitColumnFormat(stores, 'nome', option); // todos válidos
+    expect(format()).toBe('lowercase');
+  });
+
+  it('X11: não se escolhe em texto fixo nem em coluna fora do mapeamento', () => {
+    const source = (id: string, template?: EditxTemplate) => {
+      const shown = section(id, template);
+      return shown.type === 'shape' ? null : shown.source;
+    };
+    expect(source(NOME)).toHaveProperty('format', null);
+    expect(source(TITULO)).not.toHaveProperty('format');
+    expect(source(FOTO)).not.toHaveProperty('format');
+    const template = structuredClone(catalogoSimplesExample);
+    template.csvMapping.columns = [];
+    expect(source(NOME, template)).not.toHaveProperty('format');
   });
 });
