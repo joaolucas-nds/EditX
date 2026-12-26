@@ -8,12 +8,27 @@
 > - MINOR: nova funcionalidade (novo tipo de frame, novo modo de exportação, etc.)
 > - PATCH: correção de bug sem quebrar compatibilidade
 
-**Mudanças nesta revisão (2026-11-18, wo0018):** nova linha em «Modificado» com o merge do KCM v1.151.0. Nenhuma
-versão lançada. A nota de 2026-11-10 saiu (o que ela dizia está na linha do v1.135.0 em «Modificado»).
+**Mudanças nesta revisão (2026-12-26, v0.1.0):** tudo o que estava em «Unreleased» virou a versão 0.1.0; «Planejado para
+v0.1.0» saiu, porque os itens dele estão em «Adicionado». A nota de 2026-11-18 saiu.
 
 ---
 
 ## [Unreleased] — Em desenvolvimento
+
+*Nada ainda.*
+
+---
+
+## [0.1.0] — 2026-12-26
+
+**O MVP do editor (Fase 1).** Numa pasta sem projeto, cria-se um (A4, story ou post), importa-se um CSV, inserem-se as
+colunas na página e gera-se um PNG por produto, sem escrever JSON.
+
+**Limites conhecidos:** rotação, polígono e SVG customizado não se desenham; a tela não cria estilos, páginas nem cores da
+marca, e não escolhe a pasta das fotos; não há PDF. No Firefox e no Safari a pasta abre só para leitura (salvar e gerar
+baixam arquivos), e a tela deles não foi conferida.
+
+**Formato `.editx`:** `0.1.0`. Daqui em diante, mudança que recuse ou altere um arquivo já salvo pede migração (DEC-009).
 
 ### Adicionado
 - Boilerplate do projeto: Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier
@@ -58,7 +73,7 @@ versão lançada. A nota de 2026-11-10 saiu (o que ela dizia está na linha do v
   (settings + skills `apply-wo`/`wrap`/`sondar`), `meta/workorders/_TEMPLATE.md`, `meta/SPEC.md`;
   CEREBRO fundido (seção ASU removida), INSTRUCOES reescritas (7.355 → 5.588 caracteres), cadência
   por turno/evento no lugar de «por sessão». Ver DEC-012.
-- Formato `.editx` (`0.1.0`, ainda não lançado): `TextStyle` passa a ser raiz completo
+- Formato `.editx` (antes do lançamento): `TextStyle` passa a ser raiz completo
   (`basedOn: null`) ou derivado só com as diferenças (`basedOn: "<pai>"`); novo tipo
   `TextStyleProps`. Motor do validador extraído para `ValidationRules.ts`. Ver DEC-014.
 
@@ -71,12 +86,6 @@ versão lançada. A nota de 2026-11-10 saiu (o que ela dizia está na linha do v
   (React 19/Vite 8/TS 6, não 18/5/5.4) — aceito como atualização natural do ecossistema,
   não regressão. ESLint fixado em 9.x (não 10.x) por incompatibilidade real com
   `eslint-plugin-react-hooks`. Ver DEC-011.
-
-### Planejado para v0.1.0 (MVP do editor)
-- `documentStore.ts`, `selectionStore.ts`, `historyStore.ts`
-- `CsvParser.ts` — importação e parsing de CSV
-- `BatchGenerator.ts` em Web Worker — geração PNG básica
-- UI mínima: Toolbar, PropertiesPanel, LayersList
 
 ---
 

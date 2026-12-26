@@ -4,16 +4,14 @@
 > log do dia. Médio e longo prazo NÃO ficam aqui — ficam no ROADMAP.
 > Atualizado a cada turno que muda o estado do projeto.
 
-**Mudanças nesta revisão (2026-12-02, merge do KCM v1.172.0):** o cabeçalho ganha a regra «rolante» do molde; a versão
-passa a contar 11 de 16 itens da F1 (dizia 9 de 15 — o ROADMAP ganhou itens e o STATUS ficou para trás); «Em
-progresso» ganha o que espera o dono (colar as Instruções no painel) e o contador do alarme do método C (DEC-027); a
-linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) saiu — a seleção está na DEC-023.
+**Mudanças nesta revisão (2026-12-26, v0.1.0):** a versão lançada; os itens prontos saíram do backlog (estão no CHANGELOG
+e no ROADMAP). A nota de 2026-12-02 saiu.
 
 ---
 
 ## Versão Atual
 
-**v0.0.0** — ainda não lançado (Fase 1/F1 do ROADMAP com os 17 itens prontos; falta o dono decidir a v0.1.0)
+**v0.1.0** — 2026-12-26, o MVP do editor (Fase 1/F1 do ROADMAP, concluída)
 
 ---
 
@@ -23,7 +21,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **Criar frames, parte 3 — projeto do zero e formato da coluna** *(DEC-033; escrita e conferida em 2026-12-26)* — a pasta sem `.editx` oferece criar um projeto: A4 em pé, A4 deitado, story ou post quadrado. O `.editx` nasce gravado, com o nome da pasta, uma página em branco e quatro estilos (título, subtítulo, texto, preço); nunca por cima de outro. As fotos são procuradas na subpasta com mais imagens, ou na raiz. No Firefox/Safari abre sem gravar, e salvar baixa. No painel do frame ligado a uma coluna de texto, «Formato da coluna»: como está no CSV, moeda, data, maiúsculas ou minúsculas — vale para todos os frames da coluna e para o nome dos arquivos. Coluna que já é moeda nasce com o estilo «preço». Testado em Node (AR1–AR6, O16–O20, AP18, X10–X11)
+- **Criar frames, parte 3 — projeto do zero e formato da coluna** *(DEC-033; publicada em `30c058d`, conferida em 2026-12-26)* — a pasta sem `.editx` oferece criar um projeto: A4 em pé, A4 deitado, story ou post quadrado. O `.editx` nasce gravado, com o nome da pasta, uma página em branco e quatro estilos (título, subtítulo, texto, preço); nunca por cima de outro. As fotos são procuradas na subpasta com mais imagens, ou na raiz. No Firefox/Safari abre sem gravar, e salvar baixa. No painel do frame ligado a uma coluna de texto, «Formato da coluna»: como está no CSV, moeda, data, maiúsculas ou minúsculas — vale para todos os frames da coluna e para o nome dos arquivos. Coluna que já é moeda nasce com o estilo «preço». Testado em Node (AR1–AR6, O16–O20, AP18, X10–X11)
 - **Criar frames, parte 2 — colunas do CSV e imagem da pasta** *(DEC-033; publicada em `56e04a1`, conferida em 2026-12-26)* — na seção «Dados», «Inserir na página» tem um botão por coluna do CSV: o frame nasce ligado a ela, de texto ou de imagem, e já mostra a linha da tela. Coluna com formato de moeda diminui a letra, numa caixa com folga; as outras crescem para baixo. Na página fixa os botões ficam desligados, com o motivo. Na Toolbar, «Inserir imagem» abre a lista das imagens da pasta e das subpastas (sem `gerados` e sem o que começa com ponto), com busca pelo nome, até 200 de cada vez; a imagem é aberta antes de entrar, então nasce na proporção dela e a que não abre é recusada ali. «Escolher da pasta…», no painel, troca o arquivo de uma imagem fixa. Com a lista aberta, os atalhos do editor não valem. Testado em Node (AP11–AP17, AQ1–AQ2, E17–E18, O14–O15, W6, W9)
 - **Criar frames, parte 1 — inserir texto e forma, apagar e duplicar** *(DEC-033; publicada em `a82cce6`, conferida em 2026-12-25)* — quatro botões na Toolbar (texto, retângulo, elipse, linha): um clique põe o frame no centro da página, na frente e selecionado, 5 mm deslocado se já houver um igual no lugar. O texto novo usa o primeiro estilo do documento, cresce para baixo e abre o campo do conteúdo com tudo marcado; sem estilo no documento, o botão fica desligado e diz por quê. Forma na primeira cor da marca (cinza sem ela). Apagar: Delete, Backspace ou botão no painel; duplicar: Ctrl+D (também com um campo aberto: o digitado entra na cópia) ou botão. Os dois valem para vários frames, numa entrada de desfazer; frame travado fica de fora. Frames montados em `template/FrameFactory.ts`, puro. Testado em Node (AP1–AP10, E12–E16, K10–K11, W9)
 - **Lote, parte 2 — gerar um PNG por produto** *(DEC-032; publicada em `b5cd09d`, conferida em 2026-12-25)* — botão «Gerar N PNG» no fim da seção «Dados»: um arquivo por linha do CSV e página de dados, a página fixa uma vez, em `gerados/<data e hora>/` dentro do projeto (ZIP baixado no Firefox/Safari e no exemplo, em partes de 300 MB). O filtro do template (`skipRowsWhere`) gera só as linhas que casam, e o painel diz quantas. Progresso, cancelar (na pasta, o que ficou pronto fica), e a pergunta do navegador se a aba for fechada no meio. No fim, a lista do que não saiu como o template pede, com a linha do Excel, na tela e em `avisos.txt`. Desenha num Web Worker (`export/render.worker.ts`); a organização é pura (`export/BatchGenerator.ts`). Medido na nuvem: 120 páginas A4 a 300 dpi em 33 s, a tela parando no máximo 37 ms. Testado em Node (AL1–AL4, AM1–AM8, AN1–AN6, AO1–AO2, O12–O13)
@@ -54,7 +52,7 @@ linha do sistema de documentação aponta o v1.172.0. A nota anterior (wo0020) s
 
 ## 🔧 Em Progresso
 
-*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Falta o dono decidir a v0.1.0 e a frente seguinte.*
+*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Lançada a v0.1.0; falta o dono escolher a frente seguinte.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -75,43 +73,16 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ---
 
-## 📋 Backlog (curto prazo — Fase 1, MVP do Editor)
+## 📋 Backlog (curto prazo)
 
 > Plano completo de médio/longo prazo (Fases 2–5) está no ROADMAP.md.
 > Aqui só o que é acionável já nos próximos turnos, em ordem de dependência.
 
-- [x] Boilerplate: Vite + React + TypeScript + ESLint + Prettier
-- [x] `TemplateSchema.ts` — tipos completos do `.editx`
-- [x] `TemplateSerializer.ts` — serialização/deserialização + validação de schema (+ `TemplateValidator.ts`, Vitest — wo0001)
-- [x] `StyleRegistry.ts` — estilos globais com herança (funções puras sobre o mapa do documento — wo0003, DEC-015)
-- [x] `CanvasEngine.ts` — wrapper Fabric.js: ciclo de vida, página e zoom (wo0004, DEC-016; as alças de seleção do `SelectionManager.ts` vivem nele desde a wo0020)
-- [x] `FrameText.ts` — frame de texto desenhado no canvas como contorno das letras (wo0006 + wo0007, DEC-017/DEC-018; conferido pelo dono na tela em 2026-11-15)
-- [x] `FrameImage.ts` — frame de imagem com fit modes (wo0012, DEC-019; leitura por `ProjectFiles`, exemplo servido de `public/exemplo/`)
-- [x] `FrameShape.ts` — retângulo, elipse, linha básicos (wo0014, DEC-020; polígono e SVG customizado ainda não)
 - [ ] Sanitizar `customSvg` antes do primeiro render de SVG — prometido no JSDoc de `ShapeFrame.customSvg`; fora da wo0001 (o validador só exige presença)
-- [x] `documentStore.ts` + `selectionStore.ts` + `historyStore.ts` (wo0016, DEC-021 — antes da seleção, por decisão do dono)
-- [x] `SelectionManager.ts` — seleção simples, mover (o conteúdo acompanha), redimensionar (só a caixa até soltar), Ctrl+Z/Ctrl+Shift+Z/Ctrl+Y, cache das imagens decodificadas (wo0020, DEC-021/DEC-023)
-- [x] Multi-seleção (Shift+clique, retângulo, Ctrl+A), alinhamento, distribuição e setas para empurrar (wo0023, DEC-024)
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
-- [x] Toolbar — barra fixa no topo: desfazer, refazer, página, alinhar, distribuir (wo0025, DEC-025)
-- [x] PropertiesPanel — parte 1 (posição e tamanho: wo0027) e parte 2 (texto, imagem, forma, com `setFrameProps`: wo0029), DEC-026; o campo que gravava sem digitar corrigido na wo0029; as duas partes conferidas na tela pelo chat (wo0028, wo0030)
-- [x] LayersList — as camadas da página mostrada (DEC-028; entregue e conferido na tela em 2026-12-22)
-- [x] Abrir projeto = pasta, parte 1 — tela de entrada («Reabrir <último>», «Abrir pasta…», «Ver o exemplo»), as duas pastas (`showDirectoryPicker` no Chrome/Edge com o handle no IndexedDB; `<input webkitdirectory>` no Firefox/Safari), lista quando há vários `.editx`, aviso quando não há nenhum, erros do validador quando o `.editx` é inválido (DEC-019, DEC-030; análise `meta/analises/261222-ANALISE-abrir-projeto-pasta.md`) — publicada em `e76f98a` e conferida no navegador embutido em 2026-12-22 (caminho do Firefox/Safari, por pasta simulada)
-- [x] Conferir no Chrome do dono o caminho do Chrome/Edge da parte 1 — «tudo ok» [relatado pelo dono, 2026-12-22]
-- [x] Erro do `.editx` inválido mostrava o caminho duas vezes — corrigido junto da parte 2
-- [x] Abrir projeto = pasta, parte 2 — salvar (DEC-030): conferida no navegador embutido em 2026-12-22, com uma pasta de verdade do armazenamento privado do navegador
 - [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
-- [x] Importar o CSV, parte 1 — ler e ligar (DEC-031; 2026-12-23)
-- [x] Importar o CSV, parte 2 — a página mostra uma linha de verdade (DEC-031; 2026-12-23)
 - [ ] Conferir no Chrome do dono: «Atualizar dados» com o CSV aberto no Excel (o Windows pode prender o arquivo; não medido)
-- [x] Decidir o sentido de `skipRowsWhere` — gera só as linhas que casam (DEC-032)
-- [x] Lote, parte 1 — o pintor e «Exportar esta página» (DEC-032; 2026-12-25)
-- [x] Lote, parte 2 — gerar um PNG por produto (DEC-032; 2026-12-25)
-- [x] Criar frames, parte 1 — inserir texto e forma, apagar e duplicar (DEC-033; 2026-12-25)
-- [x] Criar frames, parte 2 — colunas do CSV pela seção «Dados» e imagem da pasta (DEC-033; 2026-12-26)
-- [x] Criar frames, parte 3 — projeto do zero numa pasta sem `.editx` (DEC-033; 2026-12-26)
-- [x] Como uma coluna vira moeda — campo «Formato da coluna» no painel, por escolha do dono (DEC-033, parte 3; 2026-12-26)
-- [ ] Decidir com o dono: lançar a v0.1.0 agora ou depois das conferências no Chrome dele ← **próximo**
+- [ ] Decidir com o dono a frente seguinte: F2 (estilos, fontes e paleta na tela) ou F3 (fotos, prévia e filtro do lote) ← **próximo**
 - [ ] Conferir no Chrome do dono: criar um projeto numa pasta do Windows
 - [ ] Conferir no Chrome do dono um lote de verdade: a pasta `gerados` no Windows e o tempo na máquina dele
 
@@ -132,8 +103,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 ## 💬 Última conversa
 
 **2026-12-26** — criar frames, parte 2 e, na conversa seguinte, a parte 3 (405 testes): projeto do zero e formato da
-coluna. Detalhe em `logs/2026-12-26.md`. Antes, em 2026-12-25: o lote (DEC-032) e a parte 1 — `logs/2026-12-25.md`.
+coluna; no fim, o lançamento da v0.1.0. Detalhe em `logs/2026-12-26.md`. Antes, em 2026-12-25: o lote (DEC-032) e a parte 1 — `logs/2026-12-25.md`.
 
 ---
 
-*Próximo passo: o dono decide a v0.1.0 (backlog) e a frente seguinte (ROADMAP, F2 ou F3).*
+*Próximo passo: o dono escolhe a frente seguinte (ROADMAP, F2 ou F3).*

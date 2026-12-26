@@ -22,7 +22,7 @@ schema `.editx` especificado por completo; decisões técnicas centrais registra
 
 ---
 
-## 🟡 F1 — MVP do Editor *(próxima / em curso)*
+## 🟢 F1 — MVP do Editor *(concluída em 2026-12-26, v0.1.0)*
 
 **Objetivo:** Ter um editor funcional de ponta a ponta — canvas com frames de texto e
 imagem, importação de CSV, mapeamento básico, geração de PNG em lote.
@@ -44,7 +44,7 @@ CSV pequeno, mapear colunas e gerar N arquivos PNG sem travar a UI.
 - [x] Abrir e salvar projeto = pasta (Chrome/Edge grava na pasta; Firefox/Safari lê e baixa — DEC-019, DEC-030; 2026-12-22)
 - [x] `CsvParser.ts` + `ColumnMapper.ts` básico (com o painel «Dados»: DEC-031, 2026-12-23; a página mostrando uma linha de verdade, parte 2, no mesmo dia)
 - [x] `BatchGenerator.ts` em Web Worker (PNG) — DEC-032, parte 2 (2026-12-25); trouxe da F3 o progresso e o ZIP do Firefox/Safari
-- [x] Criar frames no editor e projeto do zero — entrou em 2026-12-25 (DEC-033): os itens acima não bastavam para o critério «criar um template simples»; pronto em 2026-12-26, com o critério conferido de ponta a ponta (a fase fecha quando o dono decidir a v0.1.0)
+- [x] Criar frames no editor e projeto do zero — entrou em 2026-12-25 (DEC-033): os itens acima não bastavam para o critério «criar um template simples»; pronto em 2026-12-26, com o critério conferido de ponta a ponta
 - [x] Exportação PNG da página (era «por frame»: DEC-032, parte 1; 2026-12-25)
 
 ---
@@ -53,7 +53,7 @@ CSV pequeno, mapear colunas e gerar N arquivos PNG sem travar a UI.
 
 **Objetivo:** Cobrir os 4 modos de overflow por completo e dar controle profissional de
 tipografia e paleta ao usuário.
-- Modos `grow-horizontal` e `fixed-shrink`
+- Modos `grow-horizontal` e `fixed-shrink` — já prontos na F1 (wo0006 e o painel, wo0029)
 - Upload de fontes customizadas (TTF/OTF via opentype.js)
 - UI de estilos de texto (criar, editar, aplicar em massa)
 - Painel de paleta de cores e temas da marca

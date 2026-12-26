@@ -23,14 +23,14 @@ gráficas), profissionais de marketing que produzem materiais editoriais em volu
 catálogos de produto, cartazes de oferta, cardápios, stories digitais, menus dobráveis
 (C-fold, Z-fold) e PDFs com índice.
 
-**Objetivo atual:** Fase 1 (MVP do editor). Existem o schema do `.editx`, o
+**Objetivo atual:** a Fase 1 (MVP do editor) saiu na v0.1.0, em 2026-12-26. Existem o schema do `.editx`, o
 serializer/validador com testes, a herança de estilos (`StyleRegistry.ts`, DEC-014/DEC-015) e o
 boilerplate, e o canvas desenha a página com texto (DEC-018), imagem (DEC-019) e forma (DEC-020), com seleção,
 mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com alinhamento, distribuição e setas
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. Abrir e salvar
 projeto = pasta (DEC-030), importar o CSV com a página mostrando uma linha de verdade (DEC-031) e gerar os PNG em lote
-(DEC-032) estão prontos. Criar frames e projeto do zero (DEC-033) fecha o critério da F1; a versão v0.1.0 espera o dono.
+(DEC-032) estão prontos. Criar frames e projeto do zero (DEC-033) fechou o critério da F1. A frente seguinte (F2 ou F3) é escolha do dono.
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -614,6 +614,9 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **Janela por cima do editor é `<dialog>` com `showModal`.** Os atalhos ouvem a `window`, e o `EditorShortcuts.ts` os ignora
   enquanto houver `dialog[open]`; uma janela feita com `<div>` deixaria o Delete apagar a seleção atrás dela. Desligar o
   botão focado joga o foco para o `body`: por isso a guarda é na janela inteira, não no alvo da tecla (medido em 2026-12-26).
+- **Desde a v0.1.0 há `.editx` de usuário salvo:** mudança que recuse ou altere o sentido de um arquivo antigo (campo novo
+  obrigatório, campo renomeado, valor que some) pede versão nova do formato e migração (DEC-009); não existe módulo de
+  migração ainda. Campo novo opcional pode entrar.
 - **Campo novo em `TemplateSchema.ts`/`frame.types.ts` exige o `TemplateValidator.ts` junto.** O
   validador é escrito à mão e ESTRITO (DEC-013): chave que ele não conhece vira erro `unknown-field`, então
   um `.editx` com o campo novo seria REJEITADO até o validador aprender. Mesma regra para valor novo numa

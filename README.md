@@ -3,7 +3,7 @@
 Editor editorial para produção em massa: um template `.editx` (páginas, frames de texto, imagem e forma, estilos
 herdados) é preenchido com dados para gerar catálogos e peças em lote.
 
-**Estado:** em desenvolvimento, uso privado. Já funciona, de ponta a ponta: criar um projeto numa pasta
+**Estado:** v0.1.0 (MVP do editor), uso privado. Já funciona, de ponta a ponta: criar um projeto numa pasta
 (A4, story ou post), inserir textos, formas, imagens e colunas de um CSV, ver cada linha na página e gerar um PNG por
 produto. No Chrome e no Edge tudo é gravado na pasta; no Firefox e no Safari, baixado.
 
