@@ -1394,6 +1394,46 @@ cria estilos (F2).
 
 ---
 
+## DEC-034 — Estilos de texto na tela: no painel da direita, com aviso do que não cabe
+
+**Data:** 2026-12-26
+**Status:** aceita
+**Autor:** dono (as quatro escolhas) + chat (análise)
+
+### Contexto
+O projeto do zero (DEC-033) nasce com quatro estilos, e a tela só escolhe entre eles (DEC-026): mudar a cor do título ou o
+tamanho do preço exige editar o JSON. É a primeira frente da F2. Análise, com as medições:
+`meta/analises/261226-ANALISE-estilos-na-tela.md`.
+
+### Decisão
+- **Onde (dono):** o painel da direita entra em modo «estilo» — por «Editar estilo…» num texto, ou pela lista de estilos quando
+  nada está selecionado —, dizendo em quantos textos e páginas ele é usado. Os campos do frame somem enquanto isso, e a página
+  muda ao confirmar cada campo.
+- **Não cabe (dono):** quando a caixa fixa diminui a letra, o painel do estilo diz em quais textos e com que tamanho saiu;
+  clicar leva ao texto. As caixas não se mexem.
+- **Apagar (dono):** estilo em uso pede o substituto, e tudo cabe numa entrada de desfazer.
+- **Estilo novo (dono):** nasce do que está na tela e continua ligado a ele (`basedOn`, DEC-014): guarda só o que muda; campo
+  herdado aparece apagado, e um botão o devolve ao pai.
+- **Como (chat):** campos de peso, tamanho, cor, entrelinha, espaço entre letras, alinhamento nas duas direções e maiúsculas;
+  família só para ler até haver outra; sublinhado, riscado e justificado fora, porque o motor não os desenha. O aviso olha a
+  linha do CSV mostrada. Renomear troca as referências e preserva a ordem; o último estilo não se apaga. O formato não muda.
+- **Duas entregas:** (1) editar os estilos que existem, com o aviso; (2) criar, renomear e apagar.
+
+### Alternativas consideradas
+- **Janela por cima** (Affinity) — cobre a página: não se vê o efeito.
+- **Mexer no texto e depois atualizar o estilo** (Sketch) — pede guardar uma diferença por frame, que o formato não tem.
+- **Aumentar as caixas junto** — muda posições em páginas que não estão na tela e pode cobrir a foto.
+- **Recusar apagar estilo em uso** — obriga a caçar os textos um por um.
+- **Estilo novo como cópia solta** — a cor da marca se trocaria estilo por estilo.
+
+### Consequências
+- **Positivas:** derruba o primeiro muro de quem começa do zero, sem mudar o formato nem pedir migração.
+- **Negativas:** a herança aparece na tela, e quem vem do Canva não a conhece.
+- **Riscos:** mudar sem querer uma página que não se vê (sinal: desfazer logo depois de editar um estilo); renomear «preço» faz a
+  coluna de moeda nascer com o primeiro estilo (DEC-033) — o painel avisa.
+
+---
+
 ## Template para novo ADR (copie e preencha)
 
 ```markdown

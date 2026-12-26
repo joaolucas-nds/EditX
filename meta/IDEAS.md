@@ -146,9 +146,12 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Barra flutuante sobre a seleção** (Canva, Balsamiq) — descartada como primeira barra na DEC-025: precisa seguir a
   seleção no canvas (zoom, borda da página). **Volta quando** a barra fixa ficar longe demais do frame em uso (tela
   grande, página pequena).
-- **Interface de estilos de texto** (criar e editar estilos; «preço grande» baseado em «preço») — fora da DEC-026: o
-  painel do frame só ESCOLHE o estilo, porque o estilo é compartilhado (DEC-014). **Volta quando** um template pedir
-  um frame com letra diferente dos outros do mesmo estilo — aí um painel de estilos, com «Baseado em».
+- **Interface de estilos de texto** (criar e editar estilos; «preço grande» baseado em «preço») — fora da DEC-026; **voltou na
+  DEC-034** (2026-12-26), em duas entregas. Vai para «Concluídas» com a segunda.
+- **Trocar o pai de um estilo que já existe, reordenar estilos, e levar estilos de um projeto a outro** — sugestão do chat, fora
+  da DEC-034. **Volta quando** alguém tiver mais de uma dezena de estilos, ou repetir os mesmos em dois projetos.
+- **Desenhar sublinhado, riscado e texto justificado** — o formato aceita, o motor não desenha (DEC-034 os deixa fora da tela). O
+  riscado serve ao preço antigo («de R$ 12,99»). **Volta quando** alguém pedir um cartaz de «de/por».
 - **Edição em lote com «Misto»** (como o Figma) — fora da DEC-026: com vários frames o painel só conta. **Volta
   quando** o uso pedir mudar a mesma propriedade em vários frames de uma vez (mesma largura, mesma cor).
 - **Contas nos campos de número** (`+ - * /`, como o Figma) — o `parseDecimal` recusa. **Volta quando** alguém pedir

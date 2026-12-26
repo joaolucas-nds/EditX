@@ -30,7 +30,8 @@ mover e redimensionar sobre os stores (DEC-021, DEC-023), e multi-seleção com 
 (DEC-024), uma Toolbar fixa no topo (DEC-025) e o PropertiesPanel — posição e tamanho e a seção do tipo do frame: texto,
 imagem ou forma (DEC-026), e o LayersList à esquerda (DEC-028): a UI mínima está completa. Abrir e salvar
 projeto = pasta (DEC-030), importar o CSV com a página mostrando uma linha de verdade (DEC-031) e gerar os PNG em lote
-(DEC-032) estão prontos. Criar frames e projeto do zero (DEC-033) fechou o critério da F1. A frente seguinte (F2 ou F3) é escolha do dono.
+(DEC-032) estão prontos. Criar frames e projeto do zero (DEC-033) fechou o critério da F1. A F2 começou pelos estilos de
+texto na tela (DEC-034).
 
 **Problema de mercado resolvido:** Nenhuma ferramenta combina edição visual acessível +
 geração em massa + tipos editoriais especializados (dobras, catálogos) em um único
@@ -602,6 +603,10 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **O `opentype.js` 1.3.4 não lê WOFF2 e não trata fonte variável.** O README declara WOFF/OTF/TTF; `grep -i woff2`
   no `dist/` = 0 (medido em 2026-11-12). Fonte nova entra como `.ttf`/`.otf` ESTÁTICO, um arquivo por peso — nada de
   `[wght].ttf` nem do CSS do Google Fonts (que serve WOFF2). Ver DEC-017.
+- **Aumentar o `fontSize` de um estilo pode não mudar nada na página:** num frame `fixed-shrink` a caixa manda. No A4 do projeto
+  novo, o preço de 72 ou 144 pt sai a 59 (medido em 2026-12-26). O tamanho usado de verdade é o do `layoutText`, não o do estilo.
+- **`decoration` (sublinhado, riscado) está no formato e no validador, e nenhum módulo de texto o desenha;** `align: 'justify'`
+  sai à esquerda (DEC-017). Não ofereça os três na tela antes de o motor os desenhar.
 - **Caixa de texto de tamanho FIXO não se dimensiona por `fontSize × lineHeight`.** A linha desenhada conta também a altura
   da fonte (1,22 na Montserrat, `TextLayout.ts`): uma caixa justa por essa conta faz o `fixed-shrink` diminuir a letra
   de um texto que caberia. O `FrameFactory.ts` dá 50% de folga, e o teste AP12 confere com a fonte real.

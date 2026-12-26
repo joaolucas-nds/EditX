@@ -52,7 +52,7 @@ e no ROADMAP). A nota de 2026-12-02 saiu.
 
 ## 🔧 Em Progresso
 
-*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Lançada a v0.1.0; falta o dono escolher a frente seguinte.*
+*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Lançada a v0.1.0 (`a70bceb`). A F2 começou pelos estilos de texto na tela: análise decidida (DEC-034), nenhum código ainda.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -82,7 +82,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
 - [ ] Conferir no Chrome do dono: «Atualizar dados» com o CSV aberto no Excel (o Windows pode prender o arquivo; não medido)
-- [ ] Decidir com o dono a frente seguinte: F2 (estilos, fontes e paleta na tela) ou F3 (fotos, prévia e filtro do lote) ← **próximo**
+- [ ] Estilos na tela, parte 1 — editar os estilos que existem no painel da direita, com o aviso do texto que não cabe na caixa fixa (DEC-034) ← **próximo**
+- [ ] Estilos na tela, parte 2 — criar (ligado ao de origem), renomear e apagar com substituto (DEC-034)
 - [ ] Conferir no Chrome do dono: criar um projeto numa pasta do Windows
 - [ ] Conferir no Chrome do dono um lote de verdade: a pasta `gerados` no Windows e o tempo na máquina dele
 
@@ -103,8 +104,8 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 ## 💬 Última conversa
 
 **2026-12-26** — criar frames, parte 2 e, na conversa seguinte, a parte 3 (405 testes): projeto do zero e formato da
-coluna; no fim, o lançamento da v0.1.0. Detalhe em `logs/2026-12-26.md`. Antes, em 2026-12-25: o lote (DEC-032) e a parte 1 — `logs/2026-12-25.md`.
+coluna; depois, o lançamento da v0.1.0 e a análise dos estilos na tela (DEC-034). Detalhe em `logs/2026-12-26.md`. Antes, em 2026-12-25: o lote (DEC-032) e a parte 1 — `logs/2026-12-25.md`.
 
 ---
 
-*Próximo passo: o dono escolhe a frente seguinte (ROADMAP, F2 ou F3).*
+*Próximo passo: estilos na tela, parte 1 (DEC-034). O QUÊ está decidido.*
