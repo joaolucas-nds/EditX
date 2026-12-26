@@ -1,16 +1,17 @@
 /**
  * FrameFactory.ts
  *
- * Frames novos, PUROS (sem Fabric, sem DOM), testáveis em Node (DEC-033): um texto ou uma forma com tamanho pronto no
- * centro da página, e a cópia de frames que já existem. Só montam o frame — quem o põe no documento, numa entrada de
+ * Frames novos, PUROS (sem Fabric, sem DOM), testáveis em Node (DEC-033): um texto, uma forma, uma coluna do CSV ou uma
+ * imagem da pasta, com tamanho pronto no centro da página, e a cópia de frames que já existem. Só montam o frame — quem o põe no documento, numa entrada de
  * desfazer, é o `EditorActions.ts`.
  */
 
 import { fromPx, ptToPx, toPx } from '../canvas/PageGeometry';
-import { drawOrder } from '../canvas/SelectionGeometry';
-import type { Frame, ShapeKind, Transform } from '../types/frame.types';
+import { drawOrder, MIN_FRAME_MM } from '../canvas/SelectionGeometry';
+import { columnKey } from '../csv/ColumnMapper';
+import type { Frame, OverflowConfig, ShapeKind, Transform } from '../types/frame.types';
 import { resolveStyle } from './StyleRegistry';
-import type { DocumentUnit, EditxTemplate, Page } from './TemplateSchema';
+import type { ColumnDef, DocumentUnit, EditxTemplate, Page } from './TemplateSchema';
 
 /** O que se insere pela Toolbar: um texto fixo ou uma das formas que se desenham. */
 export type NewFrameKind = 'text' | Extract<ShapeKind, 'rect' | 'ellipse' | 'line'>;
@@ -18,12 +19,37 @@ export type NewFrameKind = 'text' | Extract<ShapeKind, 'rect' | 'ellipse' | 'lin
 /** O conteúdo de um texto novo: vazio, não apareceria na página. */
 export const NEW_TEXT = 'Texto';
 
+/** Letra mínima (pt) de um frame que passa a diminuir a letra sem ter uma: o validador a exige nesse modo. */
+export const DEFAULT_MIN_FONT_SIZE = 6;
+
+/** Uma imagem da pasta do projeto, com o tamanho dela em px (para o frame nascer com a proporção certa). */
+export interface PickedImage {
+  /** Caminho relativo ao `.editx`. */
+  path: string;
+  width: number;
+  height: number;
+}
+
+/** Por que uma coluna do CSV não se insere nesta página. */
+export type ColumnBlock =
+  /** A página não se repete por linha: no lote, o valor sairia em branco. */
+  | 'fixed-page'
+  /** Coluna de texto, e o documento não tem estilo. */
+  | 'no-style';
+
 /** Quanto o frame anda se já houver um igual no lugar, em mm. */
 const OFFSET_MM = 5;
 /** Altura do frame de uma linha, em mm: maior que o traço, para dar onde clicar. */
 const LINE_HEIGHT_MM = 4;
 /** Espessura do traço de uma linha nova, em mm. */
 const LINE_STROKE_MM = 0.5;
+/**
+ * Folga da caixa do texto de tamanho FIXO sobre `fontSize × lineHeight`: a linha desenhada conta a altura da fonte
+ * (1,22 na Montserrat, `TextLayout.ts`), e sem folga o texto já nasceria com a letra diminuída.
+ */
+const FIXED_TEXT_SLACK = 1.5;
+/** Quanto da menor medida da página ocupa o maior lado de uma imagem nova. */
+const IMAGE_SIZE = 0.4;
 /** Cor da forma nova num documento sem cores da marca. */
 const DEFAULT_COLOR = '#808080';
 
@@ -60,6 +86,15 @@ function takeId(used: Set<string>, base: string, from: number): string {
   return id;
 }
 
+/** O id do frame de uma coluna: `frame-preco`; ocupado, `frame-preco-2`. */
+function columnId(used: Set<string>, column: string): string {
+  const slug = columnKey(column)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const base = `frame-${slug === '' ? 'coluna' : slug}`;
+  return used.has(base) ? takeId(used, base, 2) : base;
+}
+
 /** O `zIndex` que põe um frame na frente de todos os da página. */
 const frontZ = (page: Page): number =>
   page.frames.reduce((top, frame) => Math.max(top, frame.zIndex + 1), 0);
@@ -84,6 +119,38 @@ export function newTextStyle(template: EditxTemplate): string | undefined {
   return Object.keys(template.textStyles)[0];
 }
 
+/** `width` × `height` no centro da área de corte, deslocado se já houver um frame igual ali. */
+function centered(template: EditxTemplate, page: Page, width: number, height: number): Transform {
+  const { width: pageWidth, height: pageHeight, unit } = template.document;
+  return freePlace(page, unit, [
+    {
+      x: round((pageWidth - width) / 2),
+      y: round((pageHeight - height) / 2),
+      width: round(width),
+      height: round(height),
+      rotation: 0,
+    },
+  ])[0];
+}
+
+/** O que todo frame novo tem: na frente dos outros, destravado e visível. */
+const baseOf = (page: Page) => ({ zIndex: frontZ(page), lock: false, visible: true });
+
+/** O que um texto novo tem, fixo ou de coluna, com a caixa de uma linha vezes `slack`; `null` sem estilo no documento. */
+function textBase(template: EditxTemplate, page: Page, overflow: OverflowConfig, slack: number) {
+  const textStyle = newTextStyle(template);
+  if (textStyle === undefined) return null;
+  const { fontSize, lineHeight } = resolveStyle(template.textStyles, textStyle);
+  const height = fromPx(ptToPx(fontSize * lineHeight * slack), template.document.unit);
+  return {
+    ...baseOf(page),
+    type: 'text' as const,
+    textStyle,
+    transform: centered(template, page, template.document.width * 0.6, height),
+    overflow,
+  };
+}
+
 /**
  * Um frame novo no centro da área de corte de `pageId`, na frente dos outros e com id livre (DEC-033). O texto usa o
  * primeiro estilo do documento e cresce para baixo; a forma usa a primeira cor da marca.
@@ -98,50 +165,113 @@ export function newFrame(
 ): Frame | null {
   const page = pageOf(template, pageId);
   const { width: pageWidth, height: pageHeight, unit } = template.document;
-  const centered = (width: number, height: number): Transform =>
-    freePlace(page, unit, [
-      {
-        x: round((pageWidth - width) / 2),
-        y: round((pageHeight - height) / 2),
-        width: round(width),
-        height: round(height),
-        rotation: 0,
-      },
-    ])[0];
-  const base = {
-    id: takeId(usedIds(template), ID_BASE[kind], 1),
-    zIndex: frontZ(page),
-    lock: false,
-    visible: true,
-  };
+  const id = takeId(usedIds(template), ID_BASE[kind], 1);
 
   if (kind === 'text') {
-    const textStyle = newTextStyle(template);
-    if (textStyle === undefined) return null;
-    const { fontSize, lineHeight } = resolveStyle(template.textStyles, textStyle);
-    return {
-      ...base,
-      type: 'text',
-      role: 'static',
-      content: NEW_TEXT,
-      textStyle,
-      transform: centered(pageWidth * 0.6, fromPx(ptToPx(fontSize * lineHeight), unit)),
-      overflow: { mode: 'grow-vertical', anchor: 'top-left' },
-    };
+    const base = textBase(template, page, { mode: 'grow-vertical', anchor: 'top-left' }, 1);
+    return base === null ? null : { ...base, id, role: 'static', content: NEW_TEXT };
   }
 
   const color = template.palette.brand[0]?.hex ?? DEFAULT_COLOR;
   const side = Math.min(pageWidth, pageHeight) * 0.3;
   return {
-    ...base,
+    ...baseOf(page),
+    id,
     type: 'shape',
     shape: kind,
     transform:
       kind === 'line'
-        ? centered(pageWidth * 0.6, fromMm(LINE_HEIGHT_MM, unit))
-        : centered(side, side),
+        ? centered(template, page, pageWidth * 0.6, fromMm(LINE_HEIGHT_MM, unit))
+        : centered(template, page, side, side),
     fill: kind === 'line' ? { type: 'none' } : { type: 'solid', color },
     stroke: { color, width: kind === 'line' ? LINE_STROKE_MM : 0, style: 'solid' },
+    borderRadius: 0,
+  };
+}
+
+/**
+ * O que impede de inserir a coluna `type` em `pageId`, ou `null`. A página fixa é a que não se repete num documento com
+ * alguma marcada (`isDataPage`); sem nenhuma marcada, a que recebe uma coluna passa a se repetir (`dataPages`).
+ *
+ * @throws Error se a página não existe.
+ */
+export function columnBlock(
+  template: EditxTemplate,
+  pageId: string,
+  type: ColumnDef['type'],
+): ColumnBlock | null {
+  const page = pageOf(template, pageId);
+  if (page.isDataPage !== true && template.pages.some((other) => other.isDataPage === true)) {
+    return 'fixed-page';
+  }
+  return type === 'text' && newTextStyle(template) === undefined ? 'no-style' : null;
+}
+
+/**
+ * Um frame novo ligado à coluna do CSV (DEC-033): texto ou imagem, pelo tipo dela. Moeda nasce no modo que diminui a
+ * letra — preço comprido não quebra em duas linhas nem invade o que está embaixo; o resto do texto cresce para baixo.
+ *
+ * @returns o frame, ou `null` se `columnBlock` o impede.
+ * @throws Error se a página não existe.
+ */
+export function newColumnFrame(
+  template: EditxTemplate,
+  pageId: string,
+  column: ColumnDef,
+): Frame | null {
+  if (columnBlock(template, pageId, column.type) !== null) return null;
+  const page = pageOf(template, pageId);
+  const data = {
+    id: columnId(usedIds(template), column.csvName),
+    role: 'data' as const,
+    csvColumn: column.csvName,
+  };
+  if (column.type === 'image') {
+    const side = Math.min(template.document.width, template.document.height) * IMAGE_SIZE;
+    return {
+      ...baseOf(page),
+      ...data,
+      type: 'image',
+      transform: centered(template, page, side, side),
+      fit: 'contain',
+      align: 'center',
+      borderRadius: 0,
+    };
+  }
+  const shrinks = column.format?.startsWith('currency:') === true;
+  const base = textBase(
+    template,
+    page,
+    shrinks
+      ? { mode: 'fixed-shrink', anchor: 'top-left', minFontSize: DEFAULT_MIN_FONT_SIZE }
+      : { mode: 'grow-vertical', anchor: 'top-left' },
+    shrinks ? FIXED_TEXT_SLACK : 1,
+  );
+  return base === null ? null : { ...base, ...data };
+}
+
+/**
+ * Um frame novo com uma imagem da pasta do projeto (DEC-033), na proporção dela.
+ *
+ * @throws Error se a página não existe.
+ */
+export function newImageFrame(template: EditxTemplate, pageId: string, image: PickedImage): Frame {
+  const page = pageOf(template, pageId);
+  const { width: pageWidth, height: pageHeight, unit } = template.document;
+  const longest = Math.max(image.width, image.height);
+  const side = Math.min(pageWidth, pageHeight) * IMAGE_SIZE;
+  // SVG sem tamanho declarado chega com 0 px: vira um quadrado. Faixa muito fina não fica abaixo do mínimo.
+  const along = (pixels: number): number =>
+    longest === 0 ? side : Math.max(fromMm(MIN_FRAME_MM, unit), (side * pixels) / longest);
+  return {
+    ...baseOf(page),
+    id: takeId(usedIds(template), 'frame-imagem', 1),
+    type: 'image',
+    role: 'static',
+    src: image.path,
+    transform: centered(template, page, along(image.width), along(image.height)),
+    fit: 'contain',
+    align: 'center',
     borderRadius: 0,
   };
 }

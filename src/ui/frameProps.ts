@@ -8,6 +8,7 @@
 
 import { findFrame } from '../canvas/SelectionGeometry';
 import type { EditorStores, FrameProps } from '../store/documentStore';
+import { DEFAULT_MIN_FONT_SIZE } from '../template/FrameFactory';
 import { validateFrame } from '../template/FrameValidator';
 import { resolveStyle } from '../template/StyleRegistry';
 import type { EditxTemplate } from '../template/TemplateSchema';
@@ -24,12 +25,6 @@ import type {
 } from '../types/frame.types';
 import { parseHexColor } from './colorText';
 import { parseDecimal } from './decimalText';
-
-/**
- * `minFontSize` gravado ao escolher «fixo, diminui a letra» num frame que não tem um: o validador
- * o exige nesse modo. Em pt.
- */
-export const DEFAULT_MIN_FONT_SIZE = 6;
 
 /** As opções de cada lista, na ordem do painel (os nomes em pt-BR estão no `uiText.ts`). */
 export const OVERFLOW_MODES: readonly OverflowMode[] = [

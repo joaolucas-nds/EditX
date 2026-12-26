@@ -26,6 +26,8 @@ export interface FrameSectionViewProps {
   brand: readonly { name: string; hex: string }[];
   /** O campo do texto fixo, que ganha o foco quando um texto é inserido (DEC-033). */
   contentRef?: Ref<HTMLTextAreaElement>;
+  /** Abre a lista de imagens da pasta, para trocar o arquivo deste frame (DEC-033). */
+  onChooseImage(frameId: string): void;
 }
 
 /** As opções de uma lista, com os nomes em pt-BR. */
@@ -43,6 +45,7 @@ export function FrameSectionView({
   section,
   brand,
   contentRef,
+  onChooseImage,
 }: FrameSectionViewProps): JSX.Element {
   /** Quem grava o campo `key` — presa ao frame de AGORA; o campo a guarda no foco. */
   const commit = (key: PropKey) => (text: string) => {
@@ -123,6 +126,15 @@ export function FrameSectionView({
         {section.type === 'image' && (
           <>
             {source(section.source, 'src')}
+            {section.source.role === 'static' && (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => onChooseImage(frameId)}
+              >
+                {TEXT.choose}
+              </button>
+            )}
             <ChoiceField
               key="fit"
               label={TEXT.fit}

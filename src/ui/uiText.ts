@@ -18,7 +18,7 @@ import type {
 import type { BatchWarning } from '../export/BatchGenerator';
 import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
-import type { NewFrameKind } from '../template/FrameFactory';
+import type { ColumnBlock, NewFrameKind } from '../template/FrameFactory';
 import type { FilterOperator, SkipRowsWhereFilter } from '../template/TemplateSchema';
 import type { GeometryKey } from './propertiesState';
 
@@ -71,11 +71,24 @@ export const UI_TEXT = {
   /** Inserir um frame no centro da página (DEC-033). */
   insert: {
     text: 'Inserir texto',
+    image: 'Inserir imagem da pasta do projeto…',
     rect: 'Inserir retângulo',
     ellipse: 'Inserir elipse',
     line: 'Inserir linha',
     noStyle: 'Inserir texto (o documento não tem estilo de texto)',
-  } satisfies Record<NewFrameKind | 'noStyle', string>,
+  } satisfies Record<NewFrameKind | 'image' | 'noStyle', string>,
+  /** A lista de imagens da pasta do projeto (DEC-033). */
+  images: {
+    title: 'Imagens da pasta do projeto',
+    search: 'Buscar pelo nome',
+    loading: 'Procurando…',
+    none: 'Nenhuma imagem na pasta do projeto. Ponha o arquivo nela (ou numa subpasta) e abra esta lista de novo.',
+    noMatch: 'Nenhuma imagem com esse nome.',
+    more: (count: number) => `E mais ${count}. Busque pelo nome para achar.`,
+    failed: 'Não foi possível ler a pasta do projeto. Abra-a de novo.',
+    unreadable: (path: string) => `Não foi possível abrir ${path}. Escolha outra.`,
+    cancel: 'Cancelar',
+  },
   align: {
     left: 'Alinhar à esquerda',
     hcenter: 'Centralizar na horizontal',
@@ -176,6 +189,14 @@ export const UI_TEXT = {
     excelRow: (line: number) => `linha ${line} no Excel`,
     previous: 'Linha anterior',
     next: 'Próxima linha',
+    /** As colunas que se inserem na página (DEC-033). */
+    insert: 'Inserir na página',
+    insertColumn: (label: string) => `Inserir ${label}`,
+    blocked: {
+      'fixed-page':
+        'Esta página sai uma vez só, não uma por linha. Vá a uma página de dados para inserir colunas.',
+      'no-style': 'O documento não tem estilo de texto: só as colunas de imagem se inserem.',
+    } satisfies Record<ColumnBlock, string>,
     missing: (count: number) =>
       count === 1
         ? 'Esta coluna do template não está no CSV. Qual a substitui?'
@@ -280,6 +301,7 @@ export const UI_TEXT = {
       string
     >,
     src: 'Arquivo',
+    choose: 'Escolher da pasta…',
     srcHint: 'Caminho relativo ao arquivo .editx (ex.: imagens/foto.png).',
     borderRadius: { short: 'R', long: 'Raio dos cantos' },
     /** Por que o raio está desligado na forma que não é retângulo. */

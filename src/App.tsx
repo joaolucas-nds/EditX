@@ -31,7 +31,12 @@ function exampleProject(): Project {
   return {
     key: nextKey++,
     template: catalogoSimplesExample,
-    files: new UrlProjectFiles('/exemplo/', undefined, ['produtos.csv']),
+    files: new UrlProjectFiles(
+      '/exemplo/',
+      undefined,
+      ['produtos.csv'],
+      ['imagens/_placeholder.png'],
+    ),
     target: { fileName: 'catalogo-simples.editx', folder: null, modifiedAt: null },
     pageId: initialPageId(catalogoSimplesExample, requestedPage ?? 'page-produto'),
   };

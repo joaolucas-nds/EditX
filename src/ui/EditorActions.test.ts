@@ -203,4 +203,21 @@ describe('createEditorActions', () => {
     expect(labels(stores)).toEqual([]);
     expect(actions.insert('rect')).toBe('frame-retangulo-1');
   });
+
+  it('E17: inserir coluna e imagem: uma entrada cada, selecionadas', () => {
+    const { stores, actions } = open();
+    expect(actions.insertColumn('ativo')).toBe('frame-ativo');
+    expect(stores.selection.getState().selectedIds).toEqual(['frame-ativo']);
+    const id = actions.insertImage({ path: 'imagens/logo.png', width: 20, height: 10 });
+    expect(stores.selection.getState().selectedIds).toEqual([id]);
+    expect(labels(stores)).toEqual(['inserir frame-ativo', 'inserir frame-imagem-1']);
+  });
+
+  it('E18: coluna fora da lista, ou na página fixa, não entra e nada muda', () => {
+    const { stores, actions } = open();
+    expect(actions.insertColumn('inexistente')).toBeNull();
+    const capa = open('page-capa');
+    expect(capa.actions.insertColumn('nome')).toBeNull();
+    expect([labels(stores), labels(capa.stores)]).toEqual([[], []]);
+  });
 });

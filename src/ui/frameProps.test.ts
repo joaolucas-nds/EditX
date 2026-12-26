@@ -5,7 +5,8 @@ import type { EditorStores } from '../store/documentStore';
 import { catalogoSimplesExample } from '../template/__examples__/catalogo-simples.example';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { Frame } from '../types/frame.types';
-import { commitProp, DEFAULT_MIN_FONT_SIZE, frameSection, propChange } from './frameProps';
+import { DEFAULT_MIN_FONT_SIZE } from '../template/FrameFactory';
+import { commitProp, frameSection, propChange } from './frameProps';
 
 const FOTO = 'frame-foto-produto';
 const NOME = 'frame-nome-produto';

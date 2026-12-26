@@ -183,6 +183,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
   lista as fotos que faltam: DEC-032.)
 - **Desenhar o frame arrastando no canvas** (como o InDesign) — fora da DEC-033: pede um modo de ferramenta e disputa o
   arraste no vazio com a seleção. **Volta quando** posicionar e dimensionar depois do clique cansar.
+- **Miniaturas na lista de imagens** — sugestão do chat (parte 2 da DEC-033): a lista mostra só o nome e a pasta; abrir
+  centenas de fotos para desenhar miniaturas custaria tempo e memória. **Volta quando** o nome não bastar para escolher.
 - **Trazer uma imagem de qualquer lugar do computador,** copiada para a pasta do projeto — fora da DEC-033: só no Chrome e no
   Edge. **Volta quando** pôr o logo na pasta à mão for o que atrapalha.
 - **Criar, duplicar e apagar páginas** — fora da DEC-033: o projeto do zero tem uma página. **Volta quando** alguém quiser

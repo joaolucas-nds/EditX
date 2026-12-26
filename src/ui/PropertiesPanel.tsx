@@ -14,6 +14,8 @@ export interface PropertiesPanelProps {
   actions: Pick<EditorActions, 'duplicate' | 'remove'>;
   /** O campo do texto fixo, que ganha o foco quando um texto é inserido (DEC-033). */
   contentRef?: Ref<HTMLTextAreaElement>;
+  /** Abre a lista de imagens da pasta, para trocar o arquivo do frame (DEC-033). */
+  onChooseImage(frameId: string): void;
 }
 
 const TEXT = UI_TEXT.properties;
@@ -28,6 +30,7 @@ export function PropertiesPanel({
   stores,
   actions,
   contentRef,
+  onChooseImage,
 }: PropertiesPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
@@ -78,6 +81,7 @@ export function PropertiesPanel({
             section={state.section}
             brand={state.brand}
             contentRef={contentRef}
+            onChooseImage={onChooseImage}
           />
         </>
       )}

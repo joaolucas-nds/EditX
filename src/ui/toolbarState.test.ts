@@ -86,6 +86,7 @@ describe('toolbarState', () => {
         undo: () => calls.push('undo'),
         redo: () => calls.push('redo'),
         insert: (kind) => calls.push(`insert:${kind}`),
+        chooseImage: () => calls.push('insertImage'),
         actions: {
           align: (edge) => calls.push(`align:${edge}`) > 0,
           distribute: (axis) => calls.push(`distribute:${axis}`) > 0,
@@ -119,8 +120,8 @@ describe('toolbarState', () => {
   it('W9: inserir está sempre ligado; o texto desliga sem estilo no documento', () => {
     const enabled = (over: Partial<ToolbarInput>): boolean[] =>
       INSERT_COMMANDS.map((command) => isEnabled(command, toolbarState(input([], over))));
-    expect(enabled({})).toEqual([true, true, true, true]);
+    expect(enabled({})).toEqual([true, true, true, true, true]);
     const template = { ...catalogoSimplesExample, textStyles: {} };
-    expect(enabled({ template })).toEqual([false, true, true, true]);
+    expect(enabled({ template })).toEqual([false, true, true, true, true]);
   });
 });

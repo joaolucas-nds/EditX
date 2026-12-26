@@ -6,6 +6,7 @@
  * resolve (`linkColumn`). As funções que mudam recebem o template da receita do `updateTemplate` e o alteram no lugar.
  */
 
+import { isImagePath } from '../project/ProjectPath';
 import type { ColumnType, EditxTemplate } from '../template/TemplateSchema';
 import type { CsvTable } from './CsvParser';
 
@@ -55,13 +56,10 @@ export function linkColumn(template: EditxTemplate, from: string, to: string): v
   if (mapping.skipRowsWhere?.column === from) mapping.skipRowsWhere.column = to;
 }
 
-/** O valor parece um arquivo de imagem? */
-const IMAGE_FILE = /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i;
-
 /** Imagem se a maioria dos valores preenchidos parece arquivo de imagem («sem foto» numa linha não muda o tipo). */
 function guessType(table: CsvTable, column: number): ColumnType {
   const values = table.rows.map((row) => row[column].trim()).filter((value) => value !== '');
-  const images = values.filter((value) => IMAGE_FILE.test(value)).length;
+  const images = values.filter((value) => isImagePath(value)).length;
   return images > values.length / 2 ? 'image' : 'text';
 }
 

@@ -8,7 +8,7 @@
  * nem a iteração de pasta, e o teste em Node passa pastas falsas.
  */
 
-import { normalizeProjectPath } from './ProjectPath';
+import { isHiddenPath, isImagePath, normalizeProjectPath } from './ProjectPath';
 import type { ProjectData, ProjectFiles } from './ProjectFiles';
 
 /** Um arquivo da pasta: os bytes e quando mudou no disco (o `File` do navegador). */
@@ -100,6 +100,9 @@ export interface DirectoryLike {
 
 /** O nome como se compara quando o exato não existe: `Coca.JPG` e `coca.jpg` são o mesmo arquivo para o Windows. */
 const nameKey = (name: string): string => name.normalize('NFC').toLowerCase();
+
+/** Ordem alfabética, com `foto-2` antes de `foto-10`. */
+const byPath = (a: string, b: string): number => a.localeCompare(b, undefined, { numeric: true });
 
 /** «Não existe» ou «é pasta, não arquivo» (e o inverso): o arquivo pedido não está lá — vira `null`, não erro. */
 function isMissing(error: unknown): boolean {
@@ -232,6 +235,21 @@ export class DirectoryProjectFolder implements WritableFolder {
     return this.list(isCsv);
   }
 
+  async listImages(): Promise<string[]> {
+    const paths: string[] = [];
+    const walk = async (dir: DirectoryLike, prefix: string): Promise<void> => {
+      for await (const entry of dir.values()) {
+        const path = prefix + entry.name;
+        // Antes de descer: a pasta dos gerados pode ter milhares de arquivos.
+        if (isHiddenPath(path)) continue;
+        if (entry.kind === 'directory') await walk(entry, `${path}/`);
+        else if (isImagePath(entry.name)) paths.push(path);
+      }
+    };
+    await walk(this.handle, '');
+    return paths.sort(byPath);
+  }
+
   /** Os arquivos da raiz que `accept` aceita, em ordem alfabética. */
   private async list(accept: (name: string) => boolean): Promise<string[]> {
     const names: string[] = [];
@@ -289,6 +307,12 @@ export class FileListProjectFolder implements ProjectFolder {
 
   async listCsv(): Promise<string[]> {
     return this.list(isCsv);
+  }
+
+  async listImages(): Promise<string[]> {
+    return [...this.files.keys()]
+      .filter((path) => isImagePath(path) && !isHiddenPath(path))
+      .sort(byPath);
   }
 
   /** Os arquivos da raiz que `accept` aceita, em ordem alfabética. */

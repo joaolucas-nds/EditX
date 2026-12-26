@@ -30,3 +30,18 @@ export function normalizeProjectPath(path: string): string | null {
   }
   return parts.join('/');
 }
+
+/** O caminho (ou o nome) é de um arquivo de imagem que o navegador abre? Só pela extensão, em qualquer caixa. */
+export const isImagePath = (path: string): boolean =>
+  /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(path);
+
+/** A pasta dos arquivos gerados pelo lote, dentro da do projeto (DEC-032). */
+export const OUTPUT_FOLDER = 'gerados';
+
+/**
+ * O caminho fica fora da lista de imagens do projeto (DEC-033)? A pasta dos gerados, que pode ter milhares de PNG, e o
+ * que começa com ponto (`.git`, e o `._foto.jpg` que o Mac cria).
+ */
+export const isHiddenPath = (path: string): boolean =>
+  path.split('/').some((part) => part.startsWith('.')) ||
+  path.split('/')[0].toLowerCase() === OUTPUT_FOLDER;

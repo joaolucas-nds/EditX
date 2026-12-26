@@ -18,6 +18,7 @@ function fakeFolder(text = 'original') {
     writable: true,
     listEditx: async () => [FILE],
     listCsv: async () => [],
+    listImages: async () => [],
     batchReader: () => folder,
     createOutput: () => Promise.reject(new Error('salvar não cria pasta')),
     read: async () =>

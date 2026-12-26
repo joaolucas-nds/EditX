@@ -115,7 +115,7 @@ EditX/
 │   │   ├── TemplateSerializer.ts  # serializeTemplate / parseTemplate — salvar e carregar .editx (DEC-013)
 │   │   ├── TemplateValidator.ts   # validateTemplate — contrato público, raiz e estilos de texto (raiz × derivado, DEC-014)
 │   │   ├── ValidationRules.ts     # motor do validador: primitivas, objeto estrito, união discriminada
-│   │   ├── FrameFactory.ts        # frame novo (texto, forma) no centro da página e cópia de frames: id livre, na frente, deslocado (puro, DEC-033)
+│   │   ├── FrameFactory.ts        # frame novo (texto, forma, coluna do CSV, imagem da pasta) no centro da página, e cópia de frames (puro, DEC-033)
 │   │   ├── FrameFactory.test.ts   # Testes Vitest dos frames novos e das cópias
 │   │   ├── FrameValidator.ts      # regras dos frames (texto, imagem, forma); validateFrame: um frame só, para o setFrameProps
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
@@ -133,7 +133,7 @@ EditX/
 │   │   └── TextDrawing.test.ts    # Testes Vitest do desenho, com a Montserrat real
 │   │
 │   ├── project/
-│   │   ├── ProjectPath.ts         # caminho relativo à pasta do projeto: normaliza, recusa o que sai dela (puro, DEC-019)
+│   │   ├── ProjectPath.ts         # caminho relativo à pasta do projeto: normaliza, recusa o que sai dela ; o que é imagem e o que fica fora da lista delas (puro, DEC-019, DEC-033)
 │   │   ├── ProjectPath.test.ts    # Testes Vitest dos caminhos
 │   │   ├── ProjectFiles.ts        # contrato «bytes por caminho» (`ProjectFiles`), com a lista de CSV (`ProjectData`), + UrlProjectFiles (fetch; desenvolvimento) (DEC-019, DEC-031)
 │   │   ├── ProjectFiles.test.ts   # Testes Vitest com fetch falso
@@ -188,7 +188,7 @@ EditX/
 │   │
 │   ├── ui/
 │   │   ├── CanvasView.tsx         # Hospeda o CanvasEngine num <div>: cria o <canvas>, ResizeObserver, dispose; liga a seleção aos stores
-│   │   ├── EditorShortcuts.ts     # Ctrl+S, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Esc (shortcutFor puro + gancho na janela, DEC-023)
+│   │   ├── EditorShortcuts.ts     # Ctrl+S, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Ctrl+A, Ctrl+D, Delete, Esc e setas (shortcutFor e nudgeFor puros + gancho na janela, DEC-023)
 │   │   ├── EditorShortcuts.test.ts # Testes Vitest dos atalhos
 │   │   ├── EditorActions.ts       # selecionar tudo, alinhar, distribuir, empurrar (DEC-024); inserir, apagar, duplicar (DEC-033) → uma entrada de desfazer cada
 │   │   ├── EditorActions.test.ts  # Testes Vitest das ações (stores em Node, relógio falso)
@@ -215,6 +215,10 @@ EditX/
 │   │   ├── decimalText.test.ts    # Testes Vitest do leitor de número (N1–N3)
 │   │   ├── colorText.ts           # Cor digitada → #RRGGBB em maiúsculas (com ou sem #, 3 ou 6 dígitos)
 │   │   ├── colorText.test.ts      # Testes Vitest da cor (V1–V2)
+│   │   ├── ImagePicker.tsx        # A lista de imagens da pasta, numa janela: insere uma ou troca o arquivo de um frame (DEC-033)
+│   │   ├── ImagePicker.module.css # Estilo da janela
+│   │   ├── imageList.ts           # A busca pelo nome e o limite da lista (puro)
+│   │   ├── imageList.test.ts      # Testes Vitest da busca
 │   │   ├── LayersList.tsx         # Painel esquerdo: os frames da página, o da frente em cima; olho, cadeado, arrastar — só desenha (DEC-028)
 │   │   ├── LayersList.module.css  # Estilo da lista (variáveis do index.css)
 │   │   ├── Editor.tsx             # O editor de um projeto aberto: stores por montagem, Toolbar, LayersList, CanvasView, PropertiesPanel
@@ -228,7 +232,7 @@ EditX/
 │   │   ├── BatchPanel.tsx         # O fim da seção «Dados»: o filtro e o botão de gerar (DEC-032)
 │   │   ├── BatchNotice.tsx        # O andamento e o resultado do lote, por cima do canvas (DEC-032)
 │   │   ├── batchText.ts           # O aviso do lote em uma frase, para a tela e o avisos.txt (puro)
-│   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, a linha mostrada, colunas que faltam — só desenha (DEC-031)
+│   │   ├── DataPanel.tsx          # A seção «Dados», embaixo das camadas: importar, atualizar, a linha mostrada, inserir uma coluna, colunas que faltam — só desenha (DEC-031)
 │   │   ├── DataPanel.module.css   # Estilo da seção
 │   │   └── BatchPreview.tsx       # Preview dos N primeiros itens antes de gerar
 │   │
@@ -596,6 +600,12 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - **O `opentype.js` 1.3.4 não lê WOFF2 e não trata fonte variável.** O README declara WOFF/OTF/TTF; `grep -i woff2`
   no `dist/` = 0 (medido em 2026-11-12). Fonte nova entra como `.ttf`/`.otf` ESTÁTICO, um arquivo por peso — nada de
   `[wght].ttf` nem do CSS do Google Fonts (que serve WOFF2). Ver DEC-017.
+- **Caixa de texto de tamanho FIXO não se dimensiona por `fontSize × lineHeight`.** A linha desenhada conta também a altura
+  da fonte (1,22 na Montserrat, `TextLayout.ts`): uma caixa justa por essa conta faz o `fixed-shrink` diminuir a letra
+  de um texto que caberia. O `FrameFactory.ts` dá 50% de folga, e o teste AP12 confere com a fonte real.
+- **Janela por cima do editor é `<dialog>` com `showModal`.** Os atalhos ouvem a `window`, e o `EditorShortcuts.ts` os ignora
+  enquanto houver `dialog[open]`; uma janela feita com `<div>` deixaria o Delete apagar a seleção atrás dela. Desligar o
+  botão focado joga o foco para o `body`: por isso a guarda é na janela inteira, não no alvo da tecla (medido em 2026-12-26).
 - **Campo novo em `TemplateSchema.ts`/`frame.types.ts` exige o `TemplateValidator.ts` junto.** O
   validador é escrito à mão e ESTRITO (DEC-013): chave que ele não conhece vira erro `unknown-field`, então
   um `.editx` com o campo novo seria REJEITADO até o validador aprender. Mesma regra para valor novo numa

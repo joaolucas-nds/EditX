@@ -20,10 +20,12 @@ export interface ProjectFiles {
   read(path: string): Promise<Blob | null>;
 }
 
-/** Os arquivos de um projeto com os dados dele: além de ler, sabe quais CSV existem (DEC-031). */
+/** Os arquivos de um projeto com os dados dele: além de ler, sabe quais CSV e imagens existem (DEC-031, DEC-033). */
 export interface ProjectData extends ProjectFiles {
   /** Os `.csv` da raiz do projeto, em ordem alfabética. */
   listCsv(): Promise<string[]>;
+  /** As imagens do projeto, também nas subpastas, em ordem alfabética — menos o que `isHiddenPath` tira. */
+  listImages(): Promise<string[]>;
   /**
    * Um leitor para muitas leituras seguidas (o lote): o que ele souber da pasta — a lista de nomes, para achar `coca.jpg`
    * em `Coca.JPG` — vale até o fim, em vez de ser refeito a cada arquivo que falta.
@@ -43,24 +45,32 @@ export class UrlProjectFiles implements ProjectData {
   private readonly base: string;
   private readonly fetchFn: FetchLike;
   private readonly csvFiles: readonly string[];
+  private readonly imageFiles: readonly string[];
 
   /**
    * @param baseUrl - URL da pasta do projeto (ex.: `/exemplo/`); a barra final é acrescentada se faltar
    * @param fetchFn - padrão: o `fetch` global
    * @param csvFiles - os `.csv` do projeto: por URL não há como listar uma pasta
+   * @param imageFiles - as imagens do projeto, pelo mesmo motivo
    */
   constructor(
     baseUrl: string,
     fetchFn: FetchLike = (url) => fetch(url),
     csvFiles: readonly string[] = [],
+    imageFiles: readonly string[] = [],
   ) {
     this.base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
     this.fetchFn = fetchFn;
     this.csvFiles = csvFiles;
+    this.imageFiles = imageFiles;
   }
 
   async listCsv(): Promise<string[]> {
     return [...this.csvFiles];
+  }
+
+  async listImages(): Promise<string[]> {
+    return [...this.imageFiles];
   }
 
   batchReader(): ProjectFiles {

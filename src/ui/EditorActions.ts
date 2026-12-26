@@ -25,8 +25,8 @@ import {
 } from '../canvas/SelectionLayout';
 import type { AlignEdge, DistributeAxis } from '../canvas/SelectionLayout';
 import type { EditorStores } from '../store/documentStore';
-import { duplicateFrames, newFrame } from '../template/FrameFactory';
-import type { NewFrameKind } from '../template/FrameFactory';
+import { duplicateFrames, newColumnFrame, newFrame, newImageFrame } from '../template/FrameFactory';
+import type { NewFrameKind, PickedImage } from '../template/FrameFactory';
 import type { DrawRect } from '../text/TextDrawing';
 import type { Frame, Transform } from '../types/frame.types';
 
@@ -57,6 +57,13 @@ export interface EditorActions {
    * @returns o id dele, ou `null` se é texto e o documento não tem estilo.
    */
   insert(kind: NewFrameKind): string | null;
+  /**
+   * Como `insert`, com um frame ligado à coluna `csvName` da lista do template (DEC-033).
+   * @returns o id dele, ou `null` se a coluna não está na lista ou não cabe nesta página (`columnBlock`).
+   */
+  insertColumn(csvName: string): string | null;
+  /** Como `insert`, com uma imagem da pasta do projeto (DEC-033). @returns o id do frame. */
+  insertImage(image: PickedImage): string;
   /** Apaga os frames selecionados, numa entrada só (DEC-033). @returns `false` se não havia o que apagar. */
   remove(): boolean;
   /**
@@ -150,6 +157,20 @@ export function createEditorActions(
       const { template, pageId } = stores.document.getState();
       const frame = newFrame(template, pageId, kind);
       if (frame === null) return null;
+      addFrames(`inserir ${frame.id}`, [frame]);
+      return frame.id;
+    },
+    insertColumn: (csvName) => {
+      const { template, pageId } = stores.document.getState();
+      const column = template.csvMapping.columns.find((candidate) => candidate.csvName === csvName);
+      const frame = column === undefined ? null : newColumnFrame(template, pageId, column);
+      if (frame === null) return null;
+      addFrames(`inserir ${frame.id}`, [frame]);
+      return frame.id;
+    },
+    insertImage: (image) => {
+      const { template, pageId } = stores.document.getState();
+      const frame = newImageFrame(template, pageId, image);
       addFrames(`inserir ${frame.id}`, [frame]);
       return frame.id;
     },

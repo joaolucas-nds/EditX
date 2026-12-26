@@ -18,6 +18,7 @@ import { openZipOutput } from '../export/ZipOutput';
 import { renderPagePng } from '../export/PageExporter';
 import { downloadFile, downloadText } from '../project/browserFolders';
 import type { ProjectData } from '../project/ProjectFiles';
+import { OUTPUT_FOLDER } from '../project/ProjectPath';
 import { createBatchStore } from '../store/batchStore';
 import type { BatchStoreDeps } from '../store/batchStore';
 import { createCsvStore, previewTemplate } from '../store/csvStore';
@@ -25,7 +26,7 @@ import { createEditorStores } from '../store/documentStore';
 import { createExportStore } from '../store/exportStore';
 import { createSaveStore, isDirty } from '../store/saveStore';
 import type { SaveTarget } from '../store/saveStore';
-import type { NewFrameKind } from '../template/FrameFactory';
+import type { NewFrameKind, PickedImage } from '../template/FrameFactory';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import { FontRegistry } from '../text/FontRegistry';
 import type { Transform } from '../types/frame.types';
@@ -37,6 +38,8 @@ import { createEditorActions } from './EditorActions';
 import type { FrameBoxes } from './EditorActions';
 import { commitFocusedField, useEditorShortcuts } from './EditorShortcuts';
 import { ExportNotice } from './ExportNotice';
+import { commitProp } from './frameProps';
+import { ImagePicker } from './ImagePicker';
 import { LayersList } from './LayersList';
 import { PropertiesPanel } from './PropertiesPanel';
 import { SaveNotice } from './SaveNotice';
@@ -56,9 +59,6 @@ interface EditorProps {
 
 /** As fontes da exportação, carregadas na primeira vez que se exporta. */
 const exportFonts = new FontRegistry();
-
-/** A pasta dos arquivos gerados, dentro da do projeto. */
-const OUTPUT_FOLDER = 'gerados';
 
 /** `2026-12-25 13-25-07`: a hora local, sem os dois-pontos, que o Windows recusa em nome de pasta. */
 function timestamp(date: Date): string {
@@ -173,6 +173,15 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
     contentField.current?.select();
   };
 
+  /** A lista de imagens aberta, e para quê: um frame novo, ou trocar o arquivo de um que existe. `null` = fechada. */
+  const [choosing, setChoosing] = useState<{ frameId: string | null } | null>(null);
+  const pickImage = (image: PickedImage): void => {
+    const frameId = choosing?.frameId ?? null;
+    if (frameId === null) actions.insertImage(image);
+    else commitProp(stores, frameId, 'src', image.path);
+    setChoosing(null);
+  };
+
   // O projeto que já tem CSV reabre com os dados (DEC-031). A leitura em curso ignora a 2ª montagem do StrictMode.
   useEffect(() => {
     void csv.getState().refresh();
@@ -215,6 +224,7 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
           exporting={exporting}
           onExport={exportNow}
           onInsert={insertFrame}
+          onChooseImage={() => setChoosing({ frameId: null })}
         />
       </div>
       <aside className={styles.layers}>
@@ -222,7 +232,13 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
           <LayersList stores={stores} />
         </section>
         <div className={styles.data}>
-          <DataPanel stores={stores} csv={csv} batch={batch} onStartBatch={editor.startBatch} />
+          <DataPanel
+            stores={stores}
+            actions={actions}
+            csv={csv}
+            batch={batch}
+            onStartBatch={editor.startBatch}
+          />
         </div>
       </aside>
       <div className={styles.canvas}>
@@ -242,8 +258,16 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
         <BatchNotice stores={stores} batch={batch} />
       </div>
       <aside className={styles.properties} aria-label={UI_TEXT.properties.panel}>
-        <PropertiesPanel stores={stores} actions={actions} contentRef={contentField} />
+        <PropertiesPanel
+          stores={stores}
+          actions={actions}
+          contentRef={contentField}
+          onChooseImage={(frameId) => setChoosing({ frameId })}
+        />
       </aside>
+      {choosing !== null && (
+        <ImagePicker files={files} onPick={pickImage} onClose={() => setChoosing(null)} />
+      )}
     </div>
   );
 }

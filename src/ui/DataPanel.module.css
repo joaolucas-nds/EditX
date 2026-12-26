@@ -160,3 +160,62 @@
   outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
 }
+
+/* Inserir uma coluna na página (DEC-033): botões pequenos, lado a lado, porque a seção divide a altura com as camadas. */
+
+.insert {
+  margin: 4px 0 12px;
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.column {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.column > svg {
+  flex: none;
+}
+
+.columnName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column:hover:not(:disabled) {
+  background: var(--ui-hover);
+}
+
+.column:disabled {
+  color: var(--ui-disabled);
+  cursor: default;
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}

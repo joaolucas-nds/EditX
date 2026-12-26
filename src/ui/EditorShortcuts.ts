@@ -98,6 +98,8 @@ export function useEditorShortcuts(
 ): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
+      // Com uma janela aberta (a lista de imagens), as teclas são dela: o Delete apagaria a seleção atrás.
+      if (document.querySelector('dialog[open]') !== null) return;
       const shortcut = shortcutFor(event);
       // Salvar vale também dentro de um campo: lá o Ctrl+S abriria o «salvar página» do navegador.
       if (shortcut === 'save') {

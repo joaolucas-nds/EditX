@@ -192,7 +192,6 @@
 
 .action {
   display: inline-flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -204,6 +203,10 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+.actions > .action {
+  flex: 1;
 }
 
 .action:hover {

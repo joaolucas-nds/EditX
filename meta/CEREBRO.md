@@ -128,6 +128,11 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
      só). Programa: `powershell -NoProfile -Command "& '<programa>' <argumentos>"`. Só o de copiar foi testado no Windows do
      dono; se outro falhar, ajuste aqui.
   4. **Regra nova não troca prática que já é melhor:** antes de aplicar uma, compare com o que você já faz.
+- **Prova de vida: o backup fica em `$HOME`, e o script para se a cópia falhar.** Medido em 2026-12-26: a pasta `/dev/shm/bak`
+  some quando a VM reinicia entre turnos; o `cp` falhou, os onze defeitos plantados ficaram no código e a gravação seguinte
+  os levou ao repositório (pego na mesma saída, antes do commit). Regra: `cp … || exit 1`, uma cópia inteira do `src` antes,
+  `diff -r` contra ela depois, a suíte de novo, e SÓ ENTÃO gravar no repositório — nunca a prova e a gravação sem essa
+  conferência no meio.
 - **Conferir a abertura de pasta no navegador embutido** (medido em 2026-12-22, parte 1 da DEC-030): o painel é o
   app Claude (Chromium 156) SEM `showDirectoryPicker` — a tela mostra o caminho do Firefox/Safari (`<input
   webkitdirectory>`, aviso «só para leitura», sem «Reabrir»). O caminho do Chrome/Edge (seletor, «Reabrir», permissão,

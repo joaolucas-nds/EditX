@@ -21,13 +21,19 @@ export type ToolbarCommand =
   | { kind: 'undo' }
   | { kind: 'redo' }
   | { kind: 'insert'; frame: NewFrameKind }
+  /** Abre a lista de imagens da pasta; o frame só nasce depois da escolha. */
+  | { kind: 'insertImage' }
   | { kind: 'align'; edge: AlignEdge }
   | { kind: 'distribute'; axis: DistributeAxis };
 
 /** Os botões de inserir, na ordem da barra (DEC-033). */
-export const INSERT_COMMANDS: readonly ToolbarCommand[] = (
-  ['text', 'rect', 'ellipse', 'line'] as const
-).map((frame) => ({ kind: 'insert', frame }));
+export const INSERT_COMMANDS: readonly ToolbarCommand[] = [
+  { kind: 'insert', frame: 'text' },
+  { kind: 'insertImage' },
+  { kind: 'insert', frame: 'rect' },
+  { kind: 'insert', frame: 'ellipse' },
+  { kind: 'insert', frame: 'line' },
+];
 
 /** Os botões de alinhar, na ordem da barra: três no eixo horizontal, três no vertical. */
 export const ALIGN_COMMANDS: readonly ToolbarCommand[] = (
@@ -108,6 +114,8 @@ export function isEnabled(command: ToolbarCommand, state: ToolbarState): boolean
       return state.canRedo;
     case 'insert':
       return command.frame !== 'text' || state.canInsertText;
+    case 'insertImage':
+      return true;
     case 'align':
       return state.alignTarget !== null;
     case 'distribute':
@@ -122,6 +130,7 @@ export interface ToolbarDeps {
   undo(): unknown;
   redo(): unknown;
   insert(kind: NewFrameKind): unknown;
+  chooseImage(): unknown;
   actions: Pick<EditorActions, 'align' | 'distribute'>;
 }
 
@@ -142,6 +151,9 @@ export function runCommand(command: ToolbarCommand, deps: ToolbarDeps): void {
       return;
     case 'insert':
       deps.insert(command.frame);
+      return;
+    case 'insertImage':
+      deps.chooseImage();
       return;
     case 'align':
       deps.actions.align(command.edge);

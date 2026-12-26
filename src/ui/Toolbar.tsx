@@ -9,6 +9,7 @@ import {
   AlignVerticalSpaceAround,
   Circle,
   Download,
+  Image as ImageIcon,
   ImageDown,
   Minus,
   Redo2,
@@ -49,6 +50,8 @@ export interface ToolbarProps {
   onExport(): void;
   /** Insere um frame no centro da página (DEC-033). */
   onInsert(kind: NewFrameKind): void;
+  /** Abre a lista de imagens da pasta, para inserir uma (DEC-033). */
+  onChooseImage(): void;
 }
 
 /** Ícone de cada comando (lucide-react, DEC-025). */
@@ -64,6 +67,8 @@ function iconOf(command: ToolbarCommand, downloads: boolean): LucideIcon {
       return Redo2;
     case 'insert':
       return { text: Type, rect: Square, ellipse: Circle, line: Minus }[command.frame];
+    case 'insertImage':
+      return ImageIcon;
     case 'align':
       return {
         left: AlignStartVertical,
@@ -93,6 +98,8 @@ function labelOf(command: ToolbarCommand, state: ToolbarState, downloads: boolea
       return command.frame === 'text' && !state.canInsertText
         ? UI_TEXT.insert.noStyle
         : UI_TEXT.insert[command.frame];
+    case 'insertImage':
+      return UI_TEXT.insert.image;
     case 'align': {
       const target = state.alignTarget === null ? '' : ` ${UI_TEXT.alignTarget[state.alignTarget]}`;
       return `${UI_TEXT.align[command.edge]}${target}`;
@@ -115,6 +122,7 @@ export function Toolbar({
   exporting,
   onExport,
   onInsert,
+  onChooseImage,
 }: ToolbarProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
   const pageId = useStore(stores.document, (s) => s.pageId);
@@ -151,6 +159,7 @@ export function Toolbar({
             undo: () => stores.document.getState().undo(),
             redo: () => stores.document.getState().redo(),
             insert: onInsert,
+            chooseImage: onChooseImage,
             actions,
           })
         }

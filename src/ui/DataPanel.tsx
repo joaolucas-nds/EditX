@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon, Type } from 'lucide-react';
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { useStore } from 'zustand';
@@ -9,13 +9,16 @@ import type { BatchState } from '../store/batchStore';
 import { currentCsv } from '../store/csvStore';
 import type { CsvState } from '../store/csvStore';
 import type { EditorStores } from '../store/documentStore';
+import { columnBlock } from '../template/FrameFactory';
 import { BatchPanel } from './BatchPanel';
 import { ChoiceField } from './ChoiceField';
+import type { EditorActions } from './EditorActions';
 import styles from './DataPanel.module.css';
 import { UI_TEXT } from './uiText';
 
 export interface DataPanelProps {
   stores: EditorStores;
+  actions: Pick<EditorActions, 'insertColumn'>;
   csv: StoreApi<CsvState>;
   batch: StoreApi<BatchState>;
   onStartBatch(): void;
@@ -24,12 +27,19 @@ export interface DataPanelProps {
 const TEXT = UI_TEXT.data;
 
 /**
- * A seção «Dados», embaixo das camadas (DEC-031): importar o CSV da pasta do projeto, relê-lo depois de mudar a planilha
- * escolher a linha que a página mostra, resolver as colunas do template que ele não tem e gerar o lote. Só desenha: ler e escolher a
+ * A seção «Dados», embaixo das camadas (DEC-031): importar o CSV da pasta do projeto, relê-lo depois de mudar a planilha,
+ * escolher a linha que a página mostra, inserir uma coluna na página (DEC-033), resolver as colunas do template que ele não tem e gerar o lote. Só desenha: ler e escolher a
  * linha são do `csvStore`, ligar é do `ColumnMapper`.
  */
-export function DataPanel({ stores, csv, batch, onStartBatch }: DataPanelProps): JSX.Element {
+export function DataPanel({
+  stores,
+  actions,
+  csv,
+  batch,
+  onStartBatch,
+}: DataPanelProps): JSX.Element {
   const template = useStore(stores.document, (s) => s.template);
+  const pageId = useStore(stores.document, (s) => s.pageId);
   const state = useStore(csv);
   const { busy, choices, problem } = state;
   const { sourceFile } = template.csvMapping;
@@ -39,6 +49,15 @@ export function DataPanel({ stores, csv, batch, onStartBatch }: DataPanelProps):
     () => (data === null ? [] : unreadableCells(template, data)),
     [template, data],
   );
+  // Na ordem do CSV; importar já pôs todas na lista do template.
+  const columns = (data?.headers ?? []).flatMap((header) => {
+    const column = template.csvMapping.columns.find((candidate) => candidate.csvName === header);
+    return column === undefined
+      ? []
+      : [{ ...column, block: columnBlock(template, pageId, column.type) }];
+  });
+  /** O mesmo motivo vale para todas as desligadas: dito uma vez. */
+  const block = columns.find((column) => column.block !== null)?.block ?? null;
   const missing = data === null ? [] : missingColumns(template, data.headers);
 
   return (
@@ -115,6 +134,32 @@ export function DataPanel({ stores, csv, batch, onStartBatch }: DataPanelProps):
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {columns.length > 0 && (
+        <div className={styles.insert}>
+          <h3 className={styles.subtitle}>{TEXT.insert}</h3>
+          {block !== null && <p className={styles.note}>{TEXT.blocked[block]}</p>}
+          <div className={styles.columns}>
+            {columns.map((column) => {
+              const Icon = column.type === 'image' ? ImageIcon : Type;
+              return (
+                <button
+                  key={column.csvName}
+                  type="button"
+                  className={styles.column}
+                  title={TEXT.insertColumn(column.label)}
+                  aria-label={TEXT.insertColumn(column.label)}
+                  disabled={column.block !== null}
+                  onClick={() => actions.insertColumn(column.csvName)}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  <span className={styles.columnName}>{column.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

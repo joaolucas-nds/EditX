@@ -207,6 +207,51 @@ describe('listCsv', () => {
   });
 });
 
+describe('listImages', () => {
+  it('O14: as imagens da pasta e das subpastas, em ordem, sem os gerados e os escondidos', async () => {
+    const tree = {
+      'logo.PNG': '',
+      'cat.editx': '',
+      imagens: {
+        'foto-10.jpg': '',
+        'foto-2.jpg': '',
+        '._foto-2.jpg': '',
+        velhas: { 'a.webp': '' },
+      },
+      Gerados: { '2026-12-25 10-00-00': { 'Coca.png': '' } },
+      '.git': { 'x.png': '' },
+      outra: { gerados: { 'minha.png': '' } },
+    };
+    const expected = [
+      'imagens/foto-2.jpg',
+      'imagens/foto-10.jpg',
+      'imagens/velhas/a.webp',
+      'logo.PNG',
+      'outra/gerados/minha.png',
+    ];
+    expect(await new DirectoryProjectFolder(fakeDir('P', tree)).listImages()).toEqual(expected);
+    const paths = [...expected].reverse();
+    const extra = ['cat.editx', 'gerados/x/Coca.png', '.git/x.png', 'imagens/._foto-2.jpg'];
+    const files = relFiles(Object.fromEntries([...paths, ...extra].map((p) => [`P/${p}`, ''])));
+    expect(await new FileListProjectFolder(files).listImages()).toEqual(expected);
+  });
+
+  it('O15: a pasta dos gerados nem é aberta', async () => {
+    const dir = fakeDir('P', { 'a.png': '' });
+    const output: DirectoryLike = {
+      ...fakeDir('gerados', {}),
+      values: () => {
+        throw new Error('abriu os gerados');
+      },
+    };
+    const values = async function* () {
+      yield* dir.values();
+      yield output;
+    };
+    expect(await new DirectoryProjectFolder({ ...dir, values }).listImages()).toEqual(['a.png']);
+  });
+});
+
 describe('a pasta dos arquivos gerados', () => {
   it('O12: cria as subpastas que faltam e grava texto e bytes nelas', async () => {
     const tree: Record<string, unknown> = {};
