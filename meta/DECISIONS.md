@@ -1432,6 +1432,17 @@ tamanho do preço exige editar o JSON. É a primeira frente da F2. Análise, com
 - **Riscos:** mudar sem querer uma página que não se vê (sinal: desfazer logo depois de editar um estilo); renomear «preço» faz a
   coluna de moeda nascer com o primeiro estilo (DEC-033) — o painel avisa.
 
+### Parte 1 (2026-12-26) — escolhas técnicas do chat
+- **Entrar e sair:** «Editar estilo…» no texto, ou a lista sem seleção. Selecionar um frame, mesmo o que já estava selecionado,
+  volta ao frame; soltar a seleção e trocar de página mantêm o estilo aberto, para ver o efeito noutra página.
+- **Valor igual ao herdado não vira próprio:** senão o estilo deixaria de seguir o pai sem ninguém pedir. O próprio volta ao pai
+  por um botão no campo; entrou nesta parte porque um `.editx` já pode ter estilo derivado (o exemplo tem).
+- **Espaço entre letras em %** do tamanho na tela, em `em` no arquivo. Entrelinha é multiplicador da altura da letra.
+- **O aviso** olha todas as páginas, os textos visíveis do estilo e dos que herdam dele, e também o `fixed-clip` (sai cortado).
+  Texto travado: clicar leva à página, sem selecionar.
+- **Sem limite de tamanho no campo:** um «4848» por engano travava a tela por 3 s por texto (medido); o conserto foi no motor,
+  que pula os tamanhos em que nem uma linha caberia, com o mesmo resultado (L16 compara com a busca exaustiva).
+
 ---
 
 ## Template para novo ADR (copie e preencha)

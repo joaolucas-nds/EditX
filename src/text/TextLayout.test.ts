@@ -183,6 +183,54 @@ describe('TextLayout', () => {
     expect(() => run({ overflow: grow('fixed-shrink') })).toThrow(/minFontSize/);
   });
 
+  it('L16: fixed-shrink acha o maior tamanho que cabe, contado de meio em meio ponto', () => {
+    const texts = ['R$ 9,99', 'Pão de queijo congelado, pacote 1 kg', 'duas\nlinhas'];
+    for (const text of texts) {
+      for (const fontSize of [22.3, 48, 72, 144]) {
+        for (const height of [10, 40, 96, 300]) {
+          const at = (size: number, overflow: OverflowConfig) =>
+            layoutText({
+              text,
+              font,
+              style: baseStyle({ fontSize: size }),
+              overflow,
+              width: 300,
+              height,
+            });
+          // A referência não usa o fixed-shrink: testa cada tamanho pelo modo que corta.
+          let expected = fontSize;
+          while (expected > 6 && at(expected, grow('fixed-clip')).clipped) {
+            expected = Math.max(6, expected - SHRINK_STEP_PT);
+          }
+          const shrunk = at(fontSize, { ...grow('fixed-shrink'), minFontSize: 6 });
+          expect(shrunk.fontSize, `${text} ${fontSize} ${height}`).toBeCloseTo(expected, 6);
+        }
+      }
+    }
+  });
+
+  it('L17: um tamanho absurdo não custa um teste por meio ponto', () => {
+    let measured = 0;
+    const counting = Object.create(font, {
+      getAdvanceWidth: {
+        value: (...args: Parameters<Font['getAdvanceWidth']>) => {
+          measured += 1;
+          return font.getAdvanceWidth(...args);
+        },
+      },
+    }) as Font;
+    const { fontSize } = layoutText({
+      text: 'R$ 9,99',
+      font: counting,
+      style: baseStyle({ fontSize: 48_000 }),
+      overflow: { ...grow('fixed-shrink'), minFontSize: 6 },
+      width: 476,
+      height: 96,
+    });
+    expect(fontSize).toBeGreaterThan(40);
+    expect(measured).toBeLessThan(200); // sem o salto, dezenas de milhares
+  });
+
   it('linha de base: topo + meia folga + ascendente', () => {
     const style = baseStyle({ lineHeight: 2 });
     const out = run({ text: 'a\nb', style });

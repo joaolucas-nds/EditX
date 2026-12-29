@@ -164,6 +164,11 @@ export function layoutText(input: TextLayoutInput): TextLayout {
 
   if (mode === 'fixed-shrink') {
     const min = overflow.minFontSize as number;
+    // Tamanhos em que nem uma linha por parágrafo caberia não são testados: um «4848» digitado por engano travaria a tela
+    // por segundos. Pula em passos inteiros, então o tamanho achado é o mesmo.
+    const tallest = input.height / ((paragraphs.length * sized.lineHeightPx) / sized.fontSize);
+    const skipped = Math.floor((sized.fontSize - Math.max(min, tallest)) / SHRINK_STEP_PT);
+    if (skipped > 0) sized = build(sized.fontSize - skipped * SHRINK_STEP_PT);
     while (sized.blockHeight > input.height) {
       const next = Math.max(min, sized.fontSize - SHRINK_STEP_PT);
       if (next >= sized.fontSize) {

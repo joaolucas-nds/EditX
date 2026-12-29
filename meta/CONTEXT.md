@@ -96,6 +96,8 @@ EditX/
 │   │   ├── CanvasEngine.ts        # Wrapper do Fabric.js: ciclo de vida, página, zoom (DEC-016)
 │   │   ├── FrameText.ts           # prepareTextDrawings: estilo resolvido → fonte → desenho de cada frame de texto da página (DEC-018)
 │   │   ├── FrameText.test.ts      # Testes Vitest — fonte real do disco
+│   │   ├── TextFit.ts             # tightTexts: os textos que não cabem na caixa fixa com o tamanho do estilo (DEC-034)
+│   │   ├── TextFit.test.ts        # Testes Vitest (AT1–AT3)
 │   │   ├── ImageLayout.ts         # onde a imagem cai no frame pelos 4 `fit` e o `align` (puro, DEC-019)
 │   │   ├── ImageLayout.test.ts    # Testes Vitest do posicionamento
 │   │   ├── FrameImage.ts          # prepareImageDrawings: caminho → bytes (ProjectFiles) → imagem decodificada → desenho (DEC-019)
@@ -203,6 +205,9 @@ EditX/
 │   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026)
 │   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
 │   │   ├── PropertySections.tsx   # As seções de texto, imagem e forma do painel — só desenha (wo0029)
+│   │   ├── StylePanel.tsx         # O painel em modo «estilo» e a lista de estilos — só desenha (DEC-034)
+│   │   ├── styleProps.ts          # O estilo no painel: uso, herança, gravar um campo, devolver ao pai (puro, DEC-034)
+│   │   ├── styleProps.test.ts     # Testes Vitest (AS1–AS9)
 │   │   ├── NumberField.tsx        # Campo de número: rascunho com foco, Enter/Tab/sair confirmam, Esc cancela, grava ao desmontar, só se o texto mudou
 │   │   ├── TextField.tsx          # Campo de texto (uma linha ou várias: Ctrl+Enter confirma), mesmas regras do NumberField
 │   │   ├── ChoiceField.tsx        # Lista: grava ao escolher e solta o foco
@@ -386,7 +391,7 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
 - O documento aberto vive nos stores criados por `createEditorStores` (`zustand/vanilla` + Immer); toda mudança do template gera patches e entra no histórico; página e seleção não — ver DEC-021.
 - Seleção = uma alça transparente por frame selecionável, dentro do `CanvasEngine`; o conteúdo nunca é interativo; o gesto (clique, Shift+clique, retângulo) decide a seleção, que mora no `selectionStore`; vários frames viram uma `ActiveSelection` que só move; cada gesto ou ação (alinhar, distribuir, empurrar) vira UM `setFrameTransforms` — ver DEC-023 e DEC-024.
 - Interface: barra fixa no topo e painéis nos lados, numa grade do `App`; CSS Modules com cores e tamanhos em variáveis `--ui-*` do `index.css`; ícones do `lucide-react`; textos em pt-BR em `ui/uiText.ts`; o que cada botão faz e quando está ligado é puro (`ui/toolbarState.ts`), e o componente só desenha — ver DEC-025.
-- PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe, não se edita no painel (é compartilhado, DEC-014); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
+- PropertiesPanel: edita UM frame (com vários, só a contagem); grava ao confirmar o campo, uma entrada de desfazer por confirmação; o estilo de texto se escolhe ali e se edita com o painel em modo «estilo», que esconde os campos do frame (é compartilhado: DEC-014, DEC-034); o que mostrar e como gravar é puro (`ui/propertiesState.ts`, `ui/frameProps.ts`); os campos de cada tipo gravam pela ação genérica `setFrameProps`, que valida o frame pelo validador do `.editx` — ver DEC-026.
 - LayersList: os frames da página mostrada, o da frente em cima, com nome derivado (o formato não tem nome); travado e escondido aparecem e não se selecionam; reordenar renumera os `zIndex` da página numa entrada (`setFramesProps`); o que mostrar e o que cada gesto faz é puro (`ui/layersState.ts`) — ver DEC-028.
 - Lote: a organização (`BatchGenerator.ts`) é pura e roda na thread da tela; o Web Worker só desenha uma página por vez; o destino é uma pasta nova em `gerados/`, ou um ZIP sem pasta que grave — ver DEC-032.
 - Exportar: os desenhos são os mesmos do canvas (`prepare…Drawings`), pintados por um pintor próprio sem Fabric, na resolução do documento e sem sangria; o que é ajuda de edição nunca sai — ver DEC-032.
@@ -655,4 +660,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-26 — projeto do zero (DEC-033). Anterior: 2026-12-25 — lote completo (DEC-032). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-26 — estilos na tela, parte 1 (DEC-034), e projeto do zero (DEC-033). Anterior: 2026-12-25 — lote completo (DEC-032). Criação original: 2026-05-24.*

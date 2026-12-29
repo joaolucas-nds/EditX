@@ -15,7 +15,11 @@ v0.1.0» saiu, porque os itens dele estão em «Adicionado». A nota de 2026-11-
 
 ## [Unreleased] — Em desenvolvimento
 
-*Nada ainda.*
+### Adicionado
+- Estilos de texto na tela, parte 1 — editar tamanho, peso, cor, alinhamento, maiúsculas, entrelinha e espaço entre letras de um estilo, no painel da direita, mudando todos os textos que o usam; aviso dos textos que não cabem na caixa fixa. `ui/StylePanel.tsx`, `ui/styleProps.ts` (puro), `canvas/TextFit.ts`. Ver DEC-034
+
+### Corrigido
+- Texto em caixa fixa que diminui a letra levava segundos com um tamanho muito grande (4848 pt: 3 s por texto): o motor testava um tamanho por meio ponto, inclusive os que nem uma linha caberia. Agora começa do maior possível, com o mesmo resultado (`text/TextLayout.ts`)
 
 ---
 

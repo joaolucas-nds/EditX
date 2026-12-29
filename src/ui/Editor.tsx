@@ -57,7 +57,7 @@ interface EditorProps {
   pageId: string;
 }
 
-/** As fontes da exportação, carregadas na primeira vez que se exporta. */
+/** As fontes da exportação e da conferência do que cabe (DEC-034), carregadas no primeiro uso. */
 const exportFonts = new FontRegistry();
 
 /** `2026-12-25 13-25-07`: a hora local, sem os dois-pontos, que o Windows recusa em nome de pasta. */
@@ -261,6 +261,8 @@ export function Editor({ template: initial, files, target, pageId: initialPage }
         <PropertiesPanel
           stores={stores}
           actions={actions}
+          shown={shown}
+          fonts={exportFonts}
           contentRef={contentField}
           onChooseImage={(frameId) => setChoosing({ frameId })}
         />

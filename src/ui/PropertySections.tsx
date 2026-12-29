@@ -31,6 +31,8 @@ export interface FrameSectionViewProps {
   contentRef?: Ref<HTMLTextAreaElement>;
   /** Abre a lista de imagens da pasta, para trocar o arquivo deste frame (DEC-033). */
   onChooseImage(frameId: string): void;
+  /** Abre o estilo no painel (DEC-034). */
+  onEditStyle(name: string): void;
 }
 
 /** As opções de uma lista, com os nomes em pt-BR. */
@@ -60,6 +62,7 @@ export function FrameSectionView({
   brand,
   contentRef,
   onChooseImage,
+  onEditStyle,
 }: FrameSectionViewProps): JSX.Element {
   /** Quem grava o campo `key` — presa ao frame de AGORA; o campo a guarda no foco. */
   const commit = (key: PropKey) => (text: string) => {
@@ -117,6 +120,13 @@ export function FrameSectionView({
                 pt · {section.style.color}
               </p>
             )}
+            <button
+              type="button"
+              className={styles.action}
+              onClick={() => onEditStyle(section.textStyle)}
+            >
+              {TEXT.editStyle}
+            </button>
             {source(section.source, 'content')}
             {section.source.role === 'data' && section.source.format !== undefined && (
               <ChoiceField

@@ -256,6 +256,56 @@ export const UI_TEXT = {
     hidden: 'Escondido — mostre para editar.',
     drag: 'Arraste para mudar a ordem (o de cima fica na frente).',
   },
+  /** Os estilos de texto do documento (DEC-034). */
+  styles: {
+    list: 'Estilos de texto',
+    texts: (count: number) => (count === 1 ? '1 texto' : `${count} textos`),
+    back: 'Voltar',
+    title: (name: string) => `Estilo · ${name}`,
+    usage: (texts: number, pages: number) =>
+      texts === 0
+        ? 'Nenhum texto usa este estilo.'
+        : `Usado em ${texts === 1 ? '1 texto' : `${texts} textos`}, em ${pages === 1 ? '1 página' : `${pages} páginas`}.${texts > 1 ? ' Mudar aqui muda todos.' : ''}`,
+    dependents: (names: readonly string[]) => `Herdam dele e mudam junto: ${names.join(', ')}.`,
+    /** Num estilo com pai: de onde vem o valor, e o botão que o devolve. */
+    inherited: (parent: string) => `de ${parent}`,
+    inherit: (parent: string) => `Voltar ao de ${parent}`,
+    /** Textos em caixa de tamanho fixo que não cabem com o tamanho do estilo. */
+    tight: (count: number) =>
+      count === 1
+        ? 'Um texto não cabe na caixa dele. Aumente a caixa ou diminua a letra:'
+        : `${count} textos não cabem na caixa deles. Aumente as caixas ou diminua a letra:`,
+    fit: (used: string, asked: string, clipped: boolean) =>
+      `${used === asked ? '' : `sai a ${used} pt, não ${asked}`}${clipped ? `${used === asked ? '' : ', e '}sai cortado` : ''}`,
+    family: 'Fonte',
+    fontSize: 'Tamanho',
+    fontWeight: 'Peso',
+    weights: {
+      400: 'Normal (400)',
+      600: 'Seminegrito (600)',
+      700: 'Negrito (700)',
+      800: 'Extranegrito (800)',
+    } as Record<string, string>,
+    color: 'Cor do texto',
+    align: 'Alinhamento',
+    aligns: {
+      left: 'Esquerda',
+      center: 'Centro',
+      right: 'Direita',
+      justify: 'Justificado (ainda sai à esquerda)',
+    },
+    verticalAlign: 'Alinhamento vertical (na caixa fixa)',
+    verticalAligns: { top: 'Em cima', middle: 'No meio', bottom: 'Embaixo' },
+    transform: 'Maiúsculas',
+    cases: {
+      none: 'Como foi escrito',
+      uppercase: 'TUDO EM MAIÚSCULAS',
+      lowercase: 'tudo em minúsculas',
+      capitalize: 'Iniciais Em Maiúscula',
+    },
+    lineHeight: { short: 'Entrelinha', long: 'Entrelinha (vezes a altura da letra)' },
+    letterSpacing: { short: 'Entre letras', long: 'Espaço entre letras (% do tamanho)' },
+  },
   properties: {
     panel: 'Propriedades',
     none: 'Selecione um frame para ver as propriedades.',
@@ -287,6 +337,8 @@ export const UI_TEXT = {
       string
     >,
     style: 'Estilo',
+    /** Abre o estilo, que é compartilhado (DEC-034). */
+    editStyle: 'Editar estilo…',
     /** O estilo do frame não resolve: nome que não existe ou herança quebrada. */
     styleError: 'Estilo com erro — escolha outro.',
     content: 'Texto fixo',

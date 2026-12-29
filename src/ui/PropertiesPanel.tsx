@@ -1,17 +1,25 @@
 import { Copy, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { JSX, Ref } from 'react';
 import { useStore } from 'zustand';
 import type { EditorStores } from '../store/documentStore';
+import type { EditxTemplate } from '../template/TemplateSchema';
+import type { FontRegistry } from '../text/FontRegistry';
 import type { EditorActions } from './EditorActions';
 import { NumberField } from './NumberField';
 import styles from './PropertiesPanel.module.css';
 import { commitGeometry, propertiesState } from './propertiesState';
 import { FrameSectionView } from './PropertySections';
+import { StyleListView, StylePanel } from './StylePanel';
+import { styleState } from './styleProps';
 import { UI_TEXT } from './uiText';
 
 export interface PropertiesPanelProps {
   stores: EditorStores;
   actions: Pick<EditorActions, 'duplicate' | 'remove'>;
+  /** O template com a linha do CSV mostrada, para medir se o texto cabe (DEC-034). */
+  shown: EditxTemplate;
+  fonts: FontRegistry;
   /** O campo do texto fixo, que ganha o foco quando um texto é inserido (DEC-033). */
   contentRef?: Ref<HTMLTextAreaElement>;
   /** Abre a lista de imagens da pasta, para trocar o arquivo do frame (DEC-033). */
@@ -24,11 +32,14 @@ const TEXT = UI_TEXT.properties;
  * O painel da direita (DEC-026): as propriedades do frame selecionado. Lê os stores e desenha; o
  * que mostrar e como gravar é do `propertiesState.ts` e do `frameProps.ts`: posição e tamanho,
  * e a seção do tipo do frame (texto, imagem, forma — wo0029). No fim, duplicar e apagar (DEC-033),
- * que valem também para vários frames.
+ * que valem também para vários frames. Com um estilo aberto (por «Editar estilo…», ou pela lista que
+ * aparece sem seleção), o painel inteiro vira o do estilo (DEC-034).
  */
 export function PropertiesPanel({
   stores,
   actions,
+  shown,
+  fonts,
   contentRef,
   onChooseImage,
 }: PropertiesPanelProps): JSX.Element {
@@ -37,10 +48,40 @@ export function PropertiesPanel({
   const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
   const state = propertiesState(template, pageId, selectedIds);
 
+  /** O estilo aberto no painel; `null` = o painel mostra o frame. */
+  const [editing, setEditing] = useState<string | null>(null);
+  // Selecionar um frame, mesmo o que já estava selecionado, volta ao frame. Soltar a seleção e trocar de página, não: dá
+  // para ver o efeito do estilo noutra página.
+  useEffect(
+    () =>
+      stores.selection.subscribe(({ selectedIds: ids }) => {
+        if (ids.length > 0) setEditing(null);
+      }),
+    [stores],
+  );
+  const style = editing === null ? null : styleState(template, editing);
+  if (style !== null) {
+    return (
+      <StylePanel
+        key={style.name}
+        stores={stores}
+        state={style}
+        shown={shown}
+        fonts={fonts}
+        onBack={() => setEditing(null)}
+      />
+    );
+  }
+
   return (
     <div className={styles.panel}>
       <h2 className={styles.title}>{TEXT.panel}</h2>
-      {state.kind === 'none' && <p className={styles.note}>{TEXT.none}</p>}
+      {state.kind === 'none' && (
+        <>
+          <p className={styles.note}>{TEXT.none}</p>
+          <StyleListView template={template} onEdit={setEditing} />
+        </>
+      )}
       {state.kind === 'many' && (
         <>
           <p className={styles.note}>{TEXT.many(state.count)}</p>
@@ -82,6 +123,7 @@ export function PropertiesPanel({
             brand={state.brand}
             contentRef={contentRef}
             onChooseImage={onChooseImage}
+            onEditStyle={setEditing}
           />
         </>
       )}
