@@ -55,7 +55,7 @@ CSV pequeno, mapear colunas e gerar N arquivos PNG sem travar a UI.
 tipografia e paleta ao usuário.
 - Modos `grow-horizontal` e `fixed-shrink` — já prontos na F1 (wo0006 e o painel, wo0029)
 - Upload de fontes customizadas (TTF/OTF via opentype.js)
-- UI de estilos de texto (criar, editar, aplicar em massa) — primeira frente, decidida na DEC-034, em duas entregas: editar (pronta em 2026-12-26); criar, renomear e apagar
+- UI de estilos de texto (criar, editar, aplicar em massa) — primeira frente, decidida na DEC-034, em duas entregas: editar (2026-12-26); criar, renomear e apagar (2026-12-29) — pronta
 - Painel de paleta de cores e temas da marca
 
 ---

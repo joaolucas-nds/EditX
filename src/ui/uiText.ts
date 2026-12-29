@@ -20,6 +20,7 @@ import type { PageProblem } from '../export/PageExporter';
 import type { ImportProblem } from '../store/csvStore';
 import type { ColumnBlock, NewFrameKind } from '../template/FrameFactory';
 import type { ProjectFormat } from '../template/NewProject';
+import type { StyleNameProblem } from '../template/StyleEdits';
 import type { FilterOperator, SkipRowsWhereFilter } from '../template/TemplateSchema';
 import type { GeometryKey } from './propertiesState';
 
@@ -277,6 +278,27 @@ export const UI_TEXT = {
         : `${count} textos não cabem na caixa deles. Aumente as caixas ou diminua a letra:`,
     fit: (used: string, asked: string, clipped: boolean) =>
       `${used === asked ? '' : `sai a ${used} pt, não ${asked}`}${clipped ? `${used === asked ? '' : ', e '}sai cortado` : ''}`,
+    name: 'Nome',
+    nameProblems: {
+      empty: 'O estilo precisa de um nome.',
+      taken: 'Já existe um estilo com esse nome.',
+      number: 'O nome não pode ser só números.',
+    } satisfies Record<StyleNameProblem, string>,
+    /** O estilo «preço» se acha pelo nome (DEC-033). */
+    price: 'As colunas de moeda nascem com este estilo enquanto ele se chamar assim.',
+    create: (texts: number) =>
+      texts === 0
+        ? 'Novo estilo a partir deste'
+        : texts === 1
+          ? 'Novo estilo para o texto selecionado'
+          : `Novo estilo para os ${texts} textos selecionados`,
+    remove: 'Apagar estilo',
+    lastStyle: 'É o único estilo do documento: sem nenhum, não se insere texto.',
+    replace: (name: string, texts: number) =>
+      `${texts === 1 ? '1 texto usa' : `${texts} textos usam`} ${name}. Trocar por qual?`,
+    replacement: 'Estilo substituto',
+    confirmRemove: 'Trocar e apagar',
+    cancel: 'Cancelar',
     family: 'Fonte',
     fontSize: 'Tamanho',
     fontWeight: 'Peso',

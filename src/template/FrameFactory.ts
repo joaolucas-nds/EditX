@@ -136,9 +136,12 @@ function centered(template: EditxTemplate, page: Page, width: number, height: nu
 /** O que todo frame novo tem: na frente dos outros, destravado e visível. */
 const baseOf = (page: Page) => ({ zIndex: frontZ(page), lock: false, visible: true });
 
+/** É o estilo das colunas de moeda? Vale o nome, sem diferenciar maiúsculas e acento. */
+export const isPriceStyle = (name: string): boolean => columnKey(name) === 'preco';
+
 /** O estilo «preço» do documento, como o projeto novo o traz (`NewProject.ts`); `undefined` se ele não tem um. */
 const priceStyle = (template: EditxTemplate): string | undefined =>
-  Object.keys(template.textStyles).find((name) => columnKey(name) === 'preco');
+  Object.keys(template.textStyles).find(isPriceStyle);
 
 /** O que um texto novo tem, fixo ou de coluna, com a caixa de uma linha vezes `slack`; `null` sem estilo no documento. */
 function textBase(

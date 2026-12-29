@@ -3,10 +3,18 @@
  *
  * A parte PURA do modo «estilo» do painel da direita (DEC-034), testável em Node: a lista dos estilos do documento, quem
  * usa cada um, os valores de um estilo com o que ele herda, e como o digitado vira mudança. O estilo é compartilhado
- * (DEC-014): mudar aqui muda todos os textos que o usam. Sem React — o `StylePanel.tsx` só desenha.
+ * (DEC-014): mudar aqui muda todos os textos que o usam. Também criar, renomear e apagar (`StyleEdits.ts`). Sem React — o `StylePanel.tsx` só desenha.
  */
 
 import type { EditorStores } from '../store/documentStore';
+import {
+  createStyle,
+  deleteStyle,
+  newStyleName,
+  renameStyle,
+  styleNameProblem,
+} from '../template/StyleEdits';
+import type { StyleNameProblem } from '../template/StyleEdits';
 import { dependentsOf, resolveStyle } from '../template/StyleRegistry';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import { FONT_CATALOG } from '../text/FontRegistry';
@@ -49,6 +57,8 @@ export interface StyleState {
   own: ReadonlySet<keyof TextStyleProps>;
   /** Os pesos que a família tem, do mais fino ao mais grosso. */
   weights: number[];
+  /** Os outros estilos do documento, para substituir este; vazio = é o último, e não se apaga. */
+  others: string[];
 }
 
 /** Quem usa o estilo `name`. Conta também os textos escondidos: o estilo muda neles do mesmo jeito. */
@@ -88,6 +98,7 @@ export function styleState(template: EditxTemplate, name: string): StyleState | 
     weights: FONT_CATALOG.filter((face) => face.family === values.fontFamily)
       .map((face) => face.weight)
       .sort((a, b) => a - b),
+    others: Object.keys(styles).filter((other) => other !== name),
   };
 }
 
@@ -162,4 +173,73 @@ export function inheritStyleProp(stores: EditorStores, name: string, key: StyleK
     const style = draft.textStyles[name];
     if (style.basedOn !== null) delete style[key];
   });
+}
+
+/** Os textos selecionados que usam o estilo `name`: são eles que recebem um estilo novo criado a partir dele. */
+export function selectedTexts(
+  template: EditxTemplate,
+  selectedIds: readonly string[],
+  name: string,
+): string[] {
+  return template.pages.flatMap((page) =>
+    page.frames.flatMap((frame) =>
+      frame.type === 'text' && frame.textStyle === name && selectedIds.includes(frame.id)
+        ? [frame.id]
+        : [],
+    ),
+  );
+}
+
+/**
+ * Cria um estilo ligado a `parent` (DEC-034), que nasce igual a ele, e o põe nos textos selecionados que o usavam. Uma
+ * entrada de desfazer.
+ *
+ * @returns o nome do estilo novo.
+ */
+export function createStyleFrom(stores: EditorStores, parent: string): string {
+  const { template, updateTemplate } = stores.document.getState();
+  const name = newStyleName(template.textStyles, parent);
+  const texts = selectedTexts(template, stores.selection.getState().selectedIds, parent);
+  updateTemplate(`criar o estilo ${name}`, (draft) => createStyle(draft, name, parent, texts));
+  return name;
+}
+
+/**
+ * Renomeia o estilo, nos frames e nos estilos que herdam dele, numa entrada de desfazer.
+ *
+ * @returns o nome que ficou, ou por que o digitado não serve (e aí nada muda).
+ */
+export function commitStyleName(
+  stores: EditorStores,
+  name: string,
+  text: string,
+): { name: string } | { problem: StyleNameProblem } {
+  const { template, updateTemplate } = stores.document.getState();
+  const next = text.trim();
+  if (next === name || !Object.hasOwn(template.textStyles, name)) return { name };
+  const problem = styleNameProblem(template.textStyles, next, name);
+  if (problem !== null) return { problem };
+  updateTemplate(`renomear o estilo ${name}`, (draft) => renameStyle(draft, name, next));
+  return { name: next };
+}
+
+/**
+ * Apaga o estilo, trocando-o por `replacement` nos textos que o usam, numa entrada de desfazer.
+ *
+ * @returns `false` se nada mudou: é o último estilo, o substituto não serve, ou falta um para os textos que o usam.
+ */
+export function removeStyleFrom(
+  stores: EditorStores,
+  name: string,
+  replacement: string | null,
+): boolean {
+  const { template, updateTemplate } = stores.document.getState();
+  const others = styleState(template, name)?.others ?? [];
+  if (others.length === 0) return false;
+  if (replacement === null ? styleUsage(template, name).texts > 0 : !others.includes(replacement)) {
+    return false;
+  }
+  return updateTemplate(`apagar o estilo ${name}`, (draft) =>
+    deleteStyle(draft, name, replacement),
+  );
 }

@@ -312,3 +312,43 @@
   padding: 0;
   list-style: none;
 }
+
+.nameProblem {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.styleActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+/* O texto pode quebrar em duas linhas. */
+.styleActions .action {
+  height: auto;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
+.styleActions .action > svg {
+  flex: none;
+}
+
+.confirm {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.confirm > .action {
+  flex: 1;
+}
+
+.action:disabled {
+  color: var(--ui-disabled);
+  cursor: default;
+}

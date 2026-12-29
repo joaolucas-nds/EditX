@@ -21,7 +21,8 @@ e no ROADMAP). A nota de 2026-12-02 saiu.
 - **Schema `.editx` desenhado e IMPLEMENTADO** — `TemplateSchema.ts` (documento raiz + CSV mapping) e `frame.types.ts` (frames/overflow/estilos) com tipos TypeScript completos, zero `any`, JSDoc em cada export público
 - **Boilerplate do projeto criado** — Vite 8 + React 19 + TypeScript 6, ESLint 9 (flat config) + Prettier configurados, todas as dependências de CONTEXT.md instaladas
 - **Schema validado por exemplo real** — `src/template/__examples__/catalogo-simples.example.ts` satisfaz `EditxTemplate` de ponta a ponta (2 páginas, 3 tipos de frame, herança de estilo via `basedOn`, `isDataPage`, `csvMapping` completo) — compila limpo, passa lint, `npm run build` funciona
-- **Estilos na tela, parte 1 — editar os estilos que existem** *(DEC-034; escrita e conferida em 2026-12-26)* — sem nada selecionado, o painel da direita lista os estilos do documento; num texto, «Editar estilo…» abre o dele. O painel vira o do estilo: em quantos textos e páginas é usado, quem herda dele, e os campos de tamanho, peso, cor, alinhamento nas duas direções, maiúsculas, entrelinha e espaço entre letras; cada campo é uma entrada de desfazer e muda todos os textos. No estilo que herda, o valor do pai aparece apagado, e um botão devolve o próprio. Texto que não cabe na caixa fixa aparece num aviso («sai a 59 pt, não 72»), e clicar leva a ele. Selecionar um frame volta ao frame. Testado em Node (AS1–AS9, AT1–AT3, L16–L17)
+- **Estilos na tela, parte 2 — criar, renomear e apagar** *(DEC-034; escrita e conferida em 2026-12-29)* — no painel do estilo: «Novo estilo…» cria um ligado ao aberto e o põe nos textos selecionados que o usavam, com o nome já marcado para digitar. O campo «Nome» renomeia em todo lugar, sem mudar a ordem; nome vazio, repetido (sem diferenciar caixa e acento) ou só de números é recusado, com o motivo. «Apagar estilo» apaga direto se ninguém o usa; em uso, pergunta o substituto; o último não se apaga. Quem herdava do apagado não muda de aparência. Uma entrada de desfazer cada. Testado em Node (AU1–AU6, AS10–AS12)
+- **Estilos na tela, parte 1 — editar os estilos que existem** *(DEC-034; publicada em `eb4f38f`, conferida em 2026-12-26)* — sem nada selecionado, o painel da direita lista os estilos do documento; num texto, «Editar estilo…» abre o dele. O painel vira o do estilo: em quantos textos e páginas é usado, quem herda dele, e os campos de tamanho, peso, cor, alinhamento nas duas direções, maiúsculas, entrelinha e espaço entre letras; cada campo é uma entrada de desfazer e muda todos os textos. No estilo que herda, o valor do pai aparece apagado, e um botão devolve o próprio. Texto que não cabe na caixa fixa aparece num aviso («sai a 59 pt, não 72»), e clicar leva a ele. Selecionar um frame volta ao frame. Testado em Node (AS1–AS9, AT1–AT3, L16–L17)
 - **Criar frames, parte 3 — projeto do zero e formato da coluna** *(DEC-033; publicada em `30c058d`, conferida em 2026-12-26)* — a pasta sem `.editx` oferece criar um projeto: A4 em pé, A4 deitado, story ou post quadrado. O `.editx` nasce gravado, com o nome da pasta, uma página em branco e quatro estilos (título, subtítulo, texto, preço); nunca por cima de outro. As fotos são procuradas na subpasta com mais imagens, ou na raiz. No Firefox/Safari abre sem gravar, e salvar baixa. No painel do frame ligado a uma coluna de texto, «Formato da coluna»: como está no CSV, moeda, data, maiúsculas ou minúsculas — vale para todos os frames da coluna e para o nome dos arquivos. Coluna que já é moeda nasce com o estilo «preço». Testado em Node (AR1–AR6, O16–O20, AP18, X10–X11)
 - **Criar frames, parte 2 — colunas do CSV e imagem da pasta** *(DEC-033; publicada em `56e04a1`, conferida em 2026-12-26)* — na seção «Dados», «Inserir na página» tem um botão por coluna do CSV: o frame nasce ligado a ela, de texto ou de imagem, e já mostra a linha da tela. Coluna com formato de moeda diminui a letra, numa caixa com folga; as outras crescem para baixo. Na página fixa os botões ficam desligados, com o motivo. Na Toolbar, «Inserir imagem» abre a lista das imagens da pasta e das subpastas (sem `gerados` e sem o que começa com ponto), com busca pelo nome, até 200 de cada vez; a imagem é aberta antes de entrar, então nasce na proporção dela e a que não abre é recusada ali. «Escolher da pasta…», no painel, troca o arquivo de uma imagem fixa. Com a lista aberta, os atalhos do editor não valem. Testado em Node (AP11–AP17, AQ1–AQ2, E17–E18, O14–O15, W6, W9)
 - **Criar frames, parte 1 — inserir texto e forma, apagar e duplicar** *(DEC-033; publicada em `a82cce6`, conferida em 2026-12-25)* — quatro botões na Toolbar (texto, retângulo, elipse, linha): um clique põe o frame no centro da página, na frente e selecionado, 5 mm deslocado se já houver um igual no lugar. O texto novo usa o primeiro estilo do documento, cresce para baixo e abre o campo do conteúdo com tudo marcado; sem estilo no documento, o botão fica desligado e diz por quê. Forma na primeira cor da marca (cinza sem ela). Apagar: Delete, Backspace ou botão no painel; duplicar: Ctrl+D (também com um campo aberto: o digitado entra na cópia) ou botão. Os dois valem para vários frames, numa entrada de desfazer; frame travado fica de fora. Frames montados em `template/FrameFactory.ts`, puro. Testado em Node (AP1–AP10, E12–E16, K10–K11, W9)
@@ -53,7 +54,7 @@ e no ROADMAP). A nota de 2026-12-02 saiu.
 
 ## 🔧 Em Progresso
 
-*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Lançada a v0.1.0 (`a70bceb`). Na F2, os estilos de texto na tela (DEC-034): a parte 1 está escrita; falta a 2, criar, renomear e apagar.*
+*Nada em andamento: os itens da F1 acabaram, e o critério dela foi conferido de ponta a ponta num Chrome da nuvem (pasta sem projeto → criar → CSV → inserir → moeda → gerar), nos quatro formatos. Lançada a v0.1.0 (`a70bceb`). Na F2, os estilos de texto na tela (DEC-034) estão completos; falta o dono escolher a frente seguinte.*
 
 - **Alarme do método C (DEC-027):** erros que chegaram a um commit: 0 · WOs seguidas paradas por conteúdo: 0. Um erro
   num commit, ou duas paradas seguidas, suspende o método — a WO seguinte vai na forma «edições» e o dono decide.
@@ -83,7 +84,7 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 - [ ] Ações do editor com a caixa do canvas um redesenho atrasada — duas ações de alinhar/distribuir no mesmo clique erram a segunda (CONTEXT, armadilhas; medido na conferência da wo0023). Corrigir ANTES de um botão chamar duas ações juntas
 - [ ] Conferir no Chrome do dono o que o embutido não mostra: salvar numa pasta do Windows e a pergunta do navegador ao fechar a aba com mudança
 - [ ] Conferir no Chrome do dono: «Atualizar dados» com o CSV aberto no Excel (o Windows pode prender o arquivo; não medido)
-- [ ] Estilos na tela, parte 2 — criar (ligado ao de origem), renomear e apagar com substituto (DEC-034) ← **próximo**
+- [ ] Decidir com o dono a frente seguinte da F2: a paleta da marca na tela, ou fontes novas ← **próximo**
 - [ ] Conferir no Chrome do dono: criar um projeto numa pasta do Windows
 - [ ] Conferir no Chrome do dono um lote de verdade: a pasta `gerados` no Windows e o tempo na máquina dele
 
@@ -103,9 +104,9 @@ terceiros — ver DEC-011 e as armadilhas correspondentes em CONTEXT.md):
 
 ## 💬 Última conversa
 
-**2026-12-26** — criar frames, parte 2 e, na conversa seguinte, a parte 3 (405 testes): projeto do zero e formato da
-coluna; depois, o lançamento da v0.1.0 e a análise e a parte 1 dos estilos na tela (DEC-034, 419 testes). Detalhe em `logs/2026-12-26.md`. Antes, em 2026-12-25: o lote (DEC-032) e a parte 1 — `logs/2026-12-25.md`.
+**2026-12-29** — estilos na tela, parte 2 (428 testes). Detalhe em `logs/2026-12-29.md`. Antes, em 2026-12-26: o projeto do
+zero, a v0.1.0 e a parte 1 dos estilos — `logs/2026-12-26.md`.
 
 ---
 
-*Próximo passo: estilos na tela, parte 2 (DEC-034). O QUÊ está decidido.*
+*Próximo passo: o dono escolhe a frente seguinte da F2 (ROADMAP): a paleta da marca ou as fontes.*

@@ -1,6 +1,7 @@
 import { Copy, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, Ref } from 'react';
+import { flushSync } from 'react-dom';
 import { useStore } from 'zustand';
 import type { EditorStores } from '../store/documentStore';
 import type { EditxTemplate } from '../template/TemplateSchema';
@@ -10,8 +11,9 @@ import { NumberField } from './NumberField';
 import styles from './PropertiesPanel.module.css';
 import { commitGeometry, propertiesState } from './propertiesState';
 import { FrameSectionView } from './PropertySections';
-import { StyleListView, StylePanel } from './StylePanel';
-import { styleState } from './styleProps';
+import { StyleListView } from './StyleListView';
+import { StylePanel } from './StylePanel';
+import { createStyleFrom, styleState } from './styleProps';
 import { UI_TEXT } from './uiText';
 
 export interface PropertiesPanelProps {
@@ -48,8 +50,18 @@ export function PropertiesPanel({
   const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
   const state = propertiesState(template, pageId, selectedIds);
 
-  /** O estilo aberto no painel; `null` = o painel mostra o frame. */
-  const [editing, setEditing] = useState<string | null>(null);
+  /** O estilo aberto no painel; `null` = o painel mostra o frame. `opened` muda a cada abertura, e não ao renomear. */
+  const [editing, setEditing] = useState<{ name: string; opened: number } | null>(null);
+  const openStyle = (name: string): void =>
+    setEditing((before) => ({ name, opened: (before?.opened ?? 0) + 1 }));
+  const nameField = useRef<HTMLInputElement>(null);
+  /** Cria um estilo a partir do aberto e o abre, com o nome marcado: digitar já o batiza. */
+  const createFrom = (parent: string): void => {
+    // O painel tem de mostrar o estilo novo ANTES do foco (como no `insertFrame` do `Editor.tsx`).
+    flushSync(() => openStyle(createStyleFrom(stores, parent)));
+    nameField.current?.focus();
+    nameField.current?.select();
+  };
   // Selecionar um frame, mesmo o que já estava selecionado, volta ao frame. Soltar a seleção e trocar de página, não: dá
   // para ver o efeito do estilo noutra página.
   useEffect(
@@ -59,16 +71,19 @@ export function PropertiesPanel({
       }),
     [stores],
   );
-  const style = editing === null ? null : styleState(template, editing);
-  if (style !== null) {
+  const style = editing === null ? null : styleState(template, editing.name);
+  if (editing !== null && style !== null) {
     return (
       <StylePanel
-        key={style.name}
+        key={editing.opened}
         stores={stores}
         state={style}
         shown={shown}
         fonts={fonts}
+        nameRef={nameField}
         onBack={() => setEditing(null)}
+        onRenamed={(name) => setEditing((before) => before && { ...before, name })}
+        onCreate={() => createFrom(style.name)}
       />
     );
   }
@@ -79,7 +94,7 @@ export function PropertiesPanel({
       {state.kind === 'none' && (
         <>
           <p className={styles.note}>{TEXT.none}</p>
-          <StyleListView template={template} onEdit={setEditing} />
+          <StyleListView template={template} onEdit={openStyle} />
         </>
       )}
       {state.kind === 'many' && (
@@ -123,7 +138,7 @@ export function PropertiesPanel({
             brand={state.brand}
             contentRef={contentRef}
             onChooseImage={onChooseImage}
-            onEditStyle={setEditing}
+            onEditStyle={openStyle}
           />
         </>
       )}

@@ -15,6 +15,8 @@ export interface TextFieldProps {
   multiline?: boolean;
   /** O `<textarea>`, para quem precisa pôr o foco nele (só com `multiline`). */
   areaRef?: Ref<HTMLTextAreaElement>;
+  /** O `<input>`, para o mesmo (sem `multiline`). */
+  inputRef?: Ref<HTMLInputElement>;
   /** Grava o texto — a função de QUANDO o campo ganhou o foco (como no `NumberField`). */
   onCommit(text: string): void;
 }
@@ -32,6 +34,7 @@ export function TextField({
   showLabel = true,
   multiline = false,
   areaRef,
+  inputRef,
   onCommit,
 }: TextFieldProps): JSX.Element {
   const draft = useDraft();
@@ -61,7 +64,7 @@ export function TextField({
       {multiline ? (
         <textarea ref={areaRef} className={styles.textarea} rows={3} {...common} />
       ) : (
-        <input className={styles.textInput} type="text" {...common} />
+        <input ref={inputRef} className={styles.textInput} type="text" {...common} />
       )}
     </label>
   );

@@ -1,10 +1,13 @@
-import { ArrowLeft } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import { ArrowLeft, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { JSX, ReactNode, Ref } from 'react';
+import { useStore } from 'zustand';
 import { findFrame } from '../canvas/SelectionGeometry';
 import { tightTexts } from '../canvas/TextFit';
 import type { TightText } from '../canvas/TextFit';
 import type { EditorStores } from '../store/documentStore';
+import { isPriceStyle } from '../template/FrameFactory';
+import type { StyleNameProblem } from '../template/StyleEdits';
 import type { EditxTemplate } from '../template/TemplateSchema';
 import type { FontRegistry } from '../text/FontRegistry';
 import { ChoiceField } from './ChoiceField';
@@ -13,15 +16,19 @@ import { formatDecimal } from './decimalText';
 import { layerTitle } from './layersState';
 import { NumberField } from './NumberField';
 import styles from './PropertiesPanel.module.css';
+import { RemoveStyle } from './RemoveStyle';
 import {
   commitStyle,
+  commitStyleName,
   inheritStyleProp,
-  styleList,
+  removeStyleFrom,
+  selectedTexts,
   TEXT_ALIGNS,
   TEXT_CASES,
   VERTICAL_ALIGNS,
 } from './styleProps';
 import type { StyleKey, StyleState } from './styleProps';
+import { TextField } from './TextField';
 import { UI_TEXT } from './uiText';
 
 const TEXT = UI_TEXT.styles;
@@ -36,36 +43,6 @@ function choices<T extends string>(
   return known.some(({ value }) => value === now)
     ? known
     : [{ value: now, label: names[now] ?? now }, ...known];
-}
-
-/**
- * Os estilos do documento, no lugar do aviso de «nada selecionado» (DEC-034). Clicar abre um no painel.
- */
-export function StyleListView({
-  template,
-  onEdit,
-}: {
-  template: EditxTemplate;
-  onEdit(name: string): void;
-}): JSX.Element {
-  return (
-    <section className={styles.section} aria-label={TEXT.list}>
-      <h3 className={styles.sectionTitle}>{TEXT.list}</h3>
-      <ul className={styles.styleList}>
-        {styleList(template).map(({ name, fontSize, color, texts }) => (
-          <li key={name}>
-            <button type="button" className={styles.styleItem} onClick={() => onEdit(name)}>
-              <span className={styles.chip} style={{ background: color }} aria-hidden="true" />
-              <span className={styles.styleName}>{name}</span>
-              <span className={styles.unit}>
-                {formatDecimal(fontSize)} pt · {TEXT.texts(texts)}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 /** Os textos que não cabem, medidos de novo a cada mudança do que está na tela. */
@@ -92,21 +69,51 @@ export interface StylePanelProps {
   /** O template com a linha do CSV mostrada: é nele que se mede se o texto cabe. */
   shown: EditxTemplate;
   fonts: FontRegistry;
+  /** O campo do nome, que ganha o foco num estilo recém-criado. */
+  nameRef?: Ref<HTMLInputElement>;
   onBack(): void;
+  /** O estilo mudou de nome: quem guarda qual está aberto o acompanha. */
+  onRenamed(name: string): void;
+  /** Cria um estilo ligado a este e o abre. */
+  onCreate(): void;
 }
 
 /**
  * O painel da direita em modo «estilo» (DEC-034): edita um estilo de texto, que vale para todos os textos que o usam, e diz
  * quais deles não cabem na caixa. Só desenha — o que mostrar e como gravar é do `styleProps.ts`; se cabe, do `TextFit.ts`.
  */
-export function StylePanel({ stores, state, shown, fonts, onBack }: StylePanelProps): JSX.Element {
+export function StylePanel({
+  stores,
+  state,
+  shown,
+  fonts,
+  nameRef,
+  onBack,
+  onRenamed,
+  onCreate,
+}: StylePanelProps): JSX.Element {
   const { name, values, usage, parent, dependents } = state;
   const tight = useTightTexts(shown, name, fonts);
   const { template } = stores.document.getState();
+  const selectedIds = useStore(stores.selection, (s) => s.selectedIds);
+  const [problem, setProblem] = useState<StyleNameProblem | null>(null);
 
-  /** Quem grava o campo — presa ao estilo de AGORA; o campo a guarda no foco. */
+  // O nome de AGORA, não o de quando o campo ganhou o foco: sair do campo «Nome» com Tab põe o foco no seguinte antes de a
+  // tela redesenhar, e ele gravaria no nome velho, que não existe mais. Trocar de estilo desmonta o painel.
+  const current = useRef(name);
+  current.current = name;
+
+  /** Quem grava o campo. */
   const commit = (key: StyleKey) => (text: string) => {
-    commitStyle(stores, name, key, text);
+    commitStyle(stores, current.current, key, text);
+  };
+
+  const rename = (text: string): void => {
+    const result = commitStyleName(stores, current.current, text);
+    setProblem('problem' in result ? result.problem : null);
+    if ('problem' in result) return;
+    current.current = result.name;
+    onRenamed(result.name);
   };
 
   /** Um campo, e num estilo com pai, de quem vem o valor. */
@@ -172,6 +179,15 @@ export function StylePanel({ stores, state, shown, fonts, onBack }: StylePanelPr
       </div>
 
       <div className={styles.fields}>
+        <div>
+          <TextField label={TEXT.name} value={name} inputRef={nameRef} onCommit={rename} />
+          {problem !== null && (
+            <span className={styles.nameProblem} role="alert">
+              {TEXT.nameProblems[problem]}
+            </span>
+          )}
+          {isPriceStyle(name) && <span className={styles.origin}>{TEXT.price}</span>}
+        </div>
         <p className={styles.note}>
           {TEXT.family}: {values.fontFamily}
         </p>
@@ -250,6 +266,19 @@ export function StylePanel({ stores, state, shown, fonts, onBack }: StylePanelPr
             onCommit={commit('letterSpacing')}
           />,
         )}
+      </div>
+
+      <div className={styles.styleActions}>
+        <button type="button" className={styles.action} onClick={onCreate}>
+          <Plus size={14} aria-hidden="true" />
+          {TEXT.create(selectedTexts(template, selectedIds, name).length)}
+        </button>
+        <RemoveStyle
+          state={state}
+          onRemove={(replacement) => {
+            if (removeStyleFrom(stores, name, replacement)) onBack();
+          }}
+        />
       </div>
     </div>
   );

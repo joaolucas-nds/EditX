@@ -126,6 +126,8 @@ EditX/
 │   │   ├── TemplateSerializer.test.ts # Testes Vitest do serializer + validador
 │   │   ├── TemplateRenderer.ts    # renderRow: o template com os valores de uma linha do CSV, para o canvas e para o lote (puro, DEC-031)
 │   │   ├── TemplateRenderer.test.ts # Testes Vitest (AF1–AF4)
+│   │   ├── StyleEdits.ts          # criar, renomear e apagar um estilo, nos frames e nos que herdam dele (puro, DEC-034)
+│   │   ├── StyleEdits.test.ts     # Testes Vitest (AU1–AU6)
 │   │   ├── StyleRegistry.ts       # resolveStyle / dependentsOf / setStyle / removeStyle — funções puras sobre textStyles (DEC-015)
 │   │   └── StyleRegistry.test.ts  # Testes Vitest da herança de estilos
 │   │
@@ -205,9 +207,11 @@ EditX/
 │   │   ├── PropertiesPanel.tsx    # Painel direito: propriedades do frame selecionado — só desenha (DEC-026)
 │   │   ├── PropertiesPanel.module.css # Estilo do painel e dos campos (variáveis do index.css)
 │   │   ├── PropertySections.tsx   # As seções de texto, imagem e forma do painel — só desenha (wo0029)
-│   │   ├── StylePanel.tsx         # O painel em modo «estilo» e a lista de estilos — só desenha (DEC-034)
+│   │   ├── StylePanel.tsx         # O painel em modo «estilo» — só desenha (DEC-034)
+│   │   ├── StyleListView.tsx      # A lista de estilos, sem nada selecionado
+│   │   ├── RemoveStyle.tsx        # Apagar o estilo e a pergunta do substituto
 │   │   ├── styleProps.ts          # O estilo no painel: uso, herança, gravar um campo, devolver ao pai (puro, DEC-034)
-│   │   ├── styleProps.test.ts     # Testes Vitest (AS1–AS9)
+│   │   ├── styleProps.test.ts     # Testes Vitest (AS1–AS12)
 │   │   ├── NumberField.tsx        # Campo de número: rascunho com foco, Enter/Tab/sair confirmam, Esc cancela, grava ao desmontar, só se o texto mudou
 │   │   ├── TextField.tsx          # Campo de texto (uma linha ou várias: Ctrl+Enter confirma), mesmas regras do NumberField
 │   │   ├── ChoiceField.tsx        # Lista: grava ao escolher e solta o foco
@@ -617,6 +621,11 @@ a UI trava durante o cálculo de centenas de layouts em sequência.
   de um texto que caberia. O `FrameFactory.ts` dá 50% de folga, e o teste AP12 confere com a fonte real.
 - **O projeto novo depende do NOME de dois estilos e da ordem deles** (`NewProject.ts`, DEC-033): o texto novo usa o primeiro do
   mapa, e a coluna de moeda usa o que se chama «preço». Reordenar ou renomear muda como os frames nascem, sem erro.
+- **A ordem de `textStyles` tem significado, e o JavaScript a quebra com nome só de dígitos:** `{título, 10}` vira `{10, título}`,
+  também no `JSON.parse`. Por isso `styleNameProblem` recusa esses nomes, e renomear refaz o mapa inteiro (`StyleEdits.ts`).
+- **No painel do estilo, os campos gravam no nome de AGORA (uma ref), não no de quando ganharam o foco** — o contrário dos campos
+  do frame: sair de «Nome» com Tab foca o seguinte antes de a tela redesenhar, e ele gravaria no nome velho. A `key` do painel é
+  o número da abertura, para renomear não o desmontar.
 - **O formato é da COLUNA (`csvMapping.columns[].format`), não do frame:** grava-se por `commitColumnFormat`, não pelo
   `commitProp`, e muda todos os frames ligados a ela.
 - **`imageBasePath` não se escolhe na tela:** `createProject` a adivinha pela subpasta com mais imagens. Foto que não aparece
@@ -660,4 +669,4 @@ O fluxo de uso principal é:
 
 ---
 
-*Última atualização: 2026-12-26 — estilos na tela, parte 1 (DEC-034), e projeto do zero (DEC-033). Anterior: 2026-12-25 — lote completo (DEC-032). Criação original: 2026-05-24.*
+*Última atualização: 2026-12-29 — estilos na tela completos (DEC-034). Anterior: 2026-12-26 — projeto do zero (DEC-033). Anterior: 2026-12-25 — lote completo (DEC-032). Criação original: 2026-05-24.*

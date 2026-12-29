@@ -146,8 +146,6 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 - **Barra flutuante sobre a seleção** (Canva, Balsamiq) — descartada como primeira barra na DEC-025: precisa seguir a
   seleção no canvas (zoom, borda da página). **Volta quando** a barra fixa ficar longe demais do frame em uso (tela
   grande, página pequena).
-- **Interface de estilos de texto** (criar e editar estilos; «preço grande» baseado em «preço») — fora da DEC-026; **voltou na
-  DEC-034** (2026-12-26), em duas entregas. Vai para «Concluídas» com a segunda.
 - **Trocar o pai de um estilo que já existe, reordenar estilos, e levar estilos de um projeto a outro** — sugestão do chat, fora
   da DEC-034. **Volta quando** alguém tiver mais de uma dezena de estilos, ou repetir os mesmos em dois projetos.
 - **Desenhar sublinhado, riscado e texto justificado** — o formato aceita, o motor não desenha (DEC-034 os deixa fora da tela). O
@@ -213,6 +211,8 @@ quebra ou fica vazio. **Prioridade:** alta — já está no schema (`FrameImage.
 *Uma ideia só migra para cá quando o código correspondente estiver de fato funcionando, não quando apenas
 especificado no schema ou decidido em DECISIONS.md.*
 
+- **Interface de estilos de texto** (criar e editar; «preço grande» baseado em «preço», que ficou fora da DEC-026) — **feita na
+  DEC-034**, em duas partes (2026-12-26 e 2026-12-29).
 - **Formatadores nativos de coluna CSV** (2026-05-24: `currency:BRL`, `date:DD/MM/YYYY`, `uppercase`) — **feitos:** aplicados na
   parte 2 da DEC-031 e escolhidos na tela desde a parte 3 da DEC-033.
 - **`CanvasEngine.ts` acima das ~300 linhas** (adiada na wo0020) — **feita na wo0022:** a conversão de desenho em

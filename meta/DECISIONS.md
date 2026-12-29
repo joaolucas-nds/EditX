@@ -1443,6 +1443,16 @@ tamanho do preço exige editar o JSON. É a primeira frente da F2. Análise, com
 - **Sem limite de tamanho no campo:** um «4848» por engano travava a tela por 3 s por texto (medido); o conserto foi no motor,
   que pula os tamanhos em que nem uma linha caberia, com o mesmo resultado (L16 compara com a busca exaustiva).
 
+### Parte 2 (2026-12-29) — escolhas técnicas do chat
+- **O estilo novo já vai para os textos selecionados** que usavam o aberto: criar um serve, quase sempre, a um texto que precisa
+  ser diferente. Sem seleção, só é criado. O botão diz qual dos dois vai acontecer.
+- **Nome:** nasce como «preço 2», com o campo marcado para digitar. Repetido é recusado sem diferenciar caixa e acento. **Só
+  dígitos é recusado:** o JavaScript põe chave numérica na frente das outras, e o estilo viraria o dos textos novos.
+- **Renomear refaz o mapa** com as chaves na mesma ordem, pelo mesmo motivo.
+- **Apagar um estilo de que outros herdam:** eles recebem o que vinha dele e passam a herdar do avô, ou de ninguém. A aparência
+  não muda; a ligação entre irmãos se perde quando o apagado não tinha pai.
+- **Desfazer um renomear com o estilo aberto** fecha o painel dele: o nome aberto deixou de existir.
+
 ---
 
 ## Template para novo ADR (copie e preencha)
